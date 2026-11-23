@@ -8,6 +8,7 @@ import { ContractsWorkerModule } from './jobs/contracts-worker.module.js';
 import { ImportsWorkerModule } from './jobs/imports.processor.js';
 import { InspectionReportWorkerModule } from './jobs/inspection-report.processor.js';
 import { JobsModule } from './jobs/jobs.module.js';
+import { ListingsWorkerModule } from './jobs/listings.processor.js';
 import { PaymentsWorkerModule } from './jobs/receipts.processor.js';
 import { StatementsWorkerModule } from './jobs/statements.processor.js';
 import { AuditModule } from './modules/audit/audit.module.js';
@@ -42,7 +43,9 @@ export class WorkerModule {
 				PaymentsWorkerModule,
 				StatementsWorkerModule,
 				// Lot 11 : import Excel (analyse, exécution, annulation, effacement des fichiers échus).
-				ImportsWorkerModule
+				ImportsWorkerModule,
+				// Lot 12 : annonces (préparation, l'annonce suit l'unité, purge du CDN).
+				ListingsWorkerModule
 			]
 		};
 	}

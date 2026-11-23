@@ -28,4 +28,20 @@ export class UnitOccupancy {
 		if (!this.#reader || !unitIds.length) return new Map();
 		return this.#reader(tx, organizationId, unitIds, today);
 	}
+
+	#exits: NoticeExitReader | null = null;
+
+	/** Lot 12 : date de sortie des baux en préavis (« Libre le » de la vitrine), inscrite par le module leases. */
+	registerNoticeExits(reader: NoticeExitReader): void {
+		if (this.#exits) throw new Error('Lecteur des sorties déjà inscrit.');
+		this.#exits = reader;
+	}
+
+	async noticeExits(tx: Tx, organizationId: string, unitIds: readonly string[]): Promise<Map<string, string>> {
+		if (!this.#exits || !unitIds.length) return new Map();
+		return this.#exits(tx, organizationId, unitIds);
+	}
 }
+
+/** Unité → date de sortie (aaaa-mm-jj) du bail en préavis. */
+export type NoticeExitReader = (tx: Tx, organizationId: string, unitIds: readonly string[]) => Promise<Map<string, string>>;

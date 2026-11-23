@@ -213,7 +213,25 @@ const RULES: Record<string, { status: number; message: string }> = {
 	RENT_DUE_OPENING_DATES: { status: 409, message: 'Un solde d’ouverture va du début du bail à la veille de la bascule.' },
 	RENT_DUE_OPENING_AMOUNT: { status: 409, message: 'Un solde d’ouverture est un seul montant, sans charges ni avance.' },
 	LEASE_ORIGINAL_END_IMPORT: { status: 409, message: 'La date de fin d’origine n’existe que pour un bail importé.' },
-	LEASE_ORIGINAL_END_IMMUTABLE: { status: 409, message: 'La date de fin d’origine d’un bail importé ne change pas.' }
+	LEASE_ORIGINAL_END_IMMUTABLE: { status: 409, message: 'La date de fin d’origine d’un bail importé ne change pas.' },
+	// Lot 12 : annonces, photos d'annonce, prospects, adresse publique (migration 0028).
+	PUBLIC_SLUG_TAKEN: { status: 409, message: 'Cette adresse est déjà prise : choisissez-en une autre.' },
+	PUBLIC_SLUG_AGENCY_ONLY: { status: 403, message: 'Seule une agence a une page publique.' },
+	LISTING_BORN_INTERNAL: { status: 409, message: 'Une annonce naît interne : elle se publie ensuite.' },
+	LISTING_AUTHOR: { status: 403, message: 'Seule la direction ou la gestion crée une annonce.' },
+	LISTING_IMMUTABLE: { status: 409, message: 'Le logement, l’opération et la référence d’une annonce ne changent pas.' },
+	LISTING_ARCHIVED: { status: 409, message: 'Cette annonce est retirée : elle ne change plus.' },
+	LISTING_TRANSITION: { status: 409, message: 'Ce changement d’état de l’annonce n’est pas permis.' },
+	LISTING_PHOTOS: { status: 409, message: 'Choisissez au moins 3 photos prêtes pour publier.' },
+	LISTING_STATE_FIELDS: { status: 409, message: 'L’état d’une annonce ne change que par une publication, une suspension ou un retrait.' },
+	LISTING_PHOTO_NOT_READY: { status: 409, message: 'Cette photo n’est pas encore prête.' },
+	LISTING_PHOTO_TARGET: { status: 409, message: 'Cette photo n’est pas celle du logement de l’annonce.' },
+	LISTING_PHOTO_IMMUTABLE: { status: 409, message: 'Seul l’ordre d’une photo change.' },
+	LEAD_BORN_NEW: { status: 409, message: 'Un prospect naît « nouveau ».' },
+	LEAD_AUTHOR: { status: 403, message: 'Seul un membre qui suit les prospects en note un.' },
+	LEAD_IMMUTABLE: { status: 409, message: 'L’annonce, la source et l’auteur d’un prospect ne changent pas.' },
+	LEAD_TRANSITION: { status: 409, message: 'Ce changement de statut du prospect n’est pas permis.' },
+	LEAD_ASSIGNEE: { status: 409, message: 'Un prospect s’affecte à un membre actif qui suit les prospects.' }
 };
 
 /** Contraintes nommées traduites en refus métier (le reste : CONFLICT). */
@@ -263,7 +281,16 @@ const CONSTRAINTS: Record<string, { code: string; status: number; message: strin
 	owner_payouts_reversed_once: { code: 'PAYOUT_ALREADY_CANCELLED', status: 409, message: 'Ce reversement est déjà annulé.' },
 	// Lot 10 ter : une fiche n'est liée qu'à une personne à la fois.
 	person_links_one_per_owner: { code: 'PERSON_LINK_EXISTS', status: 409, message: 'Cette fiche est déjà liée ou en cours de liaison.' },
-	person_links_one_per_tenant: { code: 'PERSON_LINK_EXISTS', status: 409, message: 'Cette fiche est déjà liée ou en cours de liaison.' }
+	person_links_one_per_tenant: { code: 'PERSON_LINK_EXISTS', status: 409, message: 'Cette fiche est déjà liée ou en cours de liaison.' },
+	// Lot 12.
+	listings_one_per_unit: { code: 'LISTING_EXISTS', status: 409, message: 'Cette unité a déjà une annonce : modifiez-la plutôt.' },
+	listings_one_sale_per_property: {
+		code: 'LISTING_EXISTS',
+		status: 409,
+		message: 'Ce bien a déjà une annonce de vente : modifiez-la plutôt.'
+	},
+	listing_photos_once: { code: 'PHOTO_CHOSEN_TWICE', status: 400, message: 'Une photo est choisie deux fois.' },
+	organizations_public_slug: { code: 'PUBLIC_SLUG_TAKEN', status: 409, message: 'Cette adresse est déjà prise.' }
 };
 
 /** Clés étrangères composites : la ligne visée n'existe pas dans l'organisation (règle 1). */
@@ -289,7 +316,13 @@ const FOREIGN_KEYS: Record<string, { code: string; message: string }> = {
 	// Lot 10 ter.
 	person_links_owner_fk: { code: 'OWNER_NOT_FOUND', message: 'Propriétaire introuvable.' },
 	person_links_tenant_fk: { code: 'TENANT_NOT_FOUND', message: 'Locataire introuvable.' },
-	maintenance_requests_lease_fk: { code: 'LEASE_NOT_FOUND', message: 'Bail introuvable.' }
+	maintenance_requests_lease_fk: { code: 'LEASE_NOT_FOUND', message: 'Bail introuvable.' },
+	// Lot 12.
+	listings_property_fk: { code: 'PROPERTY_NOT_FOUND', message: 'Bien introuvable.' },
+	listings_unit_fk: { code: 'UNIT_NOT_FOUND', message: 'Unité introuvable.' },
+	listing_photos_media_fk: { code: 'MEDIA_NOT_FOUND', message: 'Photo introuvable.' },
+	leads_listing_fk: { code: 'LISTING_NOT_FOUND', message: 'Annonce introuvable.' },
+	leads_assigned_fk: { code: 'MEMBER_NOT_FOUND', message: 'Membre introuvable.' }
 };
 
 interface PgLike {

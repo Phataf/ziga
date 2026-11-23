@@ -23,7 +23,7 @@ import { HandwrittenScanProvider, SIGNATURE_PROVIDER } from './contracts/signatu
 import { DepositAccountsController, LeasesController, MaintenanceRequestsController, TenantsController } from './leases.controller.js';
 import { LeasesService } from './leases.service.js';
 import { LeasesSyncHandlers } from './leases.sync.js';
-import { occupancySignals } from './rent-dues.js';
+import { noticeExitDates, occupancySignals } from './rent-dues.js';
 
 /**
  * Module leases (lot 08) : locataires, baux et leurs versions, échéances (écrites par le serveur seul), comptes de
@@ -65,6 +65,7 @@ export class LeasesModule implements OnModuleInit {
 
 	onModuleInit(): void {
 		this.occupancy.register(occupancySignals);
+		this.occupancy.registerNoticeExits(noticeExitDates);
 		// Lot 10 ter : les fiches locataire se lient au compte d'une personne (module organizations).
 		this.linkable.register('tenant', this.leases.linkableRecords);
 	}

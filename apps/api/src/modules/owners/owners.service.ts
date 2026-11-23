@@ -14,6 +14,8 @@ import { toIsoDate } from '@ziga/shared/dates';
 import {
 	commissionColumns,
 	commissionFromColumns,
+	effectiveAuthorizations,
+	type MandateType,
 	isManagementMandate,
 	mandateTermsSchema,
 	ownerSchema,
@@ -875,6 +877,45 @@ export class OwnersService {
 	}
 
 	/** Nom d'un propriétaire de l'organisation (relevé), ou null. */
+	/**
+	 * Lot 12 : mandats de l'organisation qui couvrent ces biens (ou une de leurs unités), avec leur autorisation de
+	 * publier en vigueur aujourd'hui (fausse hors vigueur). `unitId` vide : la portée vise le bien entier. Transaction
+	 * donnée : le worker des annonces n'a pas de requête.
+	 */
+	async publishingScopes(
+		tx: Tx,
+		organizationId: string,
+		propertyIds: readonly string[],
+		today = toIsoDate()
+	): Promise<{ propertyId: string; unitId: string | null; mandateType: MandateType; canPublish: boolean }[]> {
+		if (!propertyIds.length) return [];
+		const rows = await tx
+			.select({
+				propertyId: mandateScopes.propertyId,
+				unitId: mandateScopes.unitId,
+				viaProperty: mandateScopes.viaProperty,
+				type: mandates.type,
+				status: mandates.status,
+				startsOn: mandates.startsOn,
+				endsOn: mandates.endsOn,
+				canPublish: mandates.canPublish,
+				canTakePhotos: mandates.canTakePhotos,
+				canCollectFunds: mandates.canCollectFunds,
+				canSignLeases: mandates.canSignLeases
+			})
+			.from(mandateScopes)
+			.innerJoin(mandates, and(eq(mandates.organizationId, mandateScopes.organizationId), eq(mandates.id, mandateScopes.mandateId)))
+			.where(and(eq(mandateScopes.organizationId, organizationId), inArray(mandateScopes.propertyId, [...propertyIds])));
+		return rows
+			.filter((r) => !r.viaProperty || r.unitId === null)
+			.map((r) => ({
+				propertyId: r.propertyId,
+				unitId: r.unitId,
+				mandateType: r.type,
+				canPublish: effectiveAuthorizations(r, today).canPublish
+			}));
+	}
+
 	async ownerName(tx: Tx, ownerId: string): Promise<string | null> {
 		const [row] = await tx.select({ name: owners.name }).from(owners).where(eq(owners.id, ownerId)).limit(1);
 		return row?.name ?? null;
