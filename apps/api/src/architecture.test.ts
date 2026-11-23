@@ -63,6 +63,18 @@ describe('architecture', () => {
 		expect(readFileSync(join(src, 'db/schema/index.ts'), 'utf8')).not.toContain('owners');
 	});
 
+	it('seul le module listings lit et écrit les annonces, les prospects et la vitrine (lot 12)', () => {
+		const tables = /\b(from|join|update|into)\s+(listings|listing_photos|leads|showcase_listings|organization_public_slugs)\b/i;
+		const offenders = all.filter(
+			(f) =>
+				!f.path.startsWith('modules/listings/') &&
+				f.path !== 'db/schema/listings.ts' &&
+				(imports(f.code).some((i) => /schema\/listings(\.js)?$/.test(i)) || tables.test(f.code))
+		);
+		expect(offenders.map((f) => f.path)).toEqual([]);
+		expect(readFileSync(join(src, 'db/schema/index.ts'), 'utf8')).not.toContain('listings');
+	});
+
 	it('seul le module collections lit et écrit les relances, les dépenses, les relevés et les reversements (lot 10)', () => {
 		const tables =
 			/\b(from|join|update|into)\s+(reminders|reminder_settings|expenses|owner_statements|owner_statement_lines|owner_statement_tokens|owner_payouts)\b/i;

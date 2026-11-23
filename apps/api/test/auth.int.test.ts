@@ -464,6 +464,8 @@ describe('garde global', () => {
 			// Lot 07 : variantes publiques des photos (clé aléatoire de 128 bits) ; URL signées du stockage local (le jeton
 			// signé suffit, comme une URL présignée de S3).
 			'GET /media/v/:key/:file',
+			// Lot 12 : image Open Graph d'une annonce (clé aléatoire de 128 bits).
+			'GET /media/og/:file',
 			'PUT /storage/local/:token',
 			// Lot 09 : pages publiques des reçus (jeton de 256 bits, empreinte seule en base, limite de débit par adresse IP).
 			'GET /public/receipts/verify/:token',
