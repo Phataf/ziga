@@ -598,6 +598,90 @@ export function showcaseCacheKey(
 	return `showcase:v${version}:${operation}:${showcaseQueryString(filters, cursor)}`;
 }
 
+// ---------------------------------------------------------------- réponses de la vitrine (API publique)
+
+/** Organisation telle que la vitrine la montre : jamais le nom ni la page d'un bailleur particulier (Q4). */
+export interface ShowcaseOrganizationView {
+	type: 'agency' | 'landlord';
+	/** Nom de l'agence ; vide pour un bailleur (« Proposé directement par le propriétaire »). */
+	displayName: string | null;
+	publicSlug: string | null;
+	verified: boolean;
+	/** Numéro pour Appeler et WhatsApp : celui de l'agence, celui du bailleur seulement avec son accord. */
+	phone: string | null;
+	logo: string | null;
+}
+
+export interface ShowcasePhotoView {
+	/** Adresse de la variante, relative à l'API (`/media/v/<clé>/<taille>.webp`). */
+	key: string;
+	width: number;
+	height: number;
+}
+
+export interface ShowcaseCardView {
+	reference: string;
+	/** `/annonce/<segment>`. */
+	segment: string;
+	operation: ListingOperation;
+	title: string;
+	price: Fcfa;
+	communeName: string;
+	neighborhoodName: string | null;
+	unitType: string | null;
+	propertyType: string;
+	bedrooms: number | null;
+	surfaceM2: number | null;
+	furnished: boolean | null;
+	availableFrom: string | null;
+	saleOccupied: boolean | null;
+	photo: ShowcasePhotoView;
+	organization: Pick<ShowcaseOrganizationView, 'type' | 'displayName' | 'verified'>;
+	publishedAt: string;
+}
+
+export interface ShowcasePageView {
+	items: ShowcaseCardView[];
+	/** Curseur de la page suivante (paramètre `apres`), ou rien. */
+	next: string | null;
+}
+
+export interface ShowcaseListingView extends Omit<ShowcaseCardView, 'photo' | 'organization'> {
+	description: string | null;
+	communeId: string;
+	neighborhoodId: string | null;
+	point: { lat: number; lng: number; precision: 'exact' | 'neighborhood' | 'commune' };
+	livingRooms: number | null;
+	bathrooms: number | null;
+	landAreaM2: number | null;
+	amenities: string[];
+	charges: Fcfa | null;
+	depositAmount: Fcfa | null;
+	advanceMonths: number | null;
+	/** Location : total à réunir pour entrer (Q16) ; vide si la caution ou l'avance n'est plus renseignée. */
+	moveIn: MoveInTotal | null;
+	declaredLandDocuments: string[];
+	photos: ShowcasePhotoView[];
+	/** Image Open Graph (JPEG), relative à l'API. */
+	ogImage: string | null;
+	organization: ShowcaseOrganizationView;
+	/** Formulaire de contact ouvert (`leads.contact_form`) et son jeton signé. */
+	contactForm: { token: string } | null;
+}
+
+/** Annonce suspendue ou retirée (410) : jamais une page vide (ajout du porteur). */
+export interface ShowcaseGoneView {
+	status: 'gone';
+	label: 'rented' | 'unavailable';
+	operation: ListingOperation;
+	organization: Pick<ShowcaseOrganizationView, 'type' | 'displayName' | 'publicSlug'>;
+}
+
+export interface ShowcaseAgencyView {
+	organization: ShowcaseOrganizationView & { presentation: string | null };
+	listings: ShowcasePageView;
+}
+
 // ---------------------------------------------------------------- cache et purge
 
 /** En-têtes de cache des pages publiques (Cloudflare lit `s-maxage`, le navigateur `max-age`). */
@@ -691,13 +775,6 @@ export const CONTACT_TOKEN_MAX_AGE_MS = 6 * 3600_000;
 
 /** Même numéro sur la même annonce en moins de 24 heures : le message rejoint le prospect existant. */
 export const LEAD_DEDUP_HOURS = 24;
-
-/** Limites de débit de la vitrine (Redis, par adresse IP et par numéro). */
-export const SHOWCASE_RATE_LIMITS = {
-	search: { limit: 60, windowSeconds: 60 },
-	contactPerIp: { limit: 5, windowSeconds: 600 },
-	contactPerPhone: { limit: 3, windowSeconds: 86_400 }
-} as const;
 
 const leadName = z.string().trim().min(2, { error: 'Indiquez votre nom.' }).max(80, { error: 'Nom trop long (80 caractères au plus).' });
 

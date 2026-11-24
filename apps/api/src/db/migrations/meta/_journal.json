@@ -218,6 +218,13 @@
 			"when": 1805000000000,
 			"tag": "0030_exit_due_date",
 			"breakpoints": true
+		},
+		{
+			"idx": 31,
+			"version": "7",
+			"when": 1806000000000,
+			"tag": "0031_showcase_gone",
+			"breakpoints": true
 		}
 	]
 }
