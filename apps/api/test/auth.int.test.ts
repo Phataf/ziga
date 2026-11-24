@@ -466,6 +466,14 @@ describe('garde global', () => {
 			'GET /media/v/:key/:file',
 			// Lot 12 : image Open Graph d'une annonce (clé aléatoire de 128 bits).
 			'GET /media/og/:file',
+			// Lot 12 : vitrine publique (lue par le serveur web), limite de débit sur la recherche et le formulaire de contact.
+			'GET /public/showcase/status',
+			'GET /public/showcase/places',
+			'GET /public/showcase/listings',
+			'GET /public/showcase/listings/:segment',
+			'GET /public/showcase/organizations/:slug',
+			'GET /public/showcase/sitemap',
+			'POST /public/showcase/listings/:reference/leads',
 			'PUT /storage/local/:token',
 			// Lot 09 : pages publiques des reçus (jeton de 256 bits, empreinte seule en base, limite de débit par adresse IP).
 			'GET /public/receipts/verify/:token',
