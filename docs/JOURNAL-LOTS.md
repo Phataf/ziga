@@ -1882,6 +1882,7 @@ Ajouts du porteur :
 - **Écarts** :
   - Le vert WhatsApp de la maquette (`maquette/`, #1f8f4e) est plus clair que celui de l'application ; la maquette n'est pas modifiée.
   - Les pages de reçu du lot 09 (`/r/…`, `/recu/…`) demandent maintenant explicitement le JavaScript, puisque la vitrine n'en a plus par défaut.
+  - Les appels `error(status, { message, … })` de la vitrine passent à la forme non dépréciée de SvelteKit 3.
 
 ### Étape 4b : écrans de l'application
 - **Annonces** (`/app/annonces`) :
@@ -1916,8 +1917,7 @@ Ajouts du porteur :
     - aucun débordement horizontal sur téléphone.
   - `lib/listings/views.test.ts` (9 tests) ; `profiles.test.ts` ; `coque.spec.ts` (menus).
 - **Écarts** :
-  - Les limites de débit de la vitrine sont levées pour l'API des tests de bout en bout : tous les tests viennent de la même adresse et réutilisent des numéros. Elles restent couvertes par `showcase.int.test.ts`.
-  - Correctif de dette : les appels `error(status, { message, … })` de la vitrine passent à la forme non dépréciée de SvelteKit 3.
+  - Les limites de débit de la vitrine sont coupées pour l'API des tests de bout en bout (`SHOWCASE_RATE_LIMITS=off`, refusé en production) : tous les tests viennent de la même adresse et réutilisent des numéros. Elles restent couvertes par `showcase.int.test.ts`.
 - **Hors périmètre** : mise en vente (annonce de vente) depuis l'application. L'API la gère (D34) ; l'écran viendra avec la gestion des mandats de vente, à décider avec le porteur.
 
 ### Notes pour le lot 13
