@@ -54,7 +54,7 @@
 
 	{#if org.phone}
 		<div
-			class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:grid-cols-1 md:border-0 md:bg-transparent md:p-0"
+			class="fixed inset-x-0 bottom-0 z-30 mb-0 grid grid-cols-2 gap-2 border-t bg-white/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:grid-cols-1 md:border-0 md:bg-transparent md:p-0"
 			data-testid="boutons-contact"
 		>
 			{#if wa}

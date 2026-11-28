@@ -20,7 +20,7 @@
 		places: { communes: { id: string; name: string }[]; neighborhoods: { id: string; communeId: string; name: string }[] };
 	} = $props();
 	const t = fr.showcase;
-	const action = $derived(operation === 'rent' ? '/(public)/louer' : '/(public)/acheter');
+	const action = $derived(operation === 'rent' ? resolve('/(public)/louer') : resolve('/(public)/acheter'));
 	const types = $derived(
 		operation === 'rent'
 			? UNIT_TYPES.filter((ty) => ty !== 'other').map((ty) => ({ id: ty, label: fr.properties.unitTypes[ty] }))
