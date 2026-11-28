@@ -216,7 +216,36 @@ export const LOCAL_QUERIES = {
 	rejectionCount: `SELECT count(*) AS n FROM sync_rejections WHERE organization_id = ?`,
 	/** Lot 11 : fiches au même numéro, dans l'organisation (signal « Une autre fiche porte ce numéro »). */
 	tenantsSamePhone: `SELECT id, full_name AS name, phone, status FROM tenants WHERE organization_id = ? AND phone = ?`,
-	ownersSamePhone: `SELECT id, name, phone, status FROM owners WHERE organization_id = ? AND phone = ?`
+	ownersSamePhone: `SELECT id, name, phone, status FROM owners WHERE organization_id = ? AND phone = ?`,
+	/**
+	 * Lot 12 : annonces de l'organisation, avec leur logement et leur nombre de prospects (ceux que la personne reçoit :
+	 * aucun pour le profil lecture, les siens pour l'agent de terrain). Les plus récentes d'abord.
+	 */
+	listings: `SELECT l.*, u.label AS unit_label, p.name AS property_name,
+		(SELECT count(*) FROM leads d WHERE d.organization_id = l.organization_id AND d.listing_id = l.id) AS lead_count
+		FROM listings l LEFT JOIN units u ON u.organization_id = l.organization_id AND u.id = l.unit_id
+		LEFT JOIN properties p ON p.organization_id = l.organization_id AND p.id = l.property_id
+		WHERE l.organization_id = ? ORDER BY l.created_at DESC, l.id DESC`,
+	listing: `SELECT l.*, u.label AS unit_label, p.name AS property_name FROM listings l
+		LEFT JOIN units u ON u.organization_id = l.organization_id AND u.id = l.unit_id
+		LEFT JOIN properties p ON p.organization_id = l.organization_id AND p.id = l.property_id
+		WHERE l.organization_id = ? AND l.id = ?`,
+	/** Annonces des unités d'un bien (quatrième dimension du statut, bouton « Publier »). */
+	propertyListings: `SELECT * FROM listings WHERE organization_id = ? AND property_id = ? ORDER BY created_at DESC, id DESC`,
+	/** Photos choisies d'une annonce, dans l'ordre d'affichage. */
+	listingPhotos: `SELECT * FROM listing_photos WHERE organization_id = ? AND listing_id = ? ORDER BY position, id`,
+	/** Prospects que la personne reçoit, avec le titre de leur annonce, les plus récents d'abord. */
+	leads: `SELECT d.*, l.title AS listing_title, l.reference AS listing_reference FROM leads d
+		LEFT JOIN listings l ON l.organization_id = d.organization_id AND l.id = d.listing_id
+		WHERE d.organization_id = ? ORDER BY d.created_at DESC, d.id DESC`,
+	lead: `SELECT d.*, l.title AS listing_title, l.reference AS listing_reference FROM leads d
+		LEFT JOIN listings l ON l.organization_id = d.organization_id AND l.id = d.listing_id
+		WHERE d.organization_id = ? AND d.id = ?`,
+	listingLeads: `SELECT * FROM leads WHERE organization_id = ? AND listing_id = ? ORDER BY created_at DESC, id DESC`,
+	/** Prospects « nouveaux » (notification et pastille). */
+	newLeads: `SELECT d.id, d.name, d.status, l.title AS listing_title FROM leads d
+		LEFT JOIN listings l ON l.organization_id = d.organization_id AND l.id = d.listing_id
+		WHERE d.organization_id = ? AND d.status = 'new' ORDER BY d.created_at DESC, d.id DESC`
 } as const;
 
 /** Référentiel géographique (lot 07) : tables de la plateforme, sans organisation, identiques pour tous. */

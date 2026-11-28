@@ -7,6 +7,7 @@
 import type { PowerSyncDatabase } from '@powersync/web';
 import type { UpdateOrganizationOutput as OrganizationSettings } from '@ziga/shared/organizations';
 import { newId } from '@ziga/shared/ids';
+import type { ManualLeadData, UpdateLeadData } from '@ziga/shared/listings';
 import type { ExpenseData } from '@ziga/shared/expenses';
 import type { CreateInspectionData, InspectionItemData, UpdateInspectionItemData } from '@ziga/shared/exit-schemas';
 import type { PaymentEntryData } from '@ziga/shared/payments';
@@ -759,4 +760,33 @@ export async function checkInspection(
 			party === 'organization' ? { organization_signed_at: at.toISOString() } : { tenant_signed_at: at.toISOString() }
 		)
 	);
+}
+
+/**
+ * Lot 12 : prospect noté à la main sur l'appareil (échange WhatsApp, appel) ; il naît « nouveau », comme le serveur le
+ * créera. Seules les colonnes acceptées depuis l'appareil sont écrites (leads.sync.ts).
+ */
+export async function createManualLead(db: PowerSyncDatabase, organizationId: string, lead: ManualLeadData): Promise<void> {
+	await db.writeTransaction((tx) =>
+		insert(tx, 'leads', {
+			id: lead.id,
+			organization_id: organizationId,
+			listing_id: lead.listingId,
+			source: lead.source,
+			name: lead.name,
+			phone: lead.phone,
+			message: lead.message,
+			status: 'new'
+		})
+	);
+}
+
+/** Suivi d'un prospect : statut (passages permis), agent affecté, notes ; aucune autre colonne. */
+export async function updateLead(db: PowerSyncDatabase, organizationId: string, id: string, change: UpdateLeadData): Promise<void> {
+	const row: Record<string, unknown> = {};
+	if (change.status !== undefined) row.status = change.status;
+	if (change.assignedMemberId !== undefined) row.assigned_member_id = change.assignedMemberId;
+	if (change.notes !== undefined) row.notes = change.notes;
+	if (!Object.keys(row).length) return;
+	await db.writeTransaction((tx) => update(tx, 'leads', id, organizationId, row));
 }

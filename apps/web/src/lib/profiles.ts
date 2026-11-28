@@ -20,6 +20,8 @@ import {
 	LifeBuoy,
 	LogOut,
 	MapPin,
+	Megaphone,
+	MessageSquareText,
 	Receipt,
 	ScrollText,
 	Settings,
@@ -90,7 +92,7 @@ function organizationItems(opts: { team: boolean; settings: boolean }, section: 
 	];
 }
 
-function agencyNav(opts: { team: boolean; settings: boolean; contracts: boolean; imports: boolean }): NavItem[] {
+function agencyNav(opts: { team: boolean; settings: boolean; contracts: boolean; imports: boolean; leads: boolean }): NavItem[] {
 	return [
 		item({ path: 'app', label: n.dashboard, short: n.home, icon: LayoutDashboard, section: s.steering, tab: true }),
 		item({ path: 'app/biens', label: n.propertiesLong, short: n.properties, icon: Building2, section: s.management, tab: true }),
@@ -105,6 +107,9 @@ function agencyNav(opts: { team: boolean; settings: boolean; contracts: boolean;
 		item({ path: 'app/releves', label: n.statementsLong, icon: FileText, section: s.management }),
 		// Lot 08 bis : contrats, direction et gestion seulement (le profil lecture n'en reçoit aucune donnée).
 		...(opts.contracts ? [item({ path: 'app/contrats', label: n.contracts, icon: FilePenLine, section: s.management })] : []),
+		// Lot 12 : annonces (le profil lecture les consulte) ; prospects, jamais pour le profil lecture (réponse Q5).
+		item({ path: 'app/annonces', label: n.listings, icon: Megaphone, section: s.management }),
+		...(opts.leads ? [item({ path: 'app/prospects', label: n.leads, icon: MessageSquareText, section: s.management })] : []),
 		item({ path: 'app/a-valider', label: n.toValidate, icon: ClipboardCheck, section: s.control }),
 		...organizationItems(opts, s.agency),
 		// Lot 11 : import Excel, direction et gestion (`import.run`).
@@ -119,7 +124,7 @@ export const profiles: Record<ProfileId, Profile> = {
 		label: fr.profiles.director,
 		space: 'agency',
 		home: 'app',
-		nav: agencyNav({ team: true, settings: true, contracts: true, imports: true })
+		nav: agencyNav({ team: true, settings: true, contracts: true, imports: true, leads: true })
 	},
 	// Le gestionnaire voit l'équipe en lecture (affectation des agents au lot 07).
 	manager: {
@@ -127,14 +132,14 @@ export const profiles: Record<ProfileId, Profile> = {
 		label: fr.profiles.manager,
 		space: 'agency',
 		home: 'app',
-		nav: agencyNav({ team: true, settings: false, contracts: true, imports: true })
+		nav: agencyNav({ team: true, settings: false, contracts: true, imports: true, leads: true })
 	},
 	viewer: {
 		id: 'viewer',
 		label: fr.profiles.viewer,
 		space: 'agency',
 		home: 'app',
-		nav: agencyNav({ team: false, settings: false, contracts: false, imports: false })
+		nav: agencyNav({ team: false, settings: false, contracts: false, imports: false, leads: false })
 	},
 	field_agent: {
 		id: 'field_agent',
@@ -148,6 +153,8 @@ export const profiles: Record<ProfileId, Profile> = {
 			item({ path: 'app/impayes', label: n.late, icon: TriangleAlert, section: s.field }),
 			// Lot 10 bis : états des lieux de sortie de ses unités, hors ligne compris.
 			item({ path: 'app/sorties', label: n.exits, short: n.exitsShort, icon: LogOut, section: s.field }),
+			// Lot 12 : les prospects qui lui sont affectés (réponse Q5).
+			item({ path: 'app/prospects', label: n.leads, icon: MessageSquareText, section: s.field }),
 			plus('app')
 		]
 	},
@@ -166,6 +173,9 @@ export const profiles: Record<ProfileId, Profile> = {
 			item({ path: 'app/sorties', label: n.exits, short: n.exitsShort, icon: LogOut, section: s.myHomes }),
 			// Lot 10 : dépenses de ses logements ; pas de relevé (le bailleur est son propre propriétaire).
 			item({ path: 'app/depenses', label: n.expenses, icon: Receipt, section: s.myHomes }),
+			// Lot 12 : ses annonces et les personnes intéressées.
+			item({ path: 'app/annonces', label: n.listings, icon: Megaphone, section: s.myHomes }),
+			item({ path: 'app/prospects', label: n.leads, icon: MessageSquareText, section: s.myHomes }),
 			// Le bailleur est directeur de son organisation : ses paramètres (logo des reçus) et son journal.
 			...organizationItems({ team: false, settings: true }, s.myHomes),
 			item({ path: 'app/import', label: n.imports, icon: FileSpreadsheet, section: s.myHomes }),
