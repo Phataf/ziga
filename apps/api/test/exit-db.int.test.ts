@@ -837,6 +837,23 @@ describe('préavis et fin de bail (D14, D32)', () => {
 			expect(await refused(`update rent_dues set amount_due = 30000, rent = 27667 where id = $1`, [wa.due])).toContain('RENT_DUE_ISSUED');
 		});
 	});
+
+	it('sortie le 1er du mois, échéance le 5 : la date d’échéance se ramène au jour de sortie, jamais plus tard (lot 12, migration 0030)', async () => {
+		const user = a.director.userId;
+		await inContext(api, { organizationId: a.id }, async () => {
+			await giveNotice(api, a.id, wa.lease, user, { exitOn: '2026-12-01' });
+			const oneDay = (dueOn: string) =>
+				`update rent_dues set rent = 2419, charges = 161, amount_due = 2580, period_end = '2026-12-01', due_on = '${dueOn}', prorated = true, exit_adjusted_at = now() where id = $1`;
+			// La date ne recule jamais au-delà de la fin de période, ni n'avance.
+			expect(await refused(oneDay('2026-11-30'), [wa.due])).toContain('RENT_DUE_EXIT_ADJUSTMENT');
+			expect(await refused(oneDay('2026-12-06'), [wa.due])).toMatch(/RENT_DUE_EXIT_ADJUSTMENT|rent_dues_period/);
+			await api.query(oneDay('2026-12-01'), [wa.due]);
+			expect((await api.query(`select due_on::text, period_end::text from rent_dues where id = $1`, [wa.due])).rows[0]).toEqual({
+				due_on: '2026-12-01',
+				period_end: '2026-12-01'
+			});
+		});
+	});
 });
 
 // ---------------------------------------------------------------- transfert de gestion
