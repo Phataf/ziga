@@ -1845,6 +1845,44 @@ Ajouts du porteur :
 - **Limites de débit coupées pour les tests de bout en bout seulement** (demande du porteur) : `SHOWCASE_RATE_LIMITS=off`, que l'API refuse au démarrage avec `NODE_ENV=production`, comme le seed (`env.test.ts`).
 - Écart : le garde `@RequiresFeature` posé sur une classe passe avant le contexte d'organisation (il résout alors sans organisation) ; il est posé route par route, comme dans les autres modules.
 
+### Étape 4a : vitrine (pages publiques)
+- **Pages** (rendues par le serveur, **sans aucun JavaScript**, `csr = false` dans la mise en page de la vitrine, pages d'erreur comprises) :
+  - accueil ;
+  - Louer et Acheter (filtres dans un seul formulaire `GET`, repliés derrière « Filtres » sur téléphone et tablette par une case à cocher et `peer-checked`, en colonne sur ordinateur ; exception de `docs/UX.md` §3) ;
+  - annonce : galerie en carrousel sur téléphone, mosaïque sur tablette et ordinateur ; prix ; caractéristiques ; conditions d'entrée et total à réunir ; carte du quartier ; carte de contact ;
+  - page d'agence ; 410 avec liens vers l'agence et la recherche ; 404 ; maintenance 503 ; plan du site ; `robots.txt`.
+- **Contact** :
+  - WhatsApp pré-rempli avec la référence ; Appeler ; boutons fixés en bas sur téléphone, carte collante sur tablette et ordinateur ;
+  - formulaire avec champ piège et jeton, et la phrase « Vos coordonnées seront transmises à … » ;
+  - un clic WhatsApp ne crée aucun prospect.
+- **Carte du quartier** : une mosaïque fixe de 3 × 3 tuiles, sans bibliothèque. Elle est dans un `<details>` ; les tuiles ne se chargent qu'à l'ouverture. Elle montre un cercle sur le quartier, ou le point exact si l'organisation l'a choisi, jamais le repère. Mention « © les contributeurs d'OpenStreetMap » et lien vers la carte complète. Adresse des tuiles : `PUBLIC_MAP_TILES_URL`.
+- **Aperçu WhatsApp** : `og:image` en adresse absolue, JPEG 1200 × 630 de 150 Ko au plus ; prix et quartier dans le titre et la description.
+- **Cache** : en-têtes de `SHOWCASE_CACHE_CONTROL` posés par les pages et par `hooks.server.ts` pour 410, 404, 503 (avec `Retry-After`) et 502.
+- **Police des titres** : Source Serif 4 (OFL), un seul poids, latin, 21,5 Ko, dans le dépôt avec sa licence.
+- **Mesures** :
+  - **JavaScript** : aucun sur les pages de la vitrine (0 Ko, budget 100 Ko).
+  - **Affichage principal** : environ 1,7 s sur une annonce. Profil de Lighthouse mobile (réponse Q8, pas « Fast 3G »), processeur ralenti 4 fois. Mesuré deux fois : Playwright avec les réglages du protocole de Chrome, et Lighthouse.
+  - **Scores Lighthouse mobile** : 100 en performance, accessibilité, bonnes pratiques et référencement.
+- **Tests** :
+  - `e2e/vitrine.spec.ts` (13 tests, vraie API et vrai worker) :
+    - téléphone, tablette, ordinateur : aucun JavaScript, filtres, contact, carte au clic, barre de contact au bas de l'écran, pas de débordement horizontal ;
+    - prospect chez l'agence en moins de 10 secondes ; champ piège sans prospect ;
+    - caution et avance à 0 (« Aucune caution », « Pas d'avance », « dont le premier mois ») ;
+    - aucune donnée privée dans le HTML (propriétaire, nom interne du bien, repère, notes, point GPS, identifiants internes) ;
+    - Open Graph ; page d'agence ; performance ; 410.
+  - `e2e/vitrine-maintenance.spec.ts` : vitrine fermée → 503, puis retour. Ce test coupe la vitrine pour tout le monde : il tourne dans le projet Playwright `maintenance`, après tous les autres.
+  - `e2e/lighthouse.spec.ts` : seuils performance ≥ 90, accessibilité ≥ 95, bonnes pratiques ≥ 90, affichage principal < 2,5 s. Job CI séparé « Lighthouse mobile (vitrine) », `lighthouse` 13.6.0 en dépendance de développement (réponse Q12).
+  - `src/lib/showcase/view.test.ts` (10 tests).
+- **Défauts trouvés et corrigés par ces tests** :
+  - adresse du formulaire des filtres non résolue ;
+  - barre de contact décalée de 16 px au-dessus du bas de l'écran ;
+  - JavaScript chargé sur les pages d'erreur ;
+  - contraste du bouton WhatsApp trop faible (#1f8f4e, 4,1:1 ; maintenant #1a7a42, 5,4:1, y compris dans l'application) ;
+  - lien d'accueil sans nom accessible sur téléphone.
+- **Écarts** :
+  - Le vert WhatsApp de la maquette (`maquette/`, #1f8f4e) est plus clair que celui de l'application ; la maquette n'est pas modifiée.
+  - Les pages de reçu du lot 09 (`/r/…`, `/recu/…`) demandent maintenant explicitement le JavaScript, puisque la vitrine n'en a plus par défaut.
+
 ### Notes pour le lot 13
 - **Tuiles** : rendu des tuiles de Ouagadougou et Saaba (zooms 13 à 17, environ 15 000 tuiles, environ 300 Mo) à partir de l'extrait OSM (ODbL), hors du dépôt, puis dépôt sur notre stockage derrière Cloudflare. **Jamais** par téléchargement en masse depuis `tile.openstreetmap.org`, que sa politique d'usage interdit. Mention « © les contributeurs d'OpenStreetMap » conservée.
 - **Purge du CDN** : implémentation Cloudflare de `CdnPurger` (lot 12 : `console` et `memory`) ; refuser `memory` en production.
