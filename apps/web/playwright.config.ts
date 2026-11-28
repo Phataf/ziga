@@ -8,12 +8,20 @@ const smsDir = join(tmpdir(), 'ziga-e2e');
 mkdirSync(smsDir, { recursive: true });
 process.env.E2E_SMS_FILE ||= join(smsDir, 'sms.jsonl');
 
+// Clé partagée entre le serveur de la vitrine et l'API (adresse IP du visiteur, limites de débit) : propre aux tests.
+const SHOWCASE_INTERNAL_KEY = 'cle-interne-de-test-e2e-pour-la-vitrine-0123456789';
+
 // Émulation mobile par défaut (téléphone d'entrée de gamme, 360 × 800) ; chaque test peut changer d'appareil.
 export default defineConfig({
 	testDir: 'e2e',
 	// Seuls les *.spec.ts sont des tests de bout en bout ; les *.test.ts de e2e/ sont des tests unitaires (Vitest).
 	testMatch: '**/*.spec.ts',
 	fullyParallel: true,
+	projects: [
+		{ name: 'e2e', testIgnore: '**/vitrine-maintenance.spec.ts' },
+		// Coupe la vitrine pour tout le monde : après tous les autres tests, jamais en parallèle avec eux.
+		{ name: 'maintenance', testMatch: '**/vitrine-maintenance.spec.ts', dependencies: ['e2e'] }
+	],
 	reporter: [['list']],
 	use: {
 		baseURL: 'http://localhost:4173',
@@ -28,7 +36,7 @@ export default defineConfig({
 			// Vraie API, sur une base `ziga_e2e` recréée à chaque exécution (apps/api/scripts/e2e-server.mjs).
 			command: 'pnpm --filter @ziga/api build && node ../api/scripts/e2e-server.mjs',
 			url: 'http://localhost:3100/health/ready',
-			env: { E2E_SMS_FILE: process.env.E2E_SMS_FILE, E2E_API_PORT: '3100', E2E_WEB_ORIGIN: 'http://localhost:4173' },
+			env: { E2E_SMS_FILE: process.env.E2E_SMS_FILE, E2E_API_PORT: '3100', E2E_WEB_ORIGIN: 'http://localhost:4173', SHOWCASE_INTERNAL_KEY },
 			reuseExistingServer: false,
 			timeout: 180_000
 		},
@@ -49,7 +57,10 @@ export default defineConfig({
 				HOST: '127.0.0.1',
 				PUBLIC_ORIGIN: 'http://localhost:4173',
 				PUBLIC_API_URL: 'http://localhost:3100',
-				PUBLIC_E2E: '1'
+				PUBLIC_E2E: '1',
+				SHOWCASE_INTERNAL_KEY,
+				// Tuiles de la carte servies par les tests (page.route) : aucune requête vers un service de tuiles réel.
+				PUBLIC_MAP_TILES_URL: 'http://localhost:4173/tuiles-test/{z}/{x}/{y}.png'
 			},
 			reuseExistingServer: false,
 			timeout: 180_000

@@ -163,7 +163,7 @@ export function receivedOwn(request: APIRequestContext, accessToken: string, org
 const today = toIsoDate();
 
 /** Un bien actif, couvert par un mandat de gestion, avec une unité active, prête, à 75 000 FCFA. */
-export async function availableUnit(request: APIRequestContext, agency: Agency, opts: { agentId?: string } = {}) {
+export async function availableUnit(request: APIRequestContext, agency: Agency, opts: { agentId?: string; canPublish?: boolean } = {}) {
 	const ownerId = newId();
 	const mandateId = newId();
 	await post(request, agency.headers, '/owners', { id: ownerId, type: 'person', name: 'Mariam Zongo', phone: '+22670900003' });
@@ -174,7 +174,9 @@ export async function availableUnit(request: APIRequestContext, agency: Agency, 
 		startsOn: addDays(today, -30),
 		commission: { basis: 'percent_of_collected', rateBp: 1000 },
 		canCollectFunds: true,
-		canTakePhotos: true
+		canTakePhotos: true,
+		// Lot 12 : publication sur la vitrine (faux par défaut, comme avant).
+		canPublish: opts.canPublish ?? false
 	});
 	const admin = await login(request, accounts.admin.phone, accounts.admin.password);
 	const geo = (await (await request.get(`${API_URL}/admin/geography`, { headers: { Authorization: `Bearer ${admin}` } })).json()) as {
