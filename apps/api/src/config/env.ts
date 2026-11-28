@@ -121,6 +121,22 @@ export const envSchema = z
 		 * les tests ; Cloudflare au lot 13.
 		 */
 		CDN_PURGER: z.enum(['console', 'memory']).default('console'),
+		/** Lot 12 : secret du jeton signé du formulaire de contact (32 caractères au moins) ; obligatoire en production. */
+		SHOWCASE_FORM_SECRET: optional(z.string().min(32)),
+		/**
+		 * Lot 12 : clé que le serveur web joint à ses appels de l'API publique pour transmettre l'adresse IP du visiteur
+		 * (limites de débit) ; sans elle, l'API ne croit que l'adresse de la connexion. Obligatoire en production.
+		 */
+		SHOWCASE_INTERNAL_KEY: optional(z.string().min(32)),
+		/** Lot 12 : recherche de la vitrine (adresse IP, par minute) ; formulaire de contact (adresse IP, 10 minutes ; numéro, jour). */
+		SHOWCASE_SEARCH_PER_MINUTE: z.coerce.number().int().min(1).default(60),
+		SHOWCASE_CONTACT_PER_IP: z.coerce.number().int().min(1).default(5),
+		SHOWCASE_CONTACT_PER_PHONE: z.coerce.number().int().min(1).default(3),
+		/**
+		 * Lot 12 : `off` coupe les limites de débit de la vitrine, pour les seuls tests de bout en bout (tous les tests
+		 * viennent de la même adresse et réutilisent des numéros). L'API refuse de démarrer avec `off` en production.
+		 */
+		SHOWCASE_RATE_LIMITS: z.enum(['on', 'off']).default('on'),
 		SENTRY_DSN: z.union([z.url(), z.literal('')]).default(''),
 		SENTRY_ENVIRONMENT: z.string().default('development'),
 
@@ -171,6 +187,12 @@ export const envSchema = z
 					message: 'obligatoire en production (pnpm --filter @ziga/api auth:keygen)'
 				});
 			if (!env.AUTH_OTP_SECRET) ctx.addIssue({ code: 'custom', path: ['AUTH_OTP_SECRET'], message: 'obligatoire en production' });
+			if (!env.SHOWCASE_FORM_SECRET) ctx.addIssue({ code: 'custom', path: ['SHOWCASE_FORM_SECRET'], message: 'obligatoire en production' });
+			if (!env.SHOWCASE_INTERNAL_KEY)
+				ctx.addIssue({ code: 'custom', path: ['SHOWCASE_INTERNAL_KEY'], message: 'obligatoire en production' });
+			if (env.CDN_PURGER === 'memory') ctx.addIssue({ code: 'custom', path: ['CDN_PURGER'], message: 'refusé en production' });
+			if (env.SHOWCASE_RATE_LIMITS === 'off')
+				ctx.addIssue({ code: 'custom', path: ['SHOWCASE_RATE_LIMITS'], message: '« off » est réservé aux tests de bout en bout' });
 			if (!env.DATABASE_ADMIN_URL)
 				ctx.addIssue({ code: 'custom', path: ['DATABASE_ADMIN_URL'], message: 'obligatoire en production (back-office)' });
 			// Pas encore de prestataire SMS réel (question ouverte) : la production ne démarre pas avec un faux SMS.

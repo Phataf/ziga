@@ -94,7 +94,11 @@ export class ListingsProcessor extends WorkerHost implements OnApplicationBootst
 			}
 			case LISTINGS_RECONCILE_JOB: {
 				const data = job.data as ListingsReconcileJobData;
-				return this.reconcile(data.organizationId, this.today(data.today));
+				// Signalée par la base : l'organisation a pu changer ce que la vitrine en montre (nom, numéro, adresse) sans
+				// toucher à la projection ; le cache des pages change de version.
+				const result = await this.reconcile(data.organizationId, this.today(data.today));
+				await this.engine.bumpVersion();
+				return result;
 			}
 			case LISTINGS_SWEEP_JOB: {
 				const today = this.today((job.data as ListingsSweepJobData).today);
@@ -157,7 +161,7 @@ export class ListingsProcessor extends WorkerHost implements OnApplicationBootst
 	}
 }
 
-/** Écoute des changements (worker) : une tâche de réconciliation par organisation signalée. */
+/** Réveil du worker (pg_notify) et changements d’interrupteurs (Redis) : la file durable dit ce qu’il y a à faire. */
 @Injectable()
 export class ListingsWatcher implements OnApplicationBootstrap, OnApplicationShutdown {
 	private client: pg.Client | null = null;
@@ -167,6 +171,7 @@ export class ListingsWatcher implements OnApplicationBootstrap, OnApplicationShu
 	constructor(
 		@Inject(APP_CONFIG) private readonly config: AppConfig,
 		@InjectQueue(LISTINGS_QUEUE) private readonly queue: Queue,
+		private readonly engine: ListingsEngine,
 		private readonly logger: PinoLogger
 	) {
 		logger.setContext(ListingsWatcher.name);
@@ -181,7 +186,9 @@ export class ListingsWatcher implements OnApplicationBootstrap, OnApplicationShu
 		});
 		this.subscriber.on('error', () => undefined);
 		this.subscriber.on('message', () => {
-			// Interrupteur changé : les copies locales sont oubliées par le module features ; une passe un instant après.
+			// Interrupteur changé : les copies locales sont oubliées par le module features ; le cache de la vitrine change
+			// de version (formulaire de contact, vitrine fermée), et une passe suit un instant après.
+			void this.engine.bumpVersion();
 			void this.queue.add(LISTINGS_SWEEP_JOB, {} satisfies ListingsSweepJobData, { delay: 1_000 }).catch(() => undefined);
 		});
 		try {

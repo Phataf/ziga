@@ -5,6 +5,7 @@
  * - Délai de synchronisation inférieur à 5 secondes ; écrans ouverts sans appel réseau, même hors ligne.
  * - Déconnexion : base locale vide.
  * Étapes 3 et 4 : écriture hors ligne, puis refus (« Modifications non acceptées », valeur du serveur revenue).
+ * Lot 12 : annonces et prospects (A ne reçoit rien de B, le profil lecture aucun prospect, l'agent de terrain les siens).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -291,6 +292,83 @@ test.describe('Synchronisation des biens (lot 07) : l’agent de terrain ne reç
 		);
 		expect(gone).not.toContain(assigned);
 		expect(gone).not.toContain(propertyId);
+	});
+});
+
+test.describe('Synchronisation des annonces et des prospects (lot 12)', () => {
+	test('A ne reçoit rien de B ; le profil lecture aucun prospect ; l’agent de terrain les siens seulement', async ({ request }) => {
+		const directorToken = await loginAs(request, 'director');
+		const director = await received(request, directorToken);
+		const orgA = director.find((r) => r.table === 'organizations')!.data.id as string;
+		const tampouy = director.find((r) => r.table === 'neighborhoods' && r.data.name === 'Tampouy')!.data.id as string;
+		const headersA = { Authorization: `Bearer ${directorToken}`, 'X-Organization-Id': orgA };
+		const tokenB = await loginAs(request, 'directorB');
+		const orgB = (await received(request, tokenB)).find((r) => r.table === 'organizations')!.data.id as string;
+		const headersB = { Authorization: `Bearer ${tokenB}`, 'X-Organization-Id': orgB };
+		const agentToken = await loginAs(request, 'fieldAgent');
+		const agentId = (
+			(await (await request.get(`${API_URL}/me`, { headers: { Authorization: `Bearer ${agentToken}` } })).json()) as { id: string }
+		).id;
+		const post = async (headers: Record<string, string>, path: string, data: Record<string, unknown>) =>
+			expect((await request.post(`${API_URL}${path}`, { headers, data })).status(), path).toBeLessThan(300);
+
+		// B : un logement, son annonce (interne) et un prospect noté à la main.
+		const ownerB = newId();
+		const propertyB = newId();
+		const unitB = newId();
+		const listingB = newId();
+		const leadB = newId();
+		await post(headersB, '/owners', { id: ownerB, type: 'person', name: 'Propriétaire des annonces de B', phone: '+22670900011' });
+		await post(headersB, '/properties', {
+			id: propertyB,
+			ownerId: ownerB,
+			type: 'apartment_building',
+			name: 'Immeuble de B',
+			communeId: 'ouagadougou',
+			neighborhoodId: tampouy
+		});
+		await post(headersB, '/units', { id: unitB, propertyId: propertyB, type: 'studio', label: 'S1' });
+		await post(headersB, '/listings', {
+			id: listingB,
+			operation: 'rent',
+			unitId: unitB,
+			title: 'Studio de Sahel Habitat',
+			price: 50_000,
+			photoIds: []
+		});
+		await post(headersB, '/leads', { id: leadB, listingId: listingB, source: 'call', name: 'Visiteur de B', phone: '+22676111111' });
+
+		// A : deux prospects, l'un affecté à l'agent de terrain.
+		const mine = newId();
+		const other = newId();
+		await post(headersA, '/leads', { id: mine, listingId: null, source: 'whatsapp', name: 'Prospect de l’agent', phone: '+22676222222' });
+		await post(headersA, '/leads', { id: other, listingId: null, source: 'call', name: 'Prospect du bureau', phone: '+22676333333' });
+		expect((await request.patch(`${API_URL}/leads/${mine}`, { headers: headersA, data: { assignedMemberId: agentId } })).status()).toBe(
+			200
+		);
+
+		const b = await receivedWhen(
+			request,
+			tokenB,
+			(rows) =>
+				rows.some((r) => r.table === 'listings' && r.data.id === listingB) && rows.some((r) => r.table === 'leads' && r.data.id === leadB)
+		);
+		expect(b.find((r) => r.table === 'leads' && r.data.id === leadB)!.data).toMatchObject({ organization_id: orgB, phone: '+22676111111' });
+		const a = await receivedWhen(request, directorToken, (rows) =>
+			[mine, other].every((id) => rows.some((r) => r.table === 'leads' && r.data.id === id))
+		);
+		const textA = JSON.stringify(a.filter((r) => ['listings', 'listing_photos', 'leads'].includes(r.table)));
+		for (const id of [listingB, leadB, '+22676111111']) expect(textA).not.toContain(id);
+		expect(a.some((r) => r.data.organization_id === orgB)).toBe(false);
+
+		const viewer = await received(request, await loginAs(request, 'viewer'));
+		expect(viewer.filter((r) => r.table === 'leads')).toEqual([]);
+
+		const agent = await receivedWhen(request, agentToken, (rows) => rows.some((r) => r.table === 'leads' && r.data.id === mine));
+		expect(agent.filter((r) => r.table === 'leads').map((r) => r.data.id)).toEqual([mine]);
+		expect(JSON.stringify(agent)).not.toContain('+22676333333');
+		// Aucune table de la vitrine ne descend jamais.
+		expect([...a, ...b, ...agent].some((r) => r.table === 'showcase_listings' || r.table === 'organization_public_slugs')).toBe(false);
 	});
 });
 
