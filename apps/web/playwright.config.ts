@@ -40,7 +40,17 @@ export default defineConfig({
 			// Vraie API, sur une base `ziga_e2e` recréée à chaque exécution (apps/api/scripts/e2e-server.mjs).
 			command: 'pnpm --filter @ziga/api build && node ../api/scripts/e2e-server.mjs',
 			url: 'http://localhost:3100/health/ready',
-			env: { E2E_SMS_FILE: process.env.E2E_SMS_FILE, E2E_API_PORT: '3100', E2E_WEB_ORIGIN: 'http://localhost:4173', SHOWCASE_INTERNAL_KEY },
+			env: {
+				E2E_SMS_FILE: process.env.E2E_SMS_FILE,
+				E2E_API_PORT: '3100',
+				E2E_WEB_ORIGIN: 'http://localhost:4173',
+				SHOWCASE_INTERNAL_KEY,
+				// Tous les tests viennent de la même adresse et réutilisent des numéros : limites de débit de la vitrine levées
+				// ici ; elles sont vérifiées par les tests d'intégration (showcase.int.test.ts).
+				SHOWCASE_SEARCH_PER_MINUTE: '100000',
+				SHOWCASE_CONTACT_PER_IP: '100000',
+				SHOWCASE_CONTACT_PER_PHONE: '100000'
+			},
 			reuseExistingServer: false,
 			timeout: 180_000
 		},

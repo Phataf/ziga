@@ -49,10 +49,19 @@ describe('navigation par profil (docs/UX.md §2)', () => {
 			'Dépenses',
 			'Relevés propriétaires',
 			'Contrats',
+			'Annonces',
+			'Prospects',
 			'À valider',
 			'Équipe',
 			'Import Excel'
 		]);
+	});
+
+	it('lot 12 : annonces pour la direction, la gestion, le profil lecture et le bailleur ; prospects jamais pour le profil lecture (Q5)', () => {
+		const has = (id: keyof typeof profiles, href: string) => profiles[id].nav.some((i) => i.href === href);
+		const roles = ['director', 'manager', 'viewer', 'landlord', 'field_agent'] as const;
+		expect(roles.map((r) => has(r, '/app/annonces'))).toEqual([true, true, true, true, false]);
+		expect(roles.map((r) => has(r, '/app/prospects'))).toEqual([true, true, false, true, true]);
 	});
 
 	it('lot 10 bis : « Préavis et sorties » pour tous les profils d’organisation, l’agent de terrain compris (états des lieux de ses unités)', () => {
