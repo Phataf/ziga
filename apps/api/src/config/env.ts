@@ -132,6 +132,11 @@ export const envSchema = z
 		SHOWCASE_SEARCH_PER_MINUTE: z.coerce.number().int().min(1).default(60),
 		SHOWCASE_CONTACT_PER_IP: z.coerce.number().int().min(1).default(5),
 		SHOWCASE_CONTACT_PER_PHONE: z.coerce.number().int().min(1).default(3),
+		/**
+		 * Lot 12 : `off` coupe les limites de débit de la vitrine, pour les seuls tests de bout en bout (tous les tests
+		 * viennent de la même adresse et réutilisent des numéros). L'API refuse de démarrer avec `off` en production.
+		 */
+		SHOWCASE_RATE_LIMITS: z.enum(['on', 'off']).default('on'),
 		SENTRY_DSN: z.union([z.url(), z.literal('')]).default(''),
 		SENTRY_ENVIRONMENT: z.string().default('development'),
 
@@ -186,6 +191,8 @@ export const envSchema = z
 			if (!env.SHOWCASE_INTERNAL_KEY)
 				ctx.addIssue({ code: 'custom', path: ['SHOWCASE_INTERNAL_KEY'], message: 'obligatoire en production' });
 			if (env.CDN_PURGER === 'memory') ctx.addIssue({ code: 'custom', path: ['CDN_PURGER'], message: 'refusé en production' });
+			if (env.SHOWCASE_RATE_LIMITS === 'off')
+				ctx.addIssue({ code: 'custom', path: ['SHOWCASE_RATE_LIMITS'], message: '« off » est réservé aux tests de bout en bout' });
 			if (!env.DATABASE_ADMIN_URL)
 				ctx.addIssue({ code: 'custom', path: ['DATABASE_ADMIN_URL'], message: 'obligatoire en production (back-office)' });
 			// Pas encore de prestataire SMS réel (question ouverte) : la production ne démarre pas avec un faux SMS.

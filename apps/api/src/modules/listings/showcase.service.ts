@@ -141,6 +141,8 @@ export class ShowcaseService {
 
 	/** Limite de débit (429 RATE_LIMITED). */
 	async limit(kind: string, value: string, limit: number, windowMs: number): Promise<void> {
+		// Tests de bout en bout seulement : la configuration refuse `off` en production.
+		if (this.config.SHOWCASE_RATE_LIMITS === 'off') return;
 		const key = `ziga:showcase:${kind}:${createHash('sha256').update(value).digest('base64url').slice(0, 32)}`;
 		const r = await this.throttle.hit(key, limit, windowMs);
 		if (!r.allowed) {
