@@ -244,6 +244,18 @@ describe('conditions d’entrée d’une location (Q7, Q16)', () => {
 		});
 	});
 
+	it('« Aucune caution » (0) et « Pas d’avance » (0) : acceptés, le total reste juste', () => {
+		expect(moveInTotal({ rent: 50_000, charges: 0, depositAmount: 0, advanceMonths: 0 })).toEqual({
+			monthly: 50_000,
+			depositAmount: 0,
+			advanceMonths: 0,
+			advanceAmount: 0,
+			firstMonthIncluded: true,
+			total: 50_000
+		});
+		expect(moveInTotal({ rent: 50_000, charges: 0, depositAmount: 0, advanceMonths: 2 }).total).toBe(100_000);
+	});
+
 	it('sans charges', () => {
 		expect(moveInTotal({ rent: 50_000, charges: null, depositAmount: 100_000, advanceMonths: 2 }).total).toBe(200_000);
 		expect(moveInTotal({ rent: 50_000, charges: 0, depositAmount: 100_000, advanceMonths: 0 }).total).toBe(150_000);

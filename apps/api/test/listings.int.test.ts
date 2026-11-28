@@ -40,6 +40,11 @@ const WEB = (config.WEB_PUBLIC_URL ?? config.CORS_ORIGINS[0]!).replace(/\/$/, ''
 
 let t: TestApp;
 let worker: INestApplicationContext;
+const startWorker = async () => {
+	const w = await NestFactory.createApplicationContext(WorkerModule.forRoot(config), { logger: false });
+	await w.init();
+	return w;
+};
 let purger: MemoryCdnPurger;
 let storage: StorageAdapter;
 let owner: pg.Client;
@@ -210,8 +215,7 @@ async function setPublication(orgId: string, enabled: boolean | null): Promise<v
 beforeAll(async () => {
 	t = await startApp({ CDN_PURGER: 'memory' });
 	storage = t.app.get<StorageAdapter>(STORAGE);
-	worker = await NestFactory.createApplicationContext(WorkerModule.forRoot(config), { logger: false });
-	await worker.init();
+	worker = await startWorker();
 	purger = worker.get<MemoryCdnPurger>(CDN_PURGER, { strict: false });
 	owner = await migrationClient();
 	redis = new Redis(config.REDIS_URL);
@@ -398,6 +402,18 @@ describe('publication : préparation, image Open Graph, vitrine, purge', () => {
 		});
 		const id = await published(managerA, w);
 		expect((await showcase(id))!.available_from).toBe(addDays(exitOn, 1));
+	});
+});
+
+describe('caution et avance à 0 (réponse du porteur)', () => {
+	it('« Aucune caution » et « Pas d’avance » : publiable, conditions publiées à 0', async () => {
+		const w = await world(a, ownerA);
+		await owner.query(`update units set deposit_amount = 0, advance_months = 0 where id = $1`, [w.unit]);
+		const id = await published(managerA, w);
+		expect((await rows(`select deposit_amount, advance_months from showcase_listings where listing_id = $1`, [id]))[0]).toEqual({
+			deposit_amount: '0',
+			advance_months: 0
+		});
 	});
 });
 
@@ -616,5 +632,60 @@ describe('page publique de l’agence et accord du bailleur (Q4, Q9)', () => {
 		expect((await a.director.call<{ code: string }>('PUT', '/organization/public-phone', { visible: true })).body.code).toBe(
 			'PUBLIC_PHONE_LANDLORD_ONLY'
 		);
+	});
+});
+
+describe('file durable des changements : rien ne se perd quand le worker est arrêté', () => {
+	it('bail signé pendant l’arrêt du worker : au redémarrage, l’annonce est suspendue et la page purgée', async () => {
+		const w = await world(a, ownerA);
+		const id = await published(managerA, w);
+		const segment = (await showcase(id))!.path_segment;
+		await worker.close();
+		try {
+			await seedIn(owner, a.id, async (c) => {
+				const tenant = newId();
+				await c.query(`insert into tenants (id, organization_id, full_name, phone) values ($1, $2, 'Rasmata Ilboudo', '+22670555021')`, [
+					tenant,
+					a.id
+				]);
+				await insertLease(c, a.id, w.unit, tenant);
+			});
+			// Changement écrit dans la même transaction que le bail ; personne ne le traite tant que le worker est arrêté.
+			const pending = await rows<{ reason: string; unit_id: string | null }>(
+				`select reason, unit_id from listing_changes where organization_id = $1 and processed_at is null and unit_id = $2`,
+				[a.id, w.unit]
+			);
+			expect(pending).toEqual([{ reason: 'lease', unit_id: w.unit }]);
+			await new Promise((r) => setTimeout(r, 1_500));
+			expect((await visibility(id)).visibility).toBe('published');
+		} finally {
+			worker = await startWorker();
+			purger = worker.get<MemoryCdnPurger>(CDN_PURGER, { strict: false });
+		}
+		expect(
+			await until(
+				() => visibility(id),
+				(v) => v.visibility === 'suspended',
+				'suspension au redémarrage'
+			)
+		).toEqual({
+			visibility: 'suspended',
+			suspension_reason: 'unit_rented'
+		});
+		expect(await showcase(id)).toBeNull();
+		await until(
+			async () => purger.all(),
+			(all) => all.includes(`${WEB}/annonce/${segment}`),
+			'purge au redémarrage'
+		);
+		// Ligne traitée : marquée, jamais supprimée.
+		expect(
+			(
+				await rows<{ processed: boolean }>(
+					`select processed_at is not null as processed from listing_changes where unit_id = $1 and reason = 'lease'`,
+					[w.unit]
+				)
+			).map((r) => r.processed)
+		).toEqual([true]);
 	});
 });
