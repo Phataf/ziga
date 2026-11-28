@@ -142,8 +142,14 @@ export function unitSummary(u: Pick<UnitView, 'recordStatus' | 'occupancy' | 'te
 	return { label: t.technical[u.technicalStatus], tone: u.technicalStatus === 'unavailable' ? 'danger' : 'warning' };
 }
 
-/** Les quatre dimensions du statut, une pastille chacune (fiche de l'unité). */
-export function unitDimensions(u: UnitView): { key: string; label: string; value: string; tone: Tone }[] {
+/**
+ * Les quatre dimensions du statut, une pastille chacune (fiche de l'unité). La quatrième (annonce, D14) est calculée
+ * à partir de l'annonce de l'unité (lib/listings/views.ts, `unitListingDimension`) ; « Non publiée » sans annonce.
+ */
+export function unitDimensions(
+	u: UnitView,
+	listing: { value: string; tone: Tone } = { value: fr.properties.listingNotPublished, tone: 'secondary' }
+): { key: string; label: string; value: string; tone: Tone }[] {
 	const t = fr.properties;
 	return [
 		{
@@ -159,7 +165,7 @@ export function unitDimensions(u: UnitView): { key: string; label: string; value
 			value: t.technical[u.technicalStatus],
 			tone: u.technicalStatus === 'ready' ? 'success' : u.technicalStatus === 'unavailable' ? 'danger' : 'warning'
 		},
-		{ key: 'annonce', label: t.listingLabel, value: t.listingNotPublished, tone: 'secondary' }
+		{ key: 'annonce', label: t.listingLabel, value: listing.value, tone: listing.tone }
 	];
 }
 

@@ -21,6 +21,7 @@
 	import PhoneField from '#lib/components/auth/PhoneField.svelte';
 	import FeaturesSection from '#lib/components/org/FeaturesSection.svelte';
 	import PaymentMethodsSection from '#lib/components/org/PaymentMethodsSection.svelte';
+	import PublicPageSection from '#lib/components/org/PublicPageSection.svelte';
 	import BillingModeSection from '#lib/components/org/BillingModeSection.svelte';
 	import ReceiptSettingsSection from '#lib/components/org/ReceiptSettingsSection.svelte';
 	import ReminderSettingsSection from '#lib/components/org/ReminderSettingsSection.svelte';
@@ -379,6 +380,8 @@
 				<ReceiptSettingsSection {editable} />
 				<!-- Lot 10 : modèles et seuils des relances WhatsApp (direction ; en ligne). -->
 				<FeatureGate key="collections.reminders_whatsapp_link"><ReminderSettingsSection {editable} /></FeatureGate>
+				<!-- Lot 12 : page publique de l'agence, ou accord du bailleur pour son numéro (directeur ; en ligne). -->
+				<PublicPageSection {editable} />
 				<SubscriptionSection />
 			</div>
 			<FeaturesSection {editable} />

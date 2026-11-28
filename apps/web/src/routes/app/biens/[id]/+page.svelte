@@ -6,7 +6,7 @@
 	 * terrain ne voit que ses unités affectées et n'y change que l'état technique et les photos.
 	 */
 	import { onMount } from 'svelte';
-	import { Archive, CheckCircle2, KeyRound, MapPin, Pencil, Plus, Wrench } from '@lucide/svelte';
+	import { Archive, CheckCircle2, KeyRound, MapPin, Megaphone, Pencil, Plus, Wrench } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
@@ -36,6 +36,7 @@
 	import { toLease } from '#lib/leases/views.ts';
 	import type { LeaseView } from '@ziga/shared/leases';
 	import { toMandate, toOwner } from '#lib/owners/views.ts';
+	import { liveListingOfUnit, listingOfUnit, toListing, unitListingDimension, type ListingItem } from '#lib/listings/views.ts';
 	import { galleryOf, photoBlock, toScope, toDocument, toMedia, toProperty, toUnit, unitDimensions } from '#lib/properties/views.ts';
 	import { photoQueue } from '#lib/properties/photo-queue.svelte.ts';
 	import { GEOGRAPHY_QUERIES, LOCAL_QUERIES } from '#lib/sync/queries.ts';
@@ -66,6 +67,8 @@
 	let scopes = $state<PhotoScope[]>([]);
 	let mandates = $state<MandateView[]>([]);
 	let leases = $state<LeaseView[]>([]);
+	/** Lot 12 : annonces des unités du bien (quatrième dimension du statut, « Publier » ou « Voir l'annonce »). */
+	let listings = $state<ListingItem[]>([]);
 	/** Bail de l'unité à montrer : en vigueur ou en préavis, puis à venir, puis brouillon. */
 	const leaseOf = (unitId: string) => {
 		const mine = leases.filter((l) => l.unitId === unitId);
@@ -109,6 +112,7 @@
 			sync.watch<Record<string, unknown>>(LOCAL_QUERIES.mandates, [org], (rows) => (mandates = rows.map(toMandate)), onError),
 			// Lot 08 : baux de l'organisation (bail de chaque unité, « Créer un bail » sur une unité disponible).
 			sync.watch<Record<string, unknown>>(LOCAL_QUERIES.leases, [org], (rows) => (leases = rows.map((r) => toLease(r))), onError),
+			sync.watch<Record<string, unknown>>(LOCAL_QUERIES.propertyListings, [org, id], (rows) => (listings = rows.map(toListing)), onError),
 			sync.watch<Record<string, unknown>>(
 				LOCAL_QUERIES.fieldAgents,
 				[org],
@@ -289,6 +293,16 @@
 										><Plus aria-hidden="true" />{fr.leases.newLease}</Button
 									>
 								{/if}
+								{#if liveListingOfUnit(listings, u.id)}
+									{@const l = liveListingOfUnit(listings, u.id)!}
+									<Button variant="outline" href={resolve('/app/annonces/[id]', { id: l.id })} data-testid="voir-annonce"
+										><Megaphone aria-hidden="true" />{fr.listings.viewListing}</Button
+									>
+								{:else if (u.occupancy === 'free' || u.occupancy === 'notice') && u.recordStatus === 'active' && can(role, 'listing.publish')}
+									<Button variant="outline" href={resolve(`/app/annonces/nouvelle?unite=${u.id}`)} data-testid="publier-unite"
+										><Megaphone aria-hidden="true" />{fr.listings.publish}</Button
+									>
+								{/if}
 								{#if canStatus}
 									<Button variant="outline" onclick={() => openTechnical(u)}><Wrench aria-hidden="true" />{t.changeTechnical}</Button>
 								{/if}
@@ -306,7 +320,11 @@
 							</div>
 						</div>
 						<div class="flex flex-wrap gap-2" data-testid="dimensions">
-							{#each unitDimensions(u) as d (d.key)}<StatusBadge prefix={d.label} label={d.value} tone={d.tone} />{/each}
+							{#each unitDimensions(u, unitListingDimension(listingOfUnit(listings, u.id))) as d (d.key)}<StatusBadge
+									prefix={d.label}
+									label={d.value}
+									tone={d.tone}
+								/>{/each}
 						</div>
 						{#if canAssign}
 							<div class="max-w-sm space-y-1">
