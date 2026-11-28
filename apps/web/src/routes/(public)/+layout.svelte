@@ -18,7 +18,7 @@
 				<span class="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-hidden="true"
 					><Building2 class="size-5" /></span
 				>
-				<span class="hidden sm:inline">{fr.app.name}</span>
+				<span class="sr-only sm:not-sr-only">{fr.app.name}</span>
 			</a>
 			<nav aria-label={fr.spaces.public} class="ml-auto flex gap-1" data-testid="entete-vitrine">
 				{#each profiles.visitor.nav as item (item.href)}

@@ -63,7 +63,7 @@
 					href={wa}
 					target="_blank"
 					rel="noopener"
-					class="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-[#1f8f4e] px-4 text-lg font-semibold text-white hover:bg-[#1a7a42]"
+					class="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-[#1a7a42] px-4 text-lg font-semibold text-white hover:bg-[#156636]"
 					data-testid="contact-whatsapp"
 				>
 					<MessageCircle class="size-6" aria-hidden="true" /><span class="md:hidden">{t.whatsappShort}</span><span class="hidden md:inline"
