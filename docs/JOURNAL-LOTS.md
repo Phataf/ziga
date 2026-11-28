@@ -1944,6 +1944,38 @@ Ajouts du porteur :
     - agence non vérifiée sans mandat de vente : pas de bouton, les deux motifs ;
     - sur téléphone, tablette et ordinateur : mise en vente d'un bien dont une unité est louée, publication, vitrine avec « Vente occupée » et les documents déclarés, sans le nom ni le numéro du locataire, sans le propriétaire, sans le loyer ; aucun débordement sur téléphone.
 
+### Lot 12 : tests attendus et critères d'acceptation
+Tests attendus :
+- [x] Publication refusée pour chaque condition manquante, avec le bon motif : `listings.test.ts` (chaque cause, ordre stable, accord avec `isAvailable`), `listings.int.test.ts` (409 `PUBLICATION_BLOCKED` et la liste), `e2e/annonces.spec.ts` (« Il faut 3 photos au moins. » à l'écran).
+- [x] Unité qui cesse d'être disponible (bail signé, « à remettre en état », « en travaux ») : annonce retirée de la vitrine et cache purgé (faux client de purge) ; unité en préavis publiable avec sa date. Couvert par `listings.int.test.ts`, qui contient aussi le bail signé pendant l'arrêt du worker, et par `e2e/vitrine.spec.ts` (« en travaux » → 410).
+- [x] Interrupteur `listings.publication` coupé pour une agence : ses annonces disparaissent, celles des autres restent ; rouvert, elles réapparaissent : `listings.int.test.ts`.
+- [x] Aucune donnée privée dans le HTML d'une page publique (nom du propriétaire, documents, adresse exacte) : `e2e/vitrine.spec.ts` (propriétaire et son numéro, nom interne du bien, repère, notes, point GPS, identifiants internes), `showcase.int.test.ts` (réponse de l'API), `listings-db.int.test.ts` (liste autorisée des colonnes de la projection).
+- [x] Accès croisé : une organisation ne voit pas les prospects d'une autre : `listings-db.int.test.ts`, `showcase.int.test.ts`, `e2e/sync.spec.ts`.
+- [x] Performance : JavaScript de la page d'annonce < 100 Ko compressés (0 Ko : aucun script) ; Lighthouse mobile ≥ 90 en performance (100 mesuré) : `e2e/vitrine.spec.ts`, `e2e/lighthouse.spec.ts` (job CI séparé).
+- [x] Formulaire de contact : limitation de débit et champ piège : `showcase.int.test.ts` (adresse IP, numéro, champ piège, envoi trop rapide, jeton forgé), `e2e/vitrine.spec.ts` (champ piège à l'écran).
+- [x] Aperçu Open Graph présent et correct : `e2e/vitrine.spec.ts` (JPEG en adresse absolue, 1200 × 630, 150 Ko au plus, prix et quartier), `listings.int.test.ts` (image préparée par le worker).
+
+Critères d'acceptation :
+- [x] Une page d'annonce s'affiche en moins de 2,5 secondes en 3G simulée : environ 1,7 seconde avec le profil de Lighthouse mobile (réponse Q8), mesurée par `e2e/vitrine.spec.ts` (Playwright et le protocole de Chrome) et par `e2e/lighthouse.spec.ts`. Mesure faite sur serveur, à confirmer sur un vrai téléphone à Ouagadougou au lot 13.
+- [x] Le lien d'une annonce partagé sur WhatsApp affiche une photo, le prix et le quartier : balises Open Graph vérifiées par `e2e/vitrine.spec.ts`. L'aperçu réel dans WhatsApp reste à voir une fois la vitrine en ligne sur un domaine public (lot 13).
+- [x] Un prospect qui écrit depuis la vitrine apparaît dans l'application de l'agence en moins de 10 secondes : `e2e/annonces.spec.ts`, sur téléphone, tablette et ordinateur, avec la notification.
+- [x] Journal des lots mis à jour.
+
+Définition de « terminé » (`CLAUDE.md` §7) :
+- [x] `pnpm lint` et `pnpm typecheck` sans erreur. `pnpm test` : vérifié par la CI à chaque PR ; en local, sans Docker, seuls les tests qui exigent Gotenberg et SeaweedFS ne tournent pas.
+- [x] Tests d'accès croisé pour chaque nouvelle table (`listings`, `listing_photos`, `leads`, `showcase_listings`, `listing_changes`) : `listings-db.int.test.ts`.
+- [x] Règles du §5 concernées couvertes : cloisonnement (1), montants entiers (2), journal (4), enregistrer n'est jamais publier (7, D34), un seul bail actif et unité louée non publiée (8), occupation calculée (13), aucune information d'une organisation à une autre (15, D31).
+- [x] Migrations 0028 à 0031 appliquées sur une base vide (base de test recréée à chaque exécution) et sur une base du lot 11 remplie (`migration-0028.int.test.ts`, qui applique toutes les migrations suivantes).
+- [x] Écrans vérifiés par Playwright sur téléphone, tablette et ordinateur, sans débordement sur téléphone : `e2e/vitrine.spec.ts`, `e2e/annonces.spec.ts`.
+- [x] Aucune fonctionnalité hors périmètre : publication par les particuliers hors bailleurs, mise en avant payante, publication Facebook, demandes de recherche et alertes (lot 12 bis), favoris et visites 360° ne sont pas faits.
+- `.env.example` à jour :
+  - API : `CDN_PURGER`, `SHOWCASE_FORM_SECRET`, `SHOWCASE_INTERNAL_KEY`, `SHOWCASE_SEARCH_PER_MINUTE`, `SHOWCASE_CONTACT_PER_IP`, `SHOWCASE_CONTACT_PER_PHONE` ;
+  - web : `PUBLIC_MAP_TILES_URL`, et `SHOWCASE_INTERNAL_KEY`, partagée par le même fichier `.env`.
+
+Questions ouvertes :
+- **Mise en vente depuis l'application** : l'API publie une vente (D34) ; les écrans de l'étape 4b ne publient que des locations, comme le prompt (« Publier » sur une unité libre). À décider : écran de vente au lot 12 ou plus tard.
+- **Juriste** (lot 13) : durée de conservation des coordonnées des prospects ; frais d'agence à l'entrée.
+
 ### Notes pour le lot 13
 - **Tuiles** : rendu des tuiles de Ouagadougou et Saaba (zooms 13 à 17, environ 15 000 tuiles, environ 300 Mo) à partir de l'extrait OSM (ODbL), hors du dépôt, puis dépôt sur notre stockage derrière Cloudflare. **Jamais** par téléchargement en masse depuis `tile.openstreetmap.org`, que sa politique d'usage interdit. Mention « © les contributeurs d'OpenStreetMap » conservée.
 - **Purge du CDN** : implémentation Cloudflare de `CdnPurger` (lot 12 : `console` et `memory`) ; refuser `memory` en production.
