@@ -146,7 +146,7 @@ describe('dernières échéances : dernier mois au prorata, suivantes abandonné
 		const prorated = exitDueAdjustments(existing(base), regenerated, '2027-06-01').find((a) => a.action === 'prorate')!;
 		expect(prorated).toMatchObject({ periodStart: '2027-06-01', periodEnd: '2027-06-01', dueOn: '2027-06-01' });
 		// La date d'échéance reste dans la période : jamais après sa fin.
-		expect(prorated.dueOn <= prorated.periodEnd).toBe(true);
+		expect(prorated.dueOn! <= prorated.periodEnd).toBe(true);
 	});
 
 	it('déjà payé au-delà (juin payé en entier, juillet payé d’avance) : le surplus revient au crédit du bail', () => {
