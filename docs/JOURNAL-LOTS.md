@@ -1883,6 +1883,43 @@ Ajouts du porteur :
   - Le vert WhatsApp de la maquette (`maquette/`, #1f8f4e) est plus clair que celui de l'application ; la maquette n'est pas modifiée.
   - Les pages de reçu du lot 09 (`/r/…`, `/recu/…`) demandent maintenant explicitement le JavaScript, puisque la vitrine n'en a plus par défaut.
 
+### Étape 4b : écrans de l'application
+- **Annonces** (`/app/annonces`) :
+  - Liste, lue sur l'appareil : état et cause (« Suspendue : Logement loué », « Retirée après 30 jours de suspension »), prix, nombre de prospects. Cartes sur téléphone et tablette, tableau sur ordinateur.
+  - Fiche : aperçu tel que le verra le visiteur, conditions d'entrée et total à réunir, prospects de l'annonce.
+  - Actions en ligne seulement (Q13) :
+    - ce qui manque pour publier, demandé au serveur (`GET /listings/:id/check`), avec un lien vers la fiche du bien quand c'est là que ça se règle ;
+    - publier ; republier une annonce suspendue (Q2, à la main) ;
+    - modifier ;
+    - retirer, avec une confirmation dans la page.
+- **Publier** :
+  - Le bouton est sur chaque unité libre ou en préavis de la fiche du bien ; si l'unité a déjà une annonce vivante, il devient « Voir l'annonce ».
+  - Formulaire (`/app/annonces/nouvelle`) : titre proposé (type, chambres, quartier), loyer prérempli avec un avertissement s'il diffère (Q7), emplacement affiché (quartier ou point exact, jamais le repère, Q6), photos choisies dans l'ordre (la première sert d'aperçu WhatsApp).
+  - Bailleur : case « Mon numéro sera visible sur l'annonce » (Q4).
+  - « Enregistrer et publier » enregistre l'annonce sans la publier, puis demande la publication ; si quelque chose manque, la fiche le liste.
+- **Quatrième dimension du statut de l'unité** (D14) : calculée à partir de son annonce (« Non publiée », « En préparation », « En ligne », « Suspendue », « Retirée ») ; elle était fixée à « Non publiée » depuis le lot 07.
+- **Prospects** (`/app/prospects`) :
+  - Liste et fiche, lues sur l'appareil ; la direction et la gestion voient tout, l'agent de terrain les siens, le profil lecture rien (Q5, entrée absente du menu).
+  - Suivi écrit sur l'appareil et envoyé par la synchronisation : statut (passages permis), agent affecté (direction et gestion), notes.
+  - « Noter un prospect » : échange WhatsApp ou appel, hors connexion compris.
+  - Appeler, et WhatsApp sans message prérempli.
+- **Notification** : chaque nouveau prospect reçu par la synchronisation pendant que l'application est ouverte s'annonce (Échap pour fermer). Tant qu'il en reste en « Nouveau », un lien « N nouveaux prospects » s'affiche.
+- **Paramètres de l'organisation** (en ligne, directeur) : adresse et présentation de la page d'agence (Q9) ; pour un bailleur, son accord pour afficher son numéro (Q4).
+- **Navigation** :
+  - « Annonces » : direction, gestion, profil lecture (en lecture seule) et bailleur.
+  - « Prospects » : direction, gestion, agent de terrain et bailleur.
+- **Tests** :
+  - `e2e/annonces.spec.ts`, vraie API, vrai worker et PowerSync :
+    - sur téléphone, tablette et ordinateur : ce qui manque (3 photos au moins), choix des photos, avertissement de prix, mise en ligne, dimension « En ligne » ;
+    - un prospect envoyé depuis la vitrine s'affiche dans l'application **en moins de 10 secondes, avec la notification** ; suivi reçu par l'API ;
+    - prospect noté à la main, profil lecture, page publique ;
+    - aucun débordement horizontal sur téléphone.
+  - `lib/listings/views.test.ts` (9 tests) ; `profiles.test.ts` ; `coque.spec.ts` (menus).
+- **Écarts** :
+  - Les limites de débit de la vitrine sont levées pour l'API des tests de bout en bout : tous les tests viennent de la même adresse et réutilisent des numéros. Elles restent couvertes par `showcase.int.test.ts`.
+  - Correctif de dette : les appels `error(status, { message, … })` de la vitrine passent à la forme non dépréciée de SvelteKit 3.
+- **Hors périmètre** : mise en vente (annonce de vente) depuis l'application. L'API la gère (D34) ; l'écran viendra avec la gestion des mandats de vente, à décider avec le porteur.
+
 ### Notes pour le lot 13
 - **Tuiles** : rendu des tuiles de Ouagadougou et Saaba (zooms 13 à 17, environ 15 000 tuiles, environ 300 Mo) à partir de l'extrait OSM (ODbL), hors du dépôt, puis dépôt sur notre stockage derrière Cloudflare. **Jamais** par téléchargement en masse depuis `tile.openstreetmap.org`, que sa politique d'usage interdit. Mention « © les contributeurs d'OpenStreetMap » conservée.
 - **Purge du CDN** : implémentation Cloudflare de `CdnPurger` (lot 12 : `console` et `memory`) ; refuser `memory` en production.
