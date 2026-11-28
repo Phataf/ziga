@@ -29,7 +29,12 @@ import {
 	type UnitView,
 	type UpdatePropertyInput,
 	type OccupancySignal,
-	type UpdateUnitInput
+	type UpdateUnitInput,
+	type Occupancy,
+	type PropertyOperation,
+	type PropertyType,
+	type TechnicalStatus,
+	type UnitType
 } from '@ziga/shared/properties';
 import { toIsoDate } from '@ziga/shared/dates';
 import type { OrganizationRole } from '@ziga/shared/permissions';
@@ -37,8 +42,8 @@ import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { AppError } from '../../common/app-error.js';
 import { RequestContext } from '../../common/request-context.js';
 import type { Tx } from '../../db/database.js';
-import { neighborhoods } from '../../db/schema/geography.js';
-import { properties, units } from '../../db/schema/properties.js';
+import { communes, neighborhoods } from '../../db/schema/geography.js';
+import { media, properties, units } from '../../db/schema/properties.js';
 import { AuditService, diff, type AuditActor } from '../audit/audit.service.js';
 import { QuotasService } from '../features/quotas.service.js';
 import { assertCan } from '../organizations/organization-context.js';
@@ -724,6 +729,154 @@ export class PropertiesService {
 			);
 		return rows.map((r) => ({ ...r, label: `${r.propertyName} · ${r.label}` }));
 	}
+
+	/**
+	 * Lot 12 : ce que le module listings sait des cibles de ses annonces, dans la transaction donnée (le worker n'a pas
+	 * de requête) : le bien (type, opération, statut, localisation, point pris sur place, documents déclarés, centres du
+	 * quartier et de la commune) et toutes ses unités (statut en quatre dimensions, conditions, pièces, sortie en
+	 * préavis). Jamais le nom interne, le repère ni les notes.
+	 */
+	async listingTargets(
+		tx: Tx,
+		organizationId: string,
+		propertyIds: readonly string[],
+		today = toIsoDate()
+	): Promise<Map<string, ListingPropertyTarget>> {
+		if (!propertyIds.length) return new Map();
+		const props = await tx
+			.select({
+				id: properties.id,
+				type: properties.type,
+				operation: properties.operation,
+				recordStatus: properties.recordStatus,
+				communeId: properties.communeId,
+				neighborhoodId: properties.neighborhoodId,
+				gpsLat: properties.gpsLat,
+				gpsLng: properties.gpsLng,
+				declaredLandDocuments: properties.declaredLandDocuments,
+				neighborhoodLat: neighborhoods.lat,
+				neighborhoodLng: neighborhoods.lng,
+				communeLat: communes.lat,
+				communeLng: communes.lng
+			})
+			.from(properties)
+			.leftJoin(neighborhoods, eq(neighborhoods.id, properties.neighborhoodId))
+			.leftJoin(communes, eq(communes.id, properties.communeId))
+			.where(and(eq(properties.organizationId, organizationId), inArray(properties.id, [...propertyIds])));
+		const unitRows = await tx
+			.select()
+			.from(units)
+			.where(and(eq(units.organizationId, organizationId), inArray(units.propertyId, [...propertyIds])));
+		const unitIds = unitRows.map((u) => u.id);
+		const signals = await this.occupancy.signals(tx, organizationId, unitIds, today);
+		const exits = await this.occupancy.noticeExits(tx, organizationId, unitIds);
+		const out = new Map<string, ListingPropertyTarget>();
+		for (const p of props) {
+			out.set(p.id, {
+				id: p.id,
+				type: p.type,
+				operation: p.operation,
+				recordStatus: p.recordStatus,
+				communeId: p.communeId,
+				neighborhoodId: p.neighborhoodId,
+				gps: p.gpsLat !== null && p.gpsLng !== null ? { lat: p.gpsLat, lng: p.gpsLng } : null,
+				declaredLandDocuments: p.declaredLandDocuments,
+				neighborhoodPoint: { lat: p.neighborhoodLat ?? null, lng: p.neighborhoodLng ?? null },
+				communePoint: p.communeLat !== null && p.communeLng !== null ? { lat: p.communeLat, lng: p.communeLng } : null,
+				units: unitRows
+					.filter((u) => u.propertyId === p.id)
+					.map((u) => ({
+						id: u.id,
+						type: u.type,
+						recordStatus: u.recordStatus,
+						technicalStatus: u.technicalStatus,
+						occupancy: occupancyOf(signals.get(u.id)),
+						noticeExitOn: exits.get(u.id) ?? null,
+						rent: u.rent,
+						charges: u.charges,
+						depositAmount: u.depositAmount,
+						advanceMonths: u.advanceMonths,
+						bedrooms: u.bedrooms,
+						livingRooms: u.livingRooms,
+						bathrooms: u.bathrooms,
+						surfaceM2: u.surfaceM2,
+						landAreaM2: u.landAreaM2,
+						furnished: u.furnished,
+						amenities: u.amenities
+					}))
+			});
+		}
+		return out;
+	}
+
+	/** Lot 12 : photos prêtes parmi celles données (clé des variantes, dimensions), avec leur objet. */
+	async readyPhotos(tx: Tx, organizationId: string, mediaIds: readonly string[]): Promise<Map<string, ReadyPhoto>> {
+		if (!mediaIds.length) return new Map();
+		const rows = await tx
+			.select({
+				id: media.id,
+				propertyId: media.propertyId,
+				unitId: media.unitId,
+				variantsKey: media.variantsKey,
+				width: media.width,
+				height: media.height
+			})
+			.from(media)
+			.where(and(eq(media.organizationId, organizationId), inArray(media.id, [...mediaIds]), eq(media.status, 'ready')));
+		return new Map(
+			rows
+				.filter((r) => r.variantsKey && r.width && r.height)
+				.map((r) => [
+					r.id,
+					{ id: r.id, propertyId: r.propertyId, unitId: r.unitId, variantsKey: r.variantsKey!, width: r.width!, height: r.height! }
+				])
+		);
+	}
+}
+
+/** Lot 12 : une unité, vue par le module listings. */
+export interface ListingUnitTarget {
+	id: string;
+	type: UnitType;
+	recordStatus: RecordStatus;
+	technicalStatus: TechnicalStatus;
+	occupancy: Occupancy;
+	noticeExitOn: string | null;
+	rent: number | null;
+	charges: number | null;
+	depositAmount: number | null;
+	advanceMonths: number | null;
+	bedrooms: number;
+	livingRooms: number;
+	bathrooms: number;
+	surfaceM2: number | null;
+	landAreaM2: number | null;
+	furnished: boolean;
+	amenities: string[];
+}
+
+/** Lot 12 : un bien et ses unités, vus par le module listings. */
+export interface ListingPropertyTarget {
+	id: string;
+	type: PropertyType;
+	operation: PropertyOperation;
+	recordStatus: RecordStatus;
+	communeId: string | null;
+	neighborhoodId: string | null;
+	gps: { lat: number; lng: number } | null;
+	declaredLandDocuments: string[];
+	neighborhoodPoint: { lat: number | null; lng: number | null };
+	communePoint: { lat: number; lng: number } | null;
+	units: ListingUnitTarget[];
+}
+
+export interface ReadyPhoto {
+	id: string;
+	propertyId: string;
+	unitId: string | null;
+	variantsKey: string;
+	width: number;
+	height: number;
 }
 
 function statusRefused(from: RecordStatus, to: RecordStatus): AppError {

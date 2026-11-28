@@ -454,6 +454,22 @@ export const publicPresentationSchema = z
 	.nullish()
 	.transform((v) => (v ? v : null));
 
+/** Page publique d'une agence (directeur) : adresse et présentation ; vide : aucune page. */
+export const publicPageSchema = z.strictObject({
+	publicSlug: publicSlugSchema.nullable(),
+	publicPresentation: publicPresentationSchema
+});
+export type PublicPageData = z.output<typeof publicPageSchema>;
+
+/** Accord du bailleur particulier pour afficher son numéro sur ses annonces (Q4), modifiable. */
+export const publicPhoneSchema = z.strictObject({ visible: z.boolean() });
+
+export interface PublicPageView {
+	publicSlug: string | null;
+	publicPresentation: string | null;
+	publicPhoneVisible: boolean;
+}
+
 /** Lien WhatsApp avec un message pré-rempli ; `null` si le numéro est invalide. */
 export function whatsappUrl(phone: string, text: string): string | null {
 	const n = waNumber(phone);

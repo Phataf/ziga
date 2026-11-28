@@ -46,6 +46,10 @@ const RESTRICTED_IMPORTS = {
 	personLinks: {
 		group: ['**/db/schema/person-links', '**/db/schema/person-links.js'],
 		message: 'Liens entre fiches et comptes : passer par le service du module organizations (lot 10 ter).'
+	},
+	listings: {
+		group: ['**/db/schema/listings', '**/db/schema/listings.js'],
+		message: 'Annonces, prospects et vitrine : passer par les services du module listings (lot 12).'
 	}
 };
 
@@ -104,56 +108,172 @@ export default ts.config(
 			'leases',
 			'payments',
 			'collections',
-			'personLinks'
+			'personLinks',
+			'listings'
 		)
 	},
 	{
 		// Le module admin, lui, détient sa connexion ; il passe toujours par le module features pour les interrupteurs.
 		files: ['apps/api/src/modules/admin/**/*.ts'],
-		rules: restrictImports('features', 'sync', 'owners', 'properties', 'documents', 'leases', 'payments', 'collections', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'sync',
+			'owners',
+			'properties',
+			'documents',
+			'leases',
+			'payments',
+			'collections',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module sync détient la table sync_operations ; les autres règles d'import restent.
 		files: ['apps/api/src/modules/sync/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'owners', 'properties', 'documents', 'leases', 'payments', 'collections', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'owners',
+			'properties',
+			'documents',
+			'leases',
+			'payments',
+			'collections',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module owners détient les propriétaires et les mandats (lot 06) ; les autres règles d'import restent.
 		files: ['apps/api/src/modules/owners/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'sync', 'properties', 'documents', 'leases', 'payments', 'collections', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'properties',
+			'documents',
+			'leases',
+			'payments',
+			'collections',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module properties détient les biens et les unités (lot 07) ; les autres règles d'import restent.
 		files: ['apps/api/src/modules/properties/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'sync', 'owners', 'documents', 'leases', 'payments', 'collections', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'documents',
+			'leases',
+			'payments',
+			'collections',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module documents détient le registre des documents privés (lot 07, D22).
 		files: ['apps/api/src/modules/documents/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'sync', 'owners', 'properties', 'leases', 'payments', 'collections', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'properties',
+			'leases',
+			'payments',
+			'collections',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module leases détient les locataires, les baux, les échéances et les cautions (lot 08).
 		files: ['apps/api/src/modules/leases/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'sync', 'owners', 'properties', 'documents', 'payments', 'collections', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'properties',
+			'documents',
+			'payments',
+			'collections',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module payments détient les encaissements, les imputations et les reçus (lot 09).
 		files: ['apps/api/src/modules/payments/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'sync', 'owners', 'properties', 'documents', 'leases', 'collections', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'properties',
+			'documents',
+			'leases',
+			'collections',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module collections détient les relances, les dépenses, les relevés et les reversements (lot 10).
 		files: ['apps/api/src/modules/collections/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'sync', 'owners', 'properties', 'documents', 'leases', 'payments', 'personLinks')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'properties',
+			'documents',
+			'leases',
+			'payments',
+			'personLinks',
+			'listings'
+		)
 	},
 	{
 		// Le module organizations détient les liens entre fiches et comptes des personnes (lot 10 ter).
 		files: ['apps/api/src/modules/organizations/**/*.ts'],
-		rules: restrictImports('features', 'admin', 'sync', 'owners', 'properties', 'documents', 'leases', 'payments', 'collections')
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'properties',
+			'documents',
+			'leases',
+			'payments',
+			'collections',
+			'listings'
+		)
 	},
 	{
 		files: ['scripts/**', '**/scripts/**', '**/*.config.{js,ts}', '**/test/**', '**/e2e/**'],
 		rules: { 'no-console': 'off' }
+	},
+	{
+		// Le module listings détient les annonces, les prospects et la vitrine (lot 12) ; les autres règles d'import restent.
+		files: ['apps/api/src/modules/listings/**/*.ts'],
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'properties',
+			'documents',
+			'leases',
+			'payments',
+			'collections',
+			'personLinks'
+		)
 	}
 );

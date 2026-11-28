@@ -162,3 +162,43 @@ export interface ImportPurgeJobData {
 	/** Instant imposé (tests) ; sinon maintenant. */
 	now?: string;
 }
+
+/**
+ * Annonces (lot 12) : préparation d'une annonce dont la publication est demandée (image Open Graph, mise en ligne),
+ * réconciliation d'une organisation quand la base signale un changement (l'annonce suit l'unité), passe périodique et
+ * passe de nuit (retrait au bout de 30 jours, rattrapage), purge du CDN après chaque changement de la vitrine.
+ */
+export const LISTINGS_QUEUE = 'listings';
+export const LISTING_PREPARE_JOB = 'prepare';
+export const LISTINGS_RECONCILE_JOB = 'reconcile';
+export const LISTINGS_SWEEP_JOB = 'sweep';
+export const LISTINGS_PURGE_JOB = 'purge';
+/** Vidage de la file durable des changements (`listing_changes`) : au démarrage du worker, toutes les 5 secondes, au réveil. */
+export const LISTINGS_DRAIN_JOB = 'drain';
+export const LISTINGS_DRAIN_SCHEDULER = 'listings-drain';
+export const LISTINGS_DRAIN_EVERY_MS = 5_000;
+export const LISTINGS_NIGHTLY_SCHEDULER = 'listings-nightly';
+export const LISTINGS_NIGHTLY_PATTERN = '30 0 * * *';
+export const LISTINGS_PERIODIC_SCHEDULER = 'listings-periodic';
+/** Passe de rattrapage (temps qui passe : annonces en préparation perdues, retrait au bout de 30 jours) toutes les 10 minutes. */
+export const LISTINGS_PERIODIC_EVERY_MS = 10 * 60_000;
+
+export interface ListingPrepareJobData {
+	organizationId: string;
+	listingId: string;
+}
+
+export interface ListingsReconcileJobData {
+	organizationId: string;
+	/** Date du jour imposée (tests) ; sinon la date du jour à Ouagadougou. */
+	today?: string;
+}
+
+export interface ListingsSweepJobData {
+	today?: string;
+}
+
+export interface ListingsPurgeJobData {
+	/** Adresses absolues des pages à purger. */
+	urls: string[];
+}

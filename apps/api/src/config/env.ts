@@ -116,6 +116,11 @@ export const envSchema = z
 		/** Lot 10 : page publique d'un relevé (/s/<jeton>) : demandes par adresse IP et par minute. */
 		STATEMENT_PUBLIC_RATE_PER_MINUTE: z.coerce.number().int().min(1).default(30),
 
+		/**
+		 * Lot 12 : purge du CDN quand une annonce change ou disparaît. `console` (journal) en développement, `memory` pour
+		 * les tests ; Cloudflare au lot 13.
+		 */
+		CDN_PURGER: z.enum(['console', 'memory']).default('console'),
 		SENTRY_DSN: z.union([z.url(), z.literal('')]).default(''),
 		SENTRY_ENVIRONMENT: z.string().default('development'),
 

@@ -631,3 +631,52 @@ describe('adresse publique et ce que la vitrine voit d’une organisation (Q4, Q
 		});
 	});
 });
+
+describe('listing_changes : file durable des changements (migration 0029)', () => {
+	it('écrite par la base dans la transaction du changement, seulement pour une organisation qui a une annonce vivante', async () => {
+		await seedIn(owner, b.id, (c) => c.query(`update units set label = 'Appartement B1 bis' where id = $1`, [worldB.unit]));
+		const ofB = await owner.query(
+			`select organization_id, unit_id, property_id, reason, processed_at from listing_changes where unit_id = $1`,
+			[worldB.unit]
+		);
+		expect(ofB.rows).toContainEqual({
+			organization_id: b.id,
+			unit_id: worldB.unit,
+			property_id: worldB.property,
+			reason: 'unit',
+			processed_at: null
+		});
+		// Organisation sans annonce vivante : rien n'est écrit.
+		const ownerL = (await owner.query(`select id from owners where organization_id = $1`, [landlord.id])).rows[0].id as string;
+		const quiet = await seedIn(owner, landlord.id, async (c) => {
+			const { unit } = await activeUnit(c, landlord.id, ownerL);
+			await c.query(`update units set label = 'Sans annonce' where id = $1`, [unit]);
+			return unit;
+		});
+		expect((await owner.query(`select 1 from listing_changes where unit_id = $1`, [quiet])).rowCount).toBe(0);
+	});
+
+	it('accès croisé : A ne lit ni ne marque les changements de B ; personne ne l’écrit ni ne l’efface à la main', async () => {
+		await inContext(api, ctxA(), async () => {
+			expect((await api.query(`select 1 from listing_changes where organization_id = $1`, [b.id])).rowCount).toBe(0);
+			expect((await api.query(`update listing_changes set processed_at = now() where organization_id = $1`, [b.id])).rowCount).toBe(0);
+			expect(
+				(await sqlError(api, `insert into listing_changes (id, organization_id, reason) values ($1, $2, 'unit')`, [newId(), a.id])).code
+			).toBe('42501');
+			expect((await sqlError(api, `delete from listing_changes where organization_id = $1`, [a.id])).code).toBe('42501');
+		});
+		await inContext(api, { organizationId: b.id, userId: b.director.userId }, async () => {
+			expect(
+				(await api.query(`update listing_changes set processed_at = now() where organization_id = $1 and processed_at is null`, [b.id]))
+					.rowCount
+			).toBeGreaterThan(0);
+			expect((await sqlError(api, `update listing_changes set reason = 'lease' where organization_id = $1`, [b.id])).code).toBe('42501');
+		});
+	});
+
+	it('jamais synchronisée', async () => {
+		expect(
+			(await owner.query(`select 1 from pg_publication_tables where pubname = 'powersync' and tablename = 'listing_changes'`)).rowCount
+		).toBe(0);
+	});
+});

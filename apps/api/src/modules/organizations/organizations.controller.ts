@@ -13,6 +13,7 @@ import {
 	rentBillingModeSchema,
 	updateOrganizationSchema
 } from '@ziga/shared/organizations';
+import { publicPageSchema, publicPhoneSchema } from '@ziga/shared/listings';
 import type { Request, Response } from 'express';
 import { AppError } from '../../common/app-error.js';
 import { STORAGE, type StorageAdapter } from '../../storage/storage.js';
@@ -115,6 +116,25 @@ export class OrganizationController {
 	@Can('settings.update')
 	rentBillingMode(@Body() body: unknown) {
 		return this.organizations.setRentBillingMode(rentBillingModeSchema.parse(body).mode);
+	}
+
+	/** Lot 12 : page publique de l'agence (adresse, présentation) et accord du bailleur pour son numéro. */
+	@Get('public-page')
+	@Can('organization.read')
+	publicPage() {
+		return this.organizations.publicPage();
+	}
+
+	@Put('public-page')
+	@Can('settings.update')
+	setPublicPage(@Body() body: unknown) {
+		return this.organizations.setPublicPage(publicPageSchema.parse(body));
+	}
+
+	@Put('public-phone')
+	@Can('settings.update')
+	setPublicPhone(@Body() body: unknown) {
+		return this.organizations.setPublicPhoneVisible(publicPhoneSchema.parse(body).visible);
 	}
 
 	@Get('members')

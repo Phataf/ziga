@@ -28,6 +28,8 @@ import {
 	parseShowcaseQuery,
 	publicationBlockers,
 	publicationWarnings,
+	publicPageSchema,
+	publicPhoneSchema,
 	publicPresentationSchema,
 	publicSlugSchema,
 	publicSuspensionLabel,
@@ -240,6 +242,18 @@ describe('conditions d’entrée d’une location (Q7, Q16)', () => {
 			firstMonthIncluded: true,
 			total: 230_000
 		});
+	});
+
+	it('« Aucune caution » (0) et « Pas d’avance » (0) : acceptés, le total reste juste', () => {
+		expect(moveInTotal({ rent: 50_000, charges: 0, depositAmount: 0, advanceMonths: 0 })).toEqual({
+			monthly: 50_000,
+			depositAmount: 0,
+			advanceMonths: 0,
+			advanceAmount: 0,
+			firstMonthIncluded: true,
+			total: 50_000
+		});
+		expect(moveInTotal({ rent: 50_000, charges: 0, depositAmount: 0, advanceMonths: 2 }).total).toBe(100_000);
 	});
 
 	it('sans charges', () => {
@@ -522,6 +536,22 @@ describe('adresse publique de l’organisation (Q9)', () => {
 		expect(publicPresentationSchema.parse('  Agence fondée en 2010.  ')).toBe('Agence fondée en 2010.');
 		expect(publicPresentationSchema.parse('')).toBeNull();
 		expect(publicPresentationSchema.safeParse('a'.repeat(1501)).success).toBe(false);
+	});
+});
+
+describe('page publique et accord du numéro', () => {
+	it('adresse ou aucune, présentation facultative ; rien d’autre', () => {
+		expect(publicPageSchema.parse({ publicSlug: 'Faso-Immo', publicPresentation: '' })).toEqual({
+			publicSlug: 'faso-immo',
+			publicPresentation: null
+		});
+		expect(publicPageSchema.parse({ publicSlug: null, publicPresentation: null })).toEqual({ publicSlug: null, publicPresentation: null });
+		expect(publicPageSchema.safeParse({ publicSlug: 'admin', publicPresentation: null }).success).toBe(false);
+		expect(publicPageSchema.safeParse({ publicSlug: null, publicPresentation: null, phone: '+22670000000' }).success).toBe(false);
+	});
+	it('accord : un booléen', () => {
+		expect(publicPhoneSchema.parse({ visible: true })).toEqual({ visible: true });
+		expect(publicPhoneSchema.safeParse({ visible: 'oui' }).success).toBe(false);
 	});
 });
 

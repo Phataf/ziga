@@ -103,6 +103,7 @@ export async function endLeaseAtExit(
 							charges: a.charges,
 							amountDue: a.amountDue,
 							periodEnd: a.periodEnd,
+							...(a.dueOn ? { dueOn: a.dueOn } : {}),
 							prorated: true,
 							exitAdjustedAt: now,
 							updatedAt: now

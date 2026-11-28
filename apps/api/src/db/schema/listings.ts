@@ -36,6 +36,9 @@ export const listings = pgTable('listings', {
 	publicationRequestedAt: tstz('publication_requested_at'),
 	publishedAt: tstz('published_at'),
 	firstPublishedAt: tstz('first_published_at'),
+	/** Lot 12, migration 0029 : image Open Graph (JPEG) et la photo dont elle est tirée. */
+	ogImageKey: text('og_image_key'),
+	ogMediaId: uuid('og_media_id'),
 	createdBy: uuid('created_by').notNull(),
 	updatedBy: uuid('updated_by'),
 	createdAt: tstz('created_at').notNull().defaultNow(),
@@ -110,4 +113,18 @@ export const showcaseListings = pgTable('showcase_listings', {
 	publishedAt: tstz('published_at').notNull(),
 	visible: boolean('visible').notNull(),
 	updatedAt: tstz('updated_at').notNull().defaultNow()
+});
+
+/**
+ * File durable des changements (migration 0029) : écrite par les déclencheurs de la base dans la transaction du
+ * changement, vidée par le worker (ligne marquée, jamais supprimée).
+ */
+export const listingChanges = pgTable('listing_changes', {
+	id: uuid('id').primaryKey(),
+	organizationId: uuid('organization_id').notNull(),
+	propertyId: uuid('property_id'),
+	unitId: uuid('unit_id'),
+	reason: text('reason').notNull(),
+	createdAt: tstz('created_at').notNull(),
+	processedAt: tstz('processed_at')
 });

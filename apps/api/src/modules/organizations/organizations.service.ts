@@ -18,6 +18,7 @@ import {
 	type UpdateOrganizationInput
 } from '@ziga/shared/organizations';
 import { formatPhone } from '@ziga/shared/phone';
+import type { PublicPageData, PublicPageView } from '@ziga/shared/listings';
 import type { OrganizationRole, OrganizationType } from '@ziga/shared/permissions';
 import type { AuditEntryView } from '@ziga/shared/organizations';
 import { defaultReceiptPrefix, type ReceiptOrganizationSnapshot, type ReceiptSettingsView } from '@ziga/shared/receipts';
@@ -609,6 +610,73 @@ export class OrganizationsService implements OnModuleInit {
 			});
 		}
 		return this.view(tx);
+	}
+
+	// ------------------------------------------------------------ lot 12 : page publique
+
+	async publicPage(tx: Tx = RequestContext.tx()): Promise<PublicPageView> {
+		const org = await this.row(tx);
+		return { publicSlug: org.publicSlug, publicPresentation: org.publicPresentation, publicPhoneVisible: org.publicPhoneVisible };
+	}
+
+	/**
+	 * Adresse et présentation de la page publique d'une agence (directeur). La base garde les anciennes adresses (301)
+	 * et refuse une adresse prise ou réservée. Un bailleur particulier n'a pas de page (Q4).
+	 */
+	async setPublicPage(input: PublicPageData): Promise<PublicPageView> {
+		const tx = RequestContext.tx();
+		const org = await this.row(tx);
+		if (org.type !== 'agency') throw new AppError('PUBLIC_SLUG_AGENCY_ONLY', 'Seule une agence a une page publique.', 403);
+		const changes = diff(
+			{ publicSlug: org.publicSlug, publicPresentation: org.publicPresentation },
+			{ publicSlug: input.publicSlug, publicPresentation: input.publicPresentation }
+		);
+		if (changes) {
+			await tx
+				.update(organizations)
+				.set({ publicSlug: input.publicSlug, publicPresentation: input.publicPresentation, updatedAt: new Date() })
+				.where(eq(organizations.id, org.id));
+			await this.audit.record(tx, {
+				actor: this.actor(),
+				organizationId: org.id,
+				action: 'organization.public_page',
+				objectType: 'organization',
+				objectId: org.id,
+				...changes
+			});
+		}
+		return this.publicPage(tx);
+	}
+
+	/** Accord du bailleur particulier pour afficher son numéro sur ses annonces (Q4) : journalisé, modifiable. */
+	async setPublicPhoneVisible(visible: boolean, tx: Tx = RequestContext.tx()): Promise<PublicPageView> {
+		const org = await this.row(tx);
+		if (org.type !== 'landlord') {
+			throw new AppError('PUBLIC_PHONE_LANDLORD_ONLY', 'Le numéro d’une agence est toujours affiché sur ses annonces.', 409);
+		}
+		if (org.publicPhoneVisible !== visible) {
+			await tx.update(organizations).set({ publicPhoneVisible: visible, updatedAt: new Date() }).where(eq(organizations.id, org.id));
+			await this.audit.record(tx, {
+				actor: this.actor(),
+				organizationId: org.id,
+				action: 'organization.public_phone',
+				objectType: 'organization',
+				objectId: org.id,
+				before: { publicPhoneVisible: org.publicPhoneVisible },
+				after: { publicPhoneVisible: visible }
+			});
+		}
+		return this.publicPage(tx);
+	}
+
+	/**
+	 * Lot 12 : ce que le module listings sait de l'organisation de ses annonces (type, vérification, formule pour
+	 * l'interrupteur, adresse publique), lu dans la transaction donnée (le worker n'a pas de requête).
+	 */
+	async listingProfile(tx: Tx, organizationId: string) {
+		const [o] = await tx.select().from(organizations).where(eq(organizations.id, organizationId)).limit(1);
+		if (!o) return null;
+		return { id: o.id, type: o.type, planId: o.planId, verificationStatus: o.verificationStatus, publicSlug: o.publicSlug };
 	}
 
 	// ------------------------------------------------------------ lot 09 : reçus

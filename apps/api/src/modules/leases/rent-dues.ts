@@ -246,6 +246,23 @@ export async function occupancySignals(
 }
 
 /**
+ * Lot 12 : date de sortie du bail en préavis de chaque unité (« Libre le » de la vitrine, lendemain de cette date) :
+ * la sortie prévue, à défaut la fin du bail.
+ */
+export async function noticeExitDates(tx: Tx, organizationId: string, unitIds: readonly string[]): Promise<Map<string, string>> {
+	const rows = await tx
+		.select({ unitId: leases.unitId, exitOn: leases.exitOn, endsOn: leases.endsOn })
+		.from(leases)
+		.where(and(eq(leases.organizationId, organizationId), inArray(leases.unitId, [...unitIds]), eq(leases.status, 'notice')));
+	const out = new Map<string, string>();
+	for (const r of rows) {
+		const exit = r.exitOn ?? r.endsOn;
+		if (exit) out.set(r.unitId, exit);
+	}
+	return out;
+}
+
+/**
  * Renouvellement du bail (lot 08 bis) : sa version suivante, avec la nouvelle fin (ou durée indéterminée) et la date du
  * renouvellement ; même compte de caution, même historique ; les échéances manquantes sont créées. Un seul chemin pour
  * l'avenant de renouvellement signé et pour la reconduction au terme sans congé (tâche de nuit). La base vérifie la
