@@ -1964,16 +1964,15 @@ Critères d'acceptation :
 Définition de « terminé » (`CLAUDE.md` §7) :
 - [x] `pnpm lint` et `pnpm typecheck` sans erreur. `pnpm test` : vérifié par la CI à chaque PR ; en local, sans Docker, seuls les tests qui exigent Gotenberg et SeaweedFS ne tournent pas.
 - [x] Tests d'accès croisé pour chaque nouvelle table (`listings`, `listing_photos`, `leads`, `showcase_listings`, `listing_changes`) : `listings-db.int.test.ts`.
-- [x] Règles du §5 concernées couvertes : cloisonnement (1), montants entiers (2), journal (4), enregistrer n'est jamais publier (7, D34), un seul bail actif et unité louée non publiée (8), occupation calculée (13), aucune information d'une organisation à une autre (15, D31).
+- [x] Règles du §5 concernées couvertes : cloisonnement (1), montants entiers (2), journal (4), enregistrer n'est jamais publier (7, D34 : vente par une agence vérifiée sous mandat de vente, « Vente occupée » sans détail, `e2e/vente.spec.ts`), un seul bail actif et unité louée non publiée (8), occupation calculée (13), aucune information d'une organisation à une autre (15, D31).
 - [x] Migrations 0028 à 0031 appliquées sur une base vide (base de test recréée à chaque exécution) et sur une base du lot 11 remplie (`migration-0028.int.test.ts`, qui applique toutes les migrations suivantes).
-- [x] Écrans vérifiés par Playwright sur téléphone, tablette et ordinateur, sans débordement sur téléphone : `e2e/vitrine.spec.ts`, `e2e/annonces.spec.ts`.
+- [x] Écrans vérifiés par Playwright sur téléphone, tablette et ordinateur, sans débordement sur téléphone : `e2e/vitrine.spec.ts`, `e2e/annonces.spec.ts`, `e2e/vente.spec.ts`.
 - [x] Aucune fonctionnalité hors périmètre : publication par les particuliers hors bailleurs, mise en avant payante, publication Facebook, demandes de recherche et alertes (lot 12 bis), favoris et visites 360° ne sont pas faits.
 - `.env.example` à jour :
-  - API : `CDN_PURGER`, `SHOWCASE_FORM_SECRET`, `SHOWCASE_INTERNAL_KEY`, `SHOWCASE_SEARCH_PER_MINUTE`, `SHOWCASE_CONTACT_PER_IP`, `SHOWCASE_CONTACT_PER_PHONE` ;
+  - API : `CDN_PURGER`, `SHOWCASE_FORM_SECRET`, `SHOWCASE_INTERNAL_KEY`, `SHOWCASE_SEARCH_PER_MINUTE`, `SHOWCASE_CONTACT_PER_IP`, `SHOWCASE_CONTACT_PER_PHONE`, `SHOWCASE_RATE_LIMITS` (`off` refusé en production) ;
   - web : `PUBLIC_MAP_TILES_URL`, et `SHOWCASE_INTERNAL_KEY`, partagée par le même fichier `.env`.
 
 Questions ouvertes :
-- **Mise en vente depuis l'application** : l'API publie une vente (D34) ; les écrans de l'étape 4b ne publient que des locations, comme le prompt (« Publier » sur une unité libre). À décider : écran de vente au lot 12 ou plus tard.
 - **Juriste** (lot 13) : durée de conservation des coordonnées des prospects ; frais d'agence à l'entrée.
 
 ### Notes pour le lot 13
