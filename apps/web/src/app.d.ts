@@ -6,6 +6,8 @@ declare global {
 	namespace App {
 		interface Error {
 			code?: string;
+			/** Lot 12 : annonce qui n'est plus en ligne (410), avec de quoi rebondir. */
+			gone?: import('@ziga/shared/listings').ShowcaseGoneView;
 		}
 		/** État de navigation : « enregistré », pour le message de la page d'arrivée (lot 06). */
 		interface PageState {
