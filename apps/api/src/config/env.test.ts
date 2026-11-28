@@ -80,6 +80,18 @@ describe('configuration', () => {
 		expect(parseConfig({ ...valid, GOTENBERG_USERNAME: 'ziga', GOTENBERG_PASSWORD: 'x' }).GOTENBERG_USERNAME).toBe('ziga');
 	});
 
+	it('lot 12 : limites de débit de la vitrine actives par défaut ; coupées seulement hors production (tests de bout en bout)', () => {
+		expect(parseConfig(valid).SHOWCASE_RATE_LIMITS).toBe('on');
+		expect(parseConfig({ ...valid, SHOWCASE_RATE_LIMITS: 'off' }).SHOWCASE_RATE_LIMITS).toBe('off');
+		expect(() => parseConfig({ ...valid, SHOWCASE_RATE_LIMITS: 'non' })).toThrow(ConfigError);
+		try {
+			parseConfig({ ...valid, NODE_ENV: 'production', SHOWCASE_RATE_LIMITS: 'off' });
+			expect.unreachable();
+		} catch (e) {
+			expect((e as ConfigError).problems.some((p) => p.startsWith('SHOWCASE_RATE_LIMITS'))).toBe(true);
+		}
+	});
+
 	it('lit les origines autorisées et traite une variable vide comme absente', () => {
 		const c = parseConfig({ ...valid, AUTH_OTP_SECRET: '', AUTH_JWT_KEYS: '' });
 		expect(c.CORS_ORIGINS).toEqual(['http://localhost:5173', 'http://localhost:4173']);
