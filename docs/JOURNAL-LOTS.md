@@ -1918,7 +1918,31 @@ Ajouts du porteur :
   - `lib/listings/views.test.ts` (9 tests) ; `profiles.test.ts` ; `coque.spec.ts` (menus).
 - **Écarts** :
   - Les limites de débit de la vitrine sont coupées pour l'API des tests de bout en bout (`SHOWCASE_RATE_LIMITS=off`, refusé en production) : tous les tests viennent de la même adresse et réutilisent des numéros. Elles restent couvertes par `showcase.int.test.ts`.
-- **Hors périmètre** : mise en vente (annonce de vente) depuis l'application. L'API la gère (D34) ; l'écran viendra avec la gestion des mandats de vente, à décider avec le porteur.
+- **Mise en vente** : étape 4c, à la demande du porteur.
+
+### Réponses du porteur après l'étape 4b (28/11/2026)
+- Mise en vente dans ce lot, en étape 4c, dans sa propre PR.
+- Limites de débit coupées pour les tests de bout en bout : jamais en production. L'API refuse de démarrer avec `SHOWCASE_RATE_LIMITS=off` et `NODE_ENV=production`, comme le seed (fait dans la PR de l'étape 3b, avec un test).
+- Chaque PR ouverte est surveillée ; sa fusion relance l'étape suivante.
+
+### Étape 4c : mise en vente depuis l'application (D34)
+- **Fiche du bien** : une section « Mise en vente » apparaît pour un bien proposé à la vente (`sale` ou `both`) et pour la direction ou la gestion.
+  - Le bouton **« Mettre en vente »** n'apparaît que si rien ne manque : agence vérifiée, mandat `sale` en vigueur qui autorise la publication (`can_publish`, autorisations effectives à la date du jour), sur le bien entier, fiche active, interrupteur `listings.publication` ouvert.
+  - Sinon, la section liste ce qui manque. Le calcul se fait sur l'appareil par `publicationBlockers` de `packages/shared`, la règle du serveur : mêmes codes, mêmes motifs. Le serveur revérifie tout à la publication.
+  - Si le bien a déjà une vente vivante : « Voir l'annonce de vente ».
+- **Formulaire** (`/app/annonces/vente`, en ligne seulement) :
+  - titre proposé (type du bien et quartier), prix de vente, emplacement affiché, photos du bien et de ses unités ;
+  - **documents déclarés par le vendeur**, repris de la fiche du bien et affichés comme tels (jamais comme vérifiés) ;
+  - **« Vente occupée »** si une unité du bien a un bail, sans aucun détail sur les baux ni les locataires.
+  - Enregistrer, puis publier ; la fiche de l'annonce donne ce qui manque, comme pour une location.
+- **Fiche de l'annonce de vente** : prix sans « / mois », « Vente occupée », documents déclarés.
+- **Vitrine** : une rubrique vide et sans filtre (« Acheter » sans aucune vente, « Louer » sans aucun logement) affiche un message propre (« Aucun bien à vendre pour l'instant. ») avec un lien vers l'autre rubrique, jamais une page sans issue.
+- **Tests** :
+  - `lib/listings/views.test.ts` (mise en vente) : chaque condition manquante avec son code, mandat expiré, sans publication, sur une seule unité ; « Vente occupée » ; vente vivante du bien.
+  - `e2e/vente.spec.ts`, en série :
+    - « Acheter » vide sur téléphone et ordinateur, sans JavaScript ;
+    - agence non vérifiée sans mandat de vente : pas de bouton, les deux motifs ;
+    - sur téléphone, tablette et ordinateur : mise en vente d'un bien dont une unité est louée, publication, vitrine avec « Vente occupée » et les documents déclarés, sans le nom ni le numéro du locataire, sans le propriétaire, sans le loyer ; aucun débordement sur téléphone.
 
 ### Notes pour le lot 13
 - **Tuiles** : rendu des tuiles de Ouagadougou et Saaba (zooms 13 à 17, environ 15 000 tuiles, environ 300 Mo) à partir de l'extrait OSM (ODbL), hors du dépôt, puis dépôt sur notre stockage derrière Cloudflare. **Jamais** par téléchargement en masse depuis `tile.openstreetmap.org`, que sa politique d'usage interdit. Mention « © les contributeurs d'OpenStreetMap » conservée.

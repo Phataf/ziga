@@ -65,7 +65,7 @@
 	</div>
 
 	<div class="max-w-sm space-y-1">
-		<label for="annonce-prix" class="block font-medium">{operation === 'rent' ? t.fieldPrice : t.price}</label>
+		<label for="annonce-prix" class="block font-medium">{operation === 'rent' ? t.fieldPrice : t.sale.price}</label>
 		<Input
 			id="annonce-prix"
 			inputmode="numeric"

@@ -36,7 +36,17 @@
 	import { toLease } from '#lib/leases/views.ts';
 	import type { LeaseView } from '@ziga/shared/leases';
 	import { toMandate, toOwner } from '#lib/owners/views.ts';
-	import { liveListingOfUnit, listingOfUnit, toListing, unitListingDimension, type ListingItem } from '#lib/listings/views.ts';
+	import {
+		blockerLabel,
+		liveListingOfUnit,
+		liveSaleListing,
+		listingOfUnit,
+		saleBlockers,
+		toListing,
+		unitListingDimension,
+		type ListingItem
+	} from '#lib/listings/views.ts';
+	import { features } from '#lib/features/features.svelte.ts';
 	import { galleryOf, photoBlock, toScope, toDocument, toMedia, toProperty, toUnit, unitDimensions } from '#lib/properties/views.ts';
 	import { photoQueue } from '#lib/properties/photo-queue.svelte.ts';
 	import { GEOGRAPHY_QUERIES, LOCAL_QUERIES } from '#lib/sync/queries.ts';
@@ -83,6 +93,24 @@
 	/** Raison du refus des photos (mandat), même règle que le serveur ; null si elles sont permises. */
 	const blockOf = (unitId: string | null) =>
 		property ? photoBlock({ propertyId: property.id, unitId }, scopes, mandates, { landlord, today }) : null;
+
+	/**
+	 * Lot 12, étape 4c : mise en vente du bien entier (D34), pour un bien proposé à la vente. Le bouton n'apparaît que
+	 * si rien ne manque (agence vérifiée, mandat de vente en vigueur qui autorise la publication sur le bien entier) ;
+	 * sinon, ce qui manque, avec les motifs du serveur.
+	 */
+	const saleListing = $derived(property ? liveSaleListing(listings, property.id) : null);
+	const saleMissing = $derived(
+		property && organizations.active
+			? saleBlockers({
+					organization: { type: organizations.active.type, verificationStatus: organizations.active.verificationStatus },
+					publicationEnabled: features.isEnabled('listings.publication'),
+					property: { id: property.id, recordStatus: property.recordStatus, operation: property.operation },
+					scopes,
+					mandates
+				})
+			: []
+	);
 
 	// Changement d'état technique (panneau).
 	let technicalOpen = $state(false);
@@ -354,6 +382,29 @@
 				{/each}
 			</ul>
 		</section>
+
+		{#if property.operation !== 'rent' && can(role, 'listing.publish')}
+			<section class="space-y-3 rounded-2xl border bg-card p-4 md:p-6" aria-labelledby="titre-vente" data-testid="mise-en-vente">
+				<h2 id="titre-vente" class="text-lg font-semibold">{fr.listings.sale.section}</h2>
+				<p class="text-base text-muted-foreground">{fr.listings.sale.sectionHint}</p>
+				{#if saleListing}
+					<Button variant="outline" href={resolve('/app/annonces/[id]', { id: saleListing.id })} data-testid="voir-vente"
+						><Megaphone aria-hidden="true" />{fr.listings.sale.view}</Button
+					>
+				{:else if !saleMissing.length}
+					<Button href={resolve(`/app/annonces/vente?bien=${property.id}`)} data-testid="mettre-en-vente"
+						><Megaphone aria-hidden="true" />{fr.listings.sale.button}</Button
+					>
+				{:else}
+					<div class="space-y-1 rounded-xl border border-warning bg-warning-soft p-4" data-testid="vente-manque">
+						<p class="font-semibold">{fr.listings.sale.missing}</p>
+						<ul class="list-disc space-y-1 pl-6 text-base">
+							{#each saleMissing as b (b)}<li data-code={b}>{blockerLabel(b)}</li>{/each}
+						</ul>
+					</div>
+				{/if}
+			</section>
+		{/if}
 
 		{#if canManage}
 			<section class="rounded-2xl border bg-card p-4 md:p-6">
