@@ -161,7 +161,7 @@ export class ListingsProcessor extends WorkerHost implements OnApplicationBootst
 	}
 }
 
-/** Écoute des changements (worker) : une tâche de réconciliation par organisation signalée. */
+/** Réveil du worker (pg_notify) et changements d’interrupteurs (Redis) : la file durable dit ce qu’il y a à faire. */
 @Injectable()
 export class ListingsWatcher implements OnApplicationBootstrap, OnApplicationShutdown {
 	private client: pg.Client | null = null;
