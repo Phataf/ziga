@@ -147,6 +147,11 @@ export interface ExitDueAdjustment {
 	charges: Fcfa;
 	amountDue: Fcfa;
 	periodEnd: string;
+	/**
+	 * Date d'échéance recalculée avec la période (`prorate`) : jamais après la nouvelle fin de période (sortie le 1er du
+	 * mois, échéance le 5 : le jour de sortie). Abandonnée (`waive`) : inchangée.
+	 */
+	dueOn: string | null;
 	/** Déjà payé au-delà du nouveau montant : l'argent du locataire, rendu au crédit du bail (point a du porteur). */
 	excessPaid: Fcfa;
 }
@@ -175,12 +180,14 @@ export function exitDueAdjustments(
 				charges: due.charges,
 				amountDue: due.amountDue,
 				periodEnd: due.periodEnd,
+				dueOn: null,
 				excessPaid: due.amountPaid
 			});
 			continue;
 		}
 		const next = byStart.get(due.periodStart);
 		if (!next || (next.amountDue === due.amountDue && next.periodEnd === due.periodEnd)) continue;
+		// La date d'échéance suit la période recalculée (generateRentSchedule la garde dans la période).
 		out.push({
 			id: due.id,
 			periodStart: due.periodStart,
@@ -189,6 +196,7 @@ export function exitDueAdjustments(
 			charges: next.charges,
 			amountDue: next.amountDue,
 			periodEnd: next.periodEnd,
+			dueOn: next.dueOn,
 			excessPaid: Math.max(0, due.amountPaid - next.amountDue)
 		});
 	}
