@@ -10,6 +10,7 @@ process.env.E2E_SMS_FILE ||= join(smsDir, 'sms.jsonl');
 
 // Clé partagée entre le serveur de la vitrine et l'API (adresse IP du visiteur, limites de débit) : propre aux tests.
 const SHOWCASE_INTERNAL_KEY = 'cle-interne-de-test-e2e-pour-la-vitrine-0123456789';
+const LIGHTHOUSE = process.env.E2E_LIGHTHOUSE === '1';
 
 // Émulation mobile par défaut (téléphone d'entrée de gamme, 360 × 800) ; chaque test peut changer d'appareil.
 export default defineConfig({
@@ -17,11 +18,14 @@ export default defineConfig({
 	// Seuls les *.spec.ts sont des tests de bout en bout ; les *.test.ts de e2e/ sont des tests unitaires (Vitest).
 	testMatch: '**/*.spec.ts',
 	fullyParallel: true,
-	projects: [
-		{ name: 'e2e', testIgnore: '**/vitrine-maintenance.spec.ts' },
-		// Coupe la vitrine pour tout le monde : après tous les autres tests, jamais en parallèle avec eux.
-		{ name: 'maintenance', testMatch: '**/vitrine-maintenance.spec.ts', dependencies: ['e2e'] }
-	],
+	// Job CI « Lighthouse » (E2E_LIGHTHOUSE=1) : seulement la mesure Lighthouse ; sinon tous les tests, sauf elle.
+	projects: LIGHTHOUSE
+		? [{ name: 'lighthouse', testMatch: '**/lighthouse.spec.ts' }]
+		: [
+				{ name: 'e2e', testIgnore: ['**/vitrine-maintenance.spec.ts', '**/lighthouse.spec.ts'] },
+				// Coupe la vitrine pour tout le monde : après tous les autres tests, jamais en parallèle avec eux.
+				{ name: 'maintenance', testMatch: '**/vitrine-maintenance.spec.ts', dependencies: ['e2e'] }
+			],
 	reporter: [['list']],
 	use: {
 		baseURL: 'http://localhost:4173',
@@ -40,15 +44,20 @@ export default defineConfig({
 			reuseExistingServer: false,
 			timeout: 180_000
 		},
-		{
-			// Vrai service PowerSync (lot 05), branché sur ziga_e2e ; démarre quand l'API est prête (scripts/e2e-powersync.mjs).
-			// Image Docker par défaut ; sans Docker : E2E_POWERSYNC_NODE et E2E_POWERSYNC_ENTRY.
-			command: 'node ../api/scripts/e2e-powersync.mjs',
-			url: 'http://localhost:8180/probes/liveness',
-			env: { E2E_SMS_FILE: process.env.E2E_SMS_FILE, E2E_API_PORT: '3100', E2E_POWERSYNC_PORT: '8180' },
-			reuseExistingServer: false,
-			timeout: 240_000
-		},
+		// Pas de PowerSync pour la mesure Lighthouse (vitrine seulement, aucune synchronisation).
+		...(LIGHTHOUSE
+			? []
+			: [
+					{
+						// Vrai service PowerSync (lot 05), branché sur ziga_e2e ; démarre quand l'API est prête (scripts/e2e-powersync.mjs).
+						// Image Docker par défaut ; sans Docker : E2E_POWERSYNC_NODE et E2E_POWERSYNC_ENTRY.
+						command: 'node ../api/scripts/e2e-powersync.mjs',
+						url: 'http://localhost:8180/probes/liveness',
+						env: { E2E_SMS_FILE: process.env.E2E_SMS_FILE, E2E_API_PORT: '3100', E2E_POWERSYNC_PORT: '8180' },
+						reuseExistingServer: false,
+						timeout: 240_000
+					}
+				]),
 		{
 			command: 'pnpm build && node build/index.js',
 			port: 4173,
