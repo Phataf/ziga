@@ -133,11 +133,20 @@ describe('dernières échéances : dernier mois au prorata, suivantes abandonné
 		expect(adj.find((a) => a.action === 'prorate')).toMatchObject({
 			periodStart: '2027-06-01',
 			periodEnd: '2027-06-14',
+			dueOn: '2027-06-05',
 			rent: 35_000,
 			charges: 2_333,
 			amountDue: 37_333,
 			excessPaid: 0
 		});
+	});
+
+	it('sortie le 1er du mois, échéance le 5 : la période d’un jour a sa date d’échéance au jour de sortie (contrainte rent_dues_period)', () => {
+		const regenerated = generateRentSchedule({ ...base, endOn: '2027-06-01', until: '2027-06-01' });
+		const prorated = exitDueAdjustments(existing(base), regenerated, '2027-06-01').find((a) => a.action === 'prorate')!;
+		expect(prorated).toMatchObject({ periodStart: '2027-06-01', periodEnd: '2027-06-01', dueOn: '2027-06-01' });
+		// La date d'échéance reste dans la période : jamais après sa fin.
+		expect(prorated.dueOn <= prorated.periodEnd).toBe(true);
 	});
 
 	it('déjà payé au-delà (juin payé en entier, juillet payé d’avance) : le surplus revient au crédit du bail', () => {
