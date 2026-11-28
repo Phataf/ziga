@@ -114,3 +114,17 @@ export const showcaseListings = pgTable('showcase_listings', {
 	visible: boolean('visible').notNull(),
 	updatedAt: tstz('updated_at').notNull().defaultNow()
 });
+
+/**
+ * File durable des changements (migration 0029) : écrite par les déclencheurs de la base dans la transaction du
+ * changement, vidée par le worker (ligne marquée, jamais supprimée).
+ */
+export const listingChanges = pgTable('listing_changes', {
+	id: uuid('id').primaryKey(),
+	organizationId: uuid('organization_id').notNull(),
+	propertyId: uuid('property_id'),
+	unitId: uuid('unit_id'),
+	reason: text('reason').notNull(),
+	createdAt: tstz('created_at').notNull(),
+	processedAt: tstz('processed_at')
+});

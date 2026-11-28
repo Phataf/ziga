@@ -1,11 +1,13 @@
 /**
- * Annonces (worker, lot 12) : préparation et mise en ligne, réconciliation d'une organisation, passes périodique et de
- * nuit, purge du CDN. Chaque organisation est ouverte dans son propre contexte (withOrganization), sous la RLS ; audit
- * d'origine `job`.
+ * Annonces (worker, lot 12) : préparation et mise en ligne, vidage de la file durable des changements, passes
+ * périodique et de nuit, purge du CDN. Chaque organisation est ouverte dans son propre contexte (withOrganization), sous
+ * la RLS ; audit d'origine `job`.
  *
- * Écoute (`ListingsWatcher`) : la base signale par `pg_notify('listings_changed', organisation)` toute écriture qui peut
- * changer une annonce (migration 0029), seulement après la validation ; un changement d'interrupteur arrive par Redis
- * (`ziga:features:changed`). Une notification perdue (worker arrêté) est rattrapée par la passe périodique.
+ * L'annonce suit l'unité (migration 0029) : chaque écriture qui peut changer une annonce laisse une ligne dans
+ * `listing_changes`, dans sa propre transaction ; le worker vide la file au démarrage, toutes les 5 secondes, et aussitôt
+ * réveillé par `pg_notify('listings_changed')` (`ListingsWatcher`). Worker arrêté au moment du changement : la ligne
+ * attend, rien ne se perd. Un changement d'interrupteur arrive par Redis (`ziga:features:changed`). La passe de nuit
+ * reste le filet de sécurité.
  */
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Injectable, Module, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
@@ -25,6 +27,9 @@ import { ListingsEngine } from '../modules/listings/listings-engine.js';
 import { ListingsModule } from '../modules/listings/listings.module.js';
 import {
 	LISTING_PREPARE_JOB,
+	LISTINGS_DRAIN_EVERY_MS,
+	LISTINGS_DRAIN_JOB,
+	LISTINGS_DRAIN_SCHEDULER,
 	LISTINGS_NIGHTLY_PATTERN,
 	LISTINGS_NIGHTLY_SCHEDULER,
 	LISTINGS_PERIODIC_EVERY_MS,
@@ -40,6 +45,11 @@ import {
 } from './queues.js';
 
 export const LISTINGS_CHANNEL = 'listings_changed';
+
+/** Un seul vidage en attente à la fois (les lignes restent dans la file : le suivant les prend). */
+function addDrain(queue: Queue): Promise<unknown> {
+	return queue.add(LISTINGS_DRAIN_JOB, {}, { deduplication: { id: 'listings-drain' } });
+}
 
 @Processor(LISTINGS_QUEUE)
 export class ListingsProcessor extends WorkerHost implements OnApplicationBootstrap {
@@ -60,6 +70,13 @@ export class ListingsProcessor extends WorkerHost implements OnApplicationBootst
 			{ pattern: LISTINGS_NIGHTLY_PATTERN, tz: 'UTC' },
 			{ name: LISTINGS_SWEEP_JOB, data: {} satisfies ListingsSweepJobData }
 		);
+		await this.queue.upsertJobScheduler(
+			LISTINGS_DRAIN_SCHEDULER,
+			{ every: LISTINGS_DRAIN_EVERY_MS },
+			{ name: LISTINGS_DRAIN_JOB, data: {} }
+		);
+		// Au démarrage : ce qui s'est accumulé pendant l'arrêt est traité tout de suite.
+		await addDrain(this.queue);
 		await this.queue.upsertJobScheduler(
 			LISTINGS_PERIODIC_SCHEDULER,
 			{ every: LISTINGS_PERIODIC_EVERY_MS },
@@ -95,12 +112,35 @@ export class ListingsProcessor extends WorkerHost implements OnApplicationBootst
 				this.logger.info({ today, organizations: orgs.length, suspended, archived }, 'Annonces réconciliées');
 				return { today, organizations: orgs.length, suspended, archived };
 			}
+			case LISTINGS_DRAIN_JOB:
+				return this.drain();
 			case LISTINGS_PURGE_JOB:
 				await this.purger.purge((job.data as ListingsPurgeJobData).urls);
 				return { purged: (job.data as ListingsPurgeJobData).urls.length };
 			default:
 				throw new Error(`Tâche inconnue : ${job.name}`);
 		}
+	}
+
+	/** Chaque organisation qui a des changements en attente, l'une après l'autre, dans son propre contexte. */
+	private async drain() {
+		const orgs = await this.database.withTransaction(async (tx) => {
+			const r = await tx.execute(sql`select pending_listing_change_organizations() as organization_id`);
+			return (r.rows as { organization_id: string }[]).map((row) => row.organization_id);
+		});
+		let changes = 0;
+		for (const organizationId of orgs) {
+			const result = await this.database.withOrganization(organizationId, (tx) => this.engine.drain(tx, organizationId));
+			if (!result) continue;
+			changes += result.changes;
+			await this.engine.afterChange(result.paths);
+			// L'organisation a pu changer ce que la vitrine en montre (nom, numéro, adresse) sans toucher à la projection.
+			await this.engine.bumpVersion();
+			for (const listingId of result.stalePending) {
+				await this.queue.add(LISTING_PREPARE_JOB, { organizationId, listingId } satisfies ListingPrepareJobData);
+			}
+		}
+		return { organizations: orgs.length, changes };
 	}
 
 	private today(given: string | undefined): string {
@@ -157,9 +197,8 @@ export class ListingsWatcher implements OnApplicationBootstrap, OnApplicationShu
 		const client = new pg.Client({ connectionString: this.config.DATABASE_URL, application_name: 'ziga-listings-watcher' });
 		client.on('notification', (n) => {
 			if (n.channel !== LISTINGS_CHANNEL || !n.payload || !isUuid(n.payload)) return;
-			void this.queue
-				.add(LISTINGS_RECONCILE_JOB, { organizationId: n.payload } satisfies ListingsReconcileJobData)
-				.catch((error: unknown) => this.logger.warn({ err: error }, 'Réconciliation non programmée'));
+			// Réveil seulement : la file durable dit ce qu'il y a à faire.
+			void addDrain(this.queue).catch((error: unknown) => this.logger.warn({ err: error }, 'Vidage de la file non programmé'));
 		});
 		client.on('error', (error) => {
 			this.logger.warn({ err: error }, 'Écoute des annonces interrompue : reprise');

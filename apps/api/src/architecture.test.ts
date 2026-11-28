@@ -64,7 +64,8 @@ describe('architecture', () => {
 	});
 
 	it('seul le module listings lit et écrit les annonces, les prospects et la vitrine (lot 12)', () => {
-		const tables = /\b(from|join|update|into)\s+(listings|listing_photos|leads|showcase_listings|organization_public_slugs)\b/i;
+		const tables =
+			/\b(from|join|update|into)\s+(listings|listing_photos|listing_changes|leads|showcase_listings|organization_public_slugs)\b/i;
 		const offenders = all.filter(
 			(f) =>
 				!f.path.startsWith('modules/listings/') &&

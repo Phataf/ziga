@@ -647,8 +647,9 @@ describe('listing_changes : file durable des changements (migration 0029)', () =
 			processed_at: null
 		});
 		// Organisation sans annonce vivante : rien n'est écrit.
-		const quiet = await seedIn(owner, a.id, async (c) => {
-			const { unit } = await activeUnit(c, a.id, ownerA);
+		const ownerL = (await owner.query(`select id from owners where organization_id = $1`, [landlord.id])).rows[0].id as string;
+		const quiet = await seedIn(owner, landlord.id, async (c) => {
+			const { unit } = await activeUnit(c, landlord.id, ownerL);
 			await c.query(`update units set label = 'Sans annonce' where id = $1`, [unit]);
 			return unit;
 		});

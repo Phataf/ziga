@@ -31,13 +31,13 @@ import {
 	type PublishingMandate
 } from '@ziga/shared/listings';
 import type { Queue } from 'bullmq';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import type { AuditOrigin } from '../../common/request-context.js';
 import { APP_CONFIG } from '../../config/config.module.js';
 import type { AppConfig } from '../../config/env.js';
 import type { Tx } from '../../db/database.js';
-import { listingPhotos, listings, showcaseListings } from '../../db/schema/listings.js';
+import { listingChanges, listingPhotos, listings, showcaseListings } from '../../db/schema/listings.js';
 import { LISTINGS_PURGE_JOB, LISTINGS_QUEUE, type ListingsPurgeJobData } from '../../jobs/queues.js';
 import { RedisService } from '../../redis/redis.module.js';
 import { STORAGE, type StorageAdapter } from '../../storage/storage.js';
@@ -360,6 +360,34 @@ export class ListingsEngine {
 			.filter((id) => !live.has(id));
 		result.paths = await this.syncProjection(tx, organizationId, evaluations, orphans);
 		return result;
+	}
+
+	/**
+	 * File durable (migration 0029) : les changements non traités de l'organisation, pris sans attendre un autre worker
+	 * (`skip locked`), puis l'organisation réconciliée et ces lignes marquées, dans la même transaction. Idempotent : une
+	 * ligne traitée deux fois ne change rien de plus. Rien à traiter : null.
+	 */
+	async drain(tx: Tx, organizationId: string, today = toIsoDate()): Promise<(ReconcileResult & { changes: number }) | null> {
+		const pending = await tx
+			.select({ id: listingChanges.id })
+			.from(listingChanges)
+			.where(and(eq(listingChanges.organizationId, organizationId), isNull(listingChanges.processedAt)))
+			.for('update', { skipLocked: true });
+		if (!pending.length) return null;
+		const result = await this.reconcile(tx, organizationId, today, 'job');
+		await tx
+			.update(listingChanges)
+			.set({ processedAt: new Date() })
+			.where(
+				and(
+					eq(listingChanges.organizationId, organizationId),
+					inArray(
+						listingChanges.id,
+						pending.map((p) => p.id)
+					)
+				)
+			);
+		return { ...result, changes: pending.length };
 	}
 
 	/**
