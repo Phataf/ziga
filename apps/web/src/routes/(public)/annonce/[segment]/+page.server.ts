@@ -18,10 +18,9 @@ export const load: PageServerLoad = async (event) => {
 		event,
 		`/listings/${encodeURIComponent(segment)}`
 	);
-	if (r.status === 410)
-		error(410, { message: fr.showcase.goneTitle, code: 'LISTING_GONE', ...(r.body.details ? { gone: r.body.details } : {}) });
-	if (r.status === 404) error(404, { message: fr.showcase.notFoundTitle, code: 'LISTING_NOT_FOUND' });
-	if (r.status !== 200) error(502, { message: fr.showcase.formError, code: 'API_ERROR' });
+	if (r.status === 410) error(410, fr.showcase.goneTitle, { code: 'LISTING_GONE', ...(r.body.details ? { gone: r.body.details } : {}) });
+	if (r.status === 404) error(404, fr.showcase.notFoundTitle, { code: 'LISTING_NOT_FOUND' });
+	if (r.status !== 200) error(502, fr.showcase.formError, { code: 'API_ERROR' });
 	if (r.body.segment !== segment) redirect(301, `/annonce/${r.body.segment}`);
 	// Après l'envoi du formulaire (POST), la page n'est jamais mise en cache.
 	event.setHeaders({ 'cache-control': event.request.method === 'GET' ? SHOWCASE_CACHE_CONTROL.listing : SHOWCASE_CACHE_CONTROL.private });
@@ -31,7 +30,7 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
 	default: async (event) => {
 		const reference = parseListingSegment(event.params.segment)?.reference;
-		if (!reference) error(404, { message: fr.showcase.notFoundTitle });
+		if (!reference) error(404, fr.showcase.notFoundTitle);
 		const form = await event.request.formData();
 		const values = {
 			name: String(form.get('name') ?? '').slice(0, 200),

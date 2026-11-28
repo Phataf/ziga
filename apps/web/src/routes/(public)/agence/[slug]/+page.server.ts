@@ -12,8 +12,8 @@ export const load: PageServerLoad = async (event) => {
 	const after = event.url.searchParams.get('apres');
 	const cursor = after && decodeShowcaseCursor(after) ? `?apres=${encodeURIComponent(after)}` : '';
 	const r = await showcaseApi<ShowcaseAgencyView>(event, `/organizations/${encodeURIComponent(event.params.slug)}${cursor}`);
-	if (r.status === 404 || r.status === 400) error(404, { message: fr.showcase.agencyNotFound, code: 'AGENCY_NOT_FOUND' });
-	if (r.status !== 200) error(502, { message: fr.showcase.formError, code: 'API_ERROR' });
+	if (r.status === 404 || r.status === 400) error(404, fr.showcase.agencyNotFound, { code: 'AGENCY_NOT_FOUND' });
+	if (r.status !== 200) error(502, fr.showcase.formError, { code: 'API_ERROR' });
 	if (r.body.organization.publicSlug && r.body.organization.publicSlug !== event.params.slug)
 		redirect(301, `/agence/${r.body.organization.publicSlug}`);
 	event.setHeaders({ 'cache-control': SHOWCASE_CACHE_CONTROL.agency });

@@ -40,9 +40,9 @@ export async function showcaseApi<T>(
 			body: init.body === undefined ? undefined : JSON.stringify(init.body)
 		});
 	} catch {
-		error(502, { message: fr.showcase.maintenanceText, code: 'API_UNREACHABLE' });
+		error(502, fr.showcase.maintenanceText, { code: 'API_UNREACHABLE' });
 	}
-	if (response.status === 503) error(503, { message: fr.showcase.maintenanceText, code: 'SHOWCASE_CLOSED' });
+	if (response.status === 503) error(503, fr.showcase.maintenanceText, { code: 'SHOWCASE_CLOSED' });
 	const text = await response.text();
 	return { status: response.status, body: (text ? JSON.parse(text) : null) as T };
 }
