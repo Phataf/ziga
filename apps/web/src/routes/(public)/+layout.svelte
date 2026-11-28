@@ -39,4 +39,7 @@
 		</div>
 	</header>
 	{@render children()}
+	<footer class="border-t bg-white">
+		<p class="mx-auto max-w-7xl px-4 py-6 text-base text-muted-foreground md:px-6">{fr.showcase.footer}</p>
+	</footer>
 </div>

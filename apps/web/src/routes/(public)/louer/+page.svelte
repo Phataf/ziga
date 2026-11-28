@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import EmptyScreen from '#lib/components/EmptyScreen.svelte';
-	import { profiles } from '#lib/profiles.ts';
+	import Results from '#lib/components/showcase/Results.svelte';
 
-	const screen = $derived(profiles.visitor.nav.find((i) => i.href === page.url.pathname)!);
+	let { data } = $props();
 </script>
 
-<EmptyScreen {screen} />
+<Results {...data} />

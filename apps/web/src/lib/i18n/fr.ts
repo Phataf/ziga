@@ -1922,7 +1922,8 @@ export const fr = {
 		firstMonthIncluded: 'dont le premier mois',
 		moveInNote: 'Hors premier mois incomplet éventuel et hors frais d’agence.',
 		declaredDocuments: 'Documents déclarés par le vendeur',
-		declaredDocumentsNote: 'Déclarés par le vendeur, non vérifiés par Ziga : vérifiez-les auprès des services compétents avant tout paiement.',
+		declaredDocumentsNote:
+			'Déclarés par le vendeur, non vérifiés par Ziga : vérifiez-les auprès des services compétents avant tout paiement.',
 		managedBy: (name: string) => `Géré sous mandat par ${name}`,
 		byOwner: 'Proposé directement par le propriétaire',
 		verified: 'Agence vérifiée',

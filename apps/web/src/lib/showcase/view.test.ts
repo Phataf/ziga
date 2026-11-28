@@ -63,7 +63,9 @@ describe('carte du quartier : mosaïque fixe de 3 × 3 tuiles', () => {
 		expect(neighborhoodMap({ lat: 12.37, lng: -1.52, precision: 'exact' })).toMatchObject({ zoom: 17, radius: null });
 	});
 	it('adresse d’une tuile à partir du modèle de la source', () => {
-		expect(tileUrl('https://tuiles.ziga.com/{z}/{x}/{y}.png', { z: 15, x: 16245, y: 15253 })).toBe('https://tuiles.ziga.com/15/16245/15253.png');
+		expect(tileUrl('https://tuiles.ziga.com/{z}/{x}/{y}.png', { z: 15, x: 16245, y: 15253 })).toBe(
+			'https://tuiles.ziga.com/15/16245/15253.png'
+		);
 	});
 });
 
@@ -87,7 +89,9 @@ describe('textes', () => {
 		);
 	});
 	it('aperçu Open Graph : prix, type, quartier', () => {
-		expect(ogDescription(listing)).toBe(`75${NNBSP}000${NBSP}FCFA / mois · Appartement · Tampouy, Ouagadougou · 2 chambres · Libre maintenant`);
+		expect(ogDescription(listing)).toBe(
+			`75${NNBSP}000${NBSP}FCFA / mois · Appartement · Tampouy, Ouagadougou · 2 chambres · Libre maintenant`
+		);
 	});
 });
 
@@ -99,7 +103,16 @@ describe('conditions d’entrée (Q7, Q16)', () => {
 			`Caution : 150${NNBSP}000${NBSP}FCFA`,
 			'Avance : 3 mois'
 		]);
-		expect(moveInSummary({ monthly: 80_000, depositAmount: 150_000, advanceMonths: 3, advanceAmount: 240_000, firstMonthIncluded: false, total: 390_000 })).toEqual({
+		expect(
+			moveInSummary({
+				monthly: 80_000,
+				depositAmount: 150_000,
+				advanceMonths: 3,
+				advanceAmount: 240_000,
+				firstMonthIncluded: false,
+				total: 390_000
+			})
+		).toEqual({
 			total: `390${NNBSP}000${NBSP}FCFA`,
 			detail: null
 		});
@@ -107,11 +120,16 @@ describe('conditions d’entrée (Q7, Q16)', () => {
 	it('« Aucune caution » et « Pas d’avance » à 0 ; sans avance : « dont le premier mois »', () => {
 		const zero = moveInLines({ ...listing, charges: 0, depositAmount: 0, advanceMonths: 0 }).map((l) => l.value);
 		expect(zero.slice(1)).toEqual(['Aucune', 'Aucune caution', 'Pas d’avance']);
-		expect(moveInSummary({ monthly: 75_000, depositAmount: 0, advanceMonths: 0, advanceAmount: 0, firstMonthIncluded: true, total: 75_000 }).detail).toBe(
-			'dont le premier mois'
-		);
+		expect(
+			moveInSummary({ monthly: 75_000, depositAmount: 0, advanceMonths: 0, advanceAmount: 0, firstMonthIncluded: true, total: 75_000 })
+				.detail
+		).toBe('dont le premier mois');
 	});
 	it('caution ou avance effacée après publication : « À demander »', () => {
-		expect(moveInLines({ ...listing, depositAmount: null, advanceMonths: null }).map((l) => l.value).slice(2)).toEqual(['À demander', 'À demander']);
+		expect(
+			moveInLines({ ...listing, depositAmount: null, advanceMonths: null })
+				.map((l) => l.value)
+				.slice(2)
+		).toEqual(['À demander', 'À demander']);
 	});
 });

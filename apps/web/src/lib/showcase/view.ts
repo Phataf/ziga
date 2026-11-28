@@ -64,7 +64,13 @@ export function neighborhoodMap(point: { lat: number; lng: number; precision: ke
 	const tiles: MapTile[] = [];
 	for (let dy = -1; dy <= 1; dy += 1) {
 		for (let dx = -1; dx <= 1; dx += 1) {
-			tiles.push({ z: zoom, x: (((cx + dx) % n) + n) % n, y: Math.max(0, Math.min(n - 1, cy + dy)), left: ((dx + 1) * 100) / 3, top: ((dy + 1) * 100) / 3 });
+			tiles.push({
+				z: zoom,
+				x: (((cx + dx) % n) + n) % n,
+				y: Math.max(0, Math.min(n - 1, cy + dy)),
+				left: ((dx + 1) * 100) / 3,
+				top: ((dy + 1) * 100) / 3
+			});
 		}
 	}
 	const round = (v: number) => Math.round(v * 100) / 100;
@@ -90,7 +96,8 @@ export function osmLink(point: { lat: number; lng: number }, zoom: number): stri
 
 /** Type affiché : type d'unité pour une location, type de bien pour une vente. */
 export function typeLabel(l: Pick<ShowcaseCardView, 'operation' | 'unitType' | 'propertyType'>): string {
-	if (l.operation === 'rent' && l.unitType) return fr.properties.unitTypes[l.unitType as keyof typeof fr.properties.unitTypes] ?? l.unitType;
+	if (l.operation === 'rent' && l.unitType)
+		return fr.properties.unitTypes[l.unitType as keyof typeof fr.properties.unitTypes] ?? l.unitType;
 	return fr.properties.types[l.propertyType as keyof typeof fr.properties.types] ?? l.propertyType;
 }
 
@@ -111,7 +118,11 @@ export function availabilityLabel(l: Pick<ShowcaseCardView, 'operation' | 'avail
 }
 
 /** Message WhatsApp pré-rempli, avec la référence de l'annonce et son adresse. */
-export function whatsappMessage(l: Pick<ShowcaseListingView, 'reference' | 'title' | 'operation' | 'price'> & Partial<Pick<ShowcaseListingView, 'neighborhoodName' | 'communeName'>>, pageUrl: string): string {
+export function whatsappMessage(
+	l: Pick<ShowcaseListingView, 'reference' | 'title' | 'operation' | 'price'> &
+		Partial<Pick<ShowcaseListingView, 'neighborhoodName' | 'communeName'>>,
+	pageUrl: string
+): string {
 	const place = l.communeName ? ` (${placeLabel({ neighborhoodName: l.neighborhoodName ?? null, communeName: l.communeName })})` : '';
 	return t().whatsappMessage(l.reference, `${l.title}${place}`, priceLabel(l), pageUrl);
 }
@@ -126,11 +137,16 @@ export function ogDescription(l: ShowcaseListingView): string {
 }
 
 /** Lignes des conditions d'entrée (Q7, Q16) : caution, avance, charges ; 0 : « Aucune caution », « Pas d'avance ». */
-export function moveInLines(l: Pick<ShowcaseListingView, 'price' | 'charges' | 'depositAmount' | 'advanceMonths'>): { label: string; value: string }[] {
+export function moveInLines(
+	l: Pick<ShowcaseListingView, 'price' | 'charges' | 'depositAmount' | 'advanceMonths'>
+): { label: string; value: string }[] {
 	const s = t();
-	const lines = [{ label: s.rentLine, value: formatFcfa(l.price) }];
+	const lines: { label: string; value: string }[] = [{ label: s.rentLine, value: formatFcfa(l.price) }];
 	lines.push({ label: s.chargesLine, value: l.charges ? formatFcfa(l.charges) : s.noCharges });
-	lines.push({ label: s.depositLine, value: l.depositAmount === null ? s.askAgency : l.depositAmount === 0 ? s.noDeposit : formatFcfa(l.depositAmount) });
+	lines.push({
+		label: s.depositLine,
+		value: l.depositAmount === null ? s.askAgency : l.depositAmount === 0 ? s.noDeposit : formatFcfa(l.depositAmount)
+	});
 	lines.push({
 		label: s.advanceLine,
 		value: l.advanceMonths === null ? s.askAgency : l.advanceMonths === 0 ? s.noAdvance : s.advanceMonths(l.advanceMonths)
