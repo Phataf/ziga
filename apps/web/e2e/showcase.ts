@@ -7,8 +7,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type APIRequestContext } from '@playwright/test';
 import { newId } from '@ziga/shared/ids';
-import { availableUnit, freshAgency, get, post, type Agency } from './agency';
-import { API_URL } from './support';
+import { addDays, toIsoDate } from '@ziga/shared/dates';
+import { availableUnit, freshAgency, get, leaseViaApi, login, post, type Agency } from './agency';
+import { accounts, API_URL } from './support';
 
 const PHOTO = readFileSync(join(import.meta.dirname, 'fixtures', 'photo.jpg'));
 
@@ -86,4 +87,49 @@ export async function publishedListing(
 				.segment;
 		});
 	return { agency, listingId, reference: view.reference, segment, propertyId, unitId };
+}
+
+/** Lot 12, étape 4c : l'agence remplit ses identifiants (RCCM, IFU) et le back-office la vérifie (D34). */
+export async function verifyAgency(request: APIRequestContext, agency: Agency): Promise<void> {
+	const r = await request.patch(`${API_URL}/organization`, {
+		headers: agency.headers,
+		data: { rccm: 'BF-OUA-2026-B-0112', ifu: '00012345Z' }
+	});
+	expect(r.status(), await r.text()).toBe(200);
+	const admin = await login(request, accounts.admin.phone, accounts.admin.password);
+	const v = await request.post(`${API_URL}/admin/organizations/${agency.id}/verify`, { headers: { Authorization: `Bearer ${admin}` } });
+	expect(v.status(), await v.text()).toBe(204);
+}
+
+/**
+ * Un bien à vendre et à louer (`both`) : une unité louée sous mandat de gestion (« Vente occupée »), documents fonciers
+ * déclarés, et, si demandé, un mandat de vente en vigueur sur le bien entier qui autorise la publication.
+ */
+export async function saleProperty(
+	request: APIRequestContext,
+	agency: Agency,
+	opts: { saleMandate: boolean }
+): Promise<{ propertyId: string; unitId: string }> {
+	const { propertyId, unitId } = await availableUnit(request, agency);
+	const property = await get<{ ownerId: string }>(request, agency.headers, `/properties/${propertyId}`);
+	const r = await request.patch(`${API_URL}/properties/${propertyId}`, {
+		headers: agency.headers,
+		data: { operation: 'both', declaredLandDocuments: ['puh', 'title_deed'] }
+	});
+	expect(r.status(), await r.text()).toBe(200);
+	await leaseViaApi(request, agency, unitId);
+	if (opts.saleMandate) {
+		const mandateId = newId();
+		await post(request, agency.headers, '/mandates', {
+			id: mandateId,
+			ownerId: property.ownerId,
+			type: 'sale',
+			startsOn: addDays(toIsoDate(), -10),
+			commission: { basis: 'fixed_per_operation', amount: 500_000 },
+			canTakePhotos: true,
+			canPublish: true
+		});
+		await post(request, agency.headers, `/mandates/${mandateId}/scopes`, { id: newId(), propertyId });
+	}
+	return { propertyId, unitId };
 }
