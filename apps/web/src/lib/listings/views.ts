@@ -4,6 +4,8 @@
  */
 import {
 	LEAD_TRANSITIONS,
+	publicationBlockers,
+	saleOccupancy,
 	listingPath,
 	unitListingStatus,
 	type LeadSource,
@@ -15,6 +17,8 @@ import {
 	type UnitListingStatus
 } from '@ziga/shared/listings';
 import { formatDate, toIsoDate } from '@ziga/shared/dates';
+import { effectiveAuthorizations, type MandateView, type PhotoScope } from '@ziga/shared/owners';
+import type { Occupancy, PropertyOperation, RecordStatus } from '@ziga/shared/properties';
 import { fr } from '../i18n/fr';
 import type { Tone } from '../properties/views';
 
@@ -203,4 +207,60 @@ export function filterLeads(leads: readonly LeadItem[], status: LeadStatus | 'al
 export function arrivedLeads(seen: ReadonlySet<string> | null, current: readonly Pick<LeadItem, 'id' | 'status'>[]): string[] {
 	if (seen === null) return [];
 	return current.filter((l) => l.status === 'new' && !seen.has(l.id)).map((l) => l.id);
+}
+
+// ---------------------------------------------------------------- mise en vente (étape 4c, D34)
+
+/** Ce qui empêche de mettre un bien en vente, indépendamment de l'annonce elle-même (photos et prix viennent après). */
+const SALE_ELIGIBILITY: readonly PublicationBlocker[] = [
+	'PUBLICATION_DISABLED',
+	'SALE_RESERVED_TO_VERIFIED_AGENCIES',
+	'NO_SALE_MANDATE',
+	'PROPERTY_NOT_ACTIVE',
+	'PROPERTY_NOT_FOR_SALE'
+];
+
+/**
+ * Ce qui manque pour mettre un bien en vente, calculé sur l'appareil par la même règle que le serveur
+ * (`publicationBlockers` de packages/shared, mêmes codes et mêmes motifs) : agence vérifiée, mandat de vente en
+ * vigueur qui autorise la publication et couvre le bien entier, fiche active, bien proposé à la vente, interrupteur
+ * ouvert. Vide : le bouton « Mettre en vente » s'affiche. Le serveur revérifie tout à la publication.
+ */
+export function saleBlockers(input: {
+	organization: { type: 'agency' | 'landlord'; verificationStatus: 'pending' | 'verified' | 'suspended' };
+	publicationEnabled: boolean;
+	property: { id: string; recordStatus: RecordStatus; operation: PropertyOperation };
+	scopes: readonly PhotoScope[];
+	mandates: readonly MandateView[];
+	today?: string;
+}): PublicationBlocker[] {
+	const today = input.today ?? toIsoDate();
+	const mandates = input.scopes
+		.filter((s) => s.propertyId === input.property.id)
+		.flatMap((s) => {
+			const m = input.mandates.find((x) => x.id === s.mandateId);
+			return m ? [{ type: m.type, canPublish: effectiveAuthorizations(m, today).canPublish, wholeProperty: s.unitId === null }] : [];
+		});
+	return publicationBlockers({
+		target: { operation: 'sale', property: { recordStatus: input.property.recordStatus, operation: input.property.operation } },
+		organization: input.organization,
+		publicationEnabled: input.publicationEnabled,
+		mandates,
+		photoCount: Number.MAX_SAFE_INTEGER,
+		price: 1
+	}).filter((b) => SALE_ELIGIBILITY.includes(b));
+}
+
+/** « Vente occupée » dès qu'une unité du bien a un bail ; aucun autre détail (D34). */
+export function saleOccupied(occupancies: readonly Occupancy[]): boolean {
+	return saleOccupancy(occupancies) === 'occupied';
+}
+
+/** Annonce de vente vivante du bien (non publiée, en préparation, en ligne ou suspendue), s'il y en a une. */
+export function liveSaleListing(listings: readonly ListingItem[], propertyId: string): ListingItem | null {
+	return (
+		listings
+			.filter((l) => l.operation === 'sale' && l.propertyId === propertyId && l.visibility !== 'archived')
+			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null
+	);
 }

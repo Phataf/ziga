@@ -9,7 +9,7 @@
 	import { PUBLIC_API_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { ExternalLink, MapPin, Pencil, Send, Trash2 } from '@lucide/svelte';
+	import { ExternalLink, FileText, MapPin, Pencil, Send, Trash2 } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import {
 		moveInTotal,
@@ -20,7 +20,7 @@
 	} from '@ziga/shared/listings';
 	import { formatFcfa, parseFcfa } from '@ziga/shared/money';
 	import { can } from '@ziga/shared/permissions';
-	import type { MediaView, UnitView } from '@ziga/shared/properties';
+	import type { MediaView, PropertyView, UnitView } from '@ziga/shared/properties';
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
 	import ListingFields from '#lib/components/listings/ListingFields.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
@@ -40,10 +40,11 @@
 		toLead,
 		toListing,
 		type LeadItem,
-		type ListingItem
+		type ListingItem,
+		saleOccupied
 	} from '#lib/listings/views.ts';
 	import { organizations } from '#lib/org/organizations.svelte.ts';
-	import { galleryOf, toMedia, toUnit } from '#lib/properties/views.ts';
+	import { galleryOf, toMedia, toProperty, toUnit } from '#lib/properties/views.ts';
 	import { moveInLines, moveInSummary } from '#lib/showcase/view.ts';
 	import { LOCAL_QUERIES } from '#lib/sync/queries.ts';
 	import { sync } from '#lib/sync/sync.svelte.ts';
@@ -59,6 +60,9 @@
 	let listing = $state<(ListingItem & { place: string }) | null>(null);
 	let loaded = $state(false);
 	let unit = $state<UnitView | null>(null);
+	/** Vente (étape 4c) : documents déclarés du bien et occupation de ses unités (« Vente occupée »). */
+	let saleProperty = $state<PropertyView | null>(null);
+	let saleUnits = $state<UnitView[]>([]);
 	let media = $state<MediaView[]>([]);
 	let chosen = $state<string[]>([]);
 	let leads = $state<LeadItem[]>([]);
@@ -108,6 +112,12 @@
 			})
 		];
 		if (l.unitId) stops.push(sync.watch<Row>(LOCAL_QUERIES.unit, [org, l.unitId], (rows) => (unit = rows[0] ? toUnit(rows[0]) : null)));
+		if (l.operation === 'sale') {
+			stops.push(
+				sync.watch<Row>(LOCAL_QUERIES.property, [org, l.propertyId], (rows) => (saleProperty = rows[0] ? toProperty(rows[0]) : null)),
+				sync.watch<Row>(LOCAL_QUERIES.propertyUnits, [org, l.propertyId], (rows) => (saleUnits = rows.map((r) => toUnit(r))))
+			);
+		}
 		return () => stops.forEach((stop) => stop());
 	});
 
@@ -337,6 +347,29 @@
 								<dd class="border-t pt-2 text-right font-bold tabular-nums">{moveIn.total.total}</dd>
 							{/if}
 						</dl>
+					{/if}
+					{#if listing.operation === 'sale'}
+						{#if saleOccupied(saleUnits.map((u) => u.occupancy))}
+							<div class="space-y-1" data-testid="vente-occupee">
+								<StatusBadge label={t.sale.occupied} tone="info" />
+								<p class="text-base text-muted-foreground">{t.sale.occupiedHint}</p>
+							</div>
+						{/if}
+						<div class="space-y-1 pt-2" data-testid="documents-declares">
+							<h3 class="font-medium">{t.sale.documents}</h3>
+							{#if saleProperty && saleProperty.declaredLandDocuments.some((d) => d !== 'none')}
+								<ul class="space-y-1">
+									{#each saleProperty.declaredLandDocuments.filter((d) => d !== 'none') as d (d)}
+										<li class="flex items-center gap-2 text-base">
+											<FileText class="size-5 text-primary" aria-hidden="true" />{fr.properties.landDocuments[d]}
+										</li>
+									{/each}
+								</ul>
+							{:else}
+								<p class="text-base text-muted-foreground">{t.sale.documentsNone}</p>
+							{/if}
+							<p class="text-sm text-muted-foreground">{t.sale.documentsHint}</p>
+						</div>
 					{/if}
 				</section>
 

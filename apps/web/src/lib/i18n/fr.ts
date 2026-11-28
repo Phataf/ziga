@@ -1892,6 +1892,12 @@ export const fr = {
 		furnished: 'Meublé seulement',
 		results: (n: number, more: boolean) => (n === 0 ? 'Aucun résultat' : `${n}${more ? '+' : ''} résultat${n > 1 ? 's' : ''}`),
 		empty: 'Aucune annonce ne correspond. Élargissez la recherche ou effacez un filtre.',
+		emptySale: 'Aucun bien à vendre pour l’instant.',
+		emptySaleText: 'Les ventes sont publiées ici par des agences vérifiées, sous mandat de vente. Revenez bientôt.',
+		emptyRent: 'Aucun logement à louer pour l’instant.',
+		emptyRentText: 'Les logements libres des agences et des bailleurs apparaissent ici dès leur publication. Revenez bientôt.',
+		seeRent: 'Voir les logements à louer',
+		seeSale: 'Voir les biens à vendre',
 		emptyHome: 'Aucune annonce pour l’instant : revenez bientôt.',
 		more: 'Voir plus d’annonces',
 		perMonth: ' / mois',
@@ -3061,6 +3067,24 @@ export const fr = {
 		noLeads: 'Aucun prospect pour l’instant.',
 		notFound: 'Annonce introuvable sur cet appareil.',
 		readOnly: 'Lecture seule : seules la direction et la gestion publient.',
+		sale: {
+			section: 'Mise en vente',
+			sectionHint: 'Une vente vise le bien entier ; elle est publiée par une agence vérifiée, sous mandat de vente.',
+			button: 'Mettre en vente',
+			view: 'Voir l’annonce de vente',
+			missing: 'Ce qui manque pour mettre ce bien en vente',
+			title: 'Mettre en vente',
+			subtitle: 'Enregistrer ne publie rien : la vente part sur la vitrine quand vous appuyez sur « Publier », si rien ne manque.',
+			notFound: 'Bien introuvable sur cet appareil.',
+			price: 'Prix de vente (FCFA)',
+			occupied: 'Vente occupée',
+			occupiedHint:
+				'Des unités du bien sont louées : l’annonce affiche « Vente occupée », sans aucun détail sur les baux ni les locataires.',
+			documents: 'Documents déclarés par le vendeur',
+			documentsNone: 'Aucun document déclaré.',
+			documentsHint: 'Repris de la fiche du bien. Ils sont affichés comme déclarés par le vendeur, jamais comme vérifiés.',
+			editDocuments: 'Modifier sur la fiche du bien'
+		},
 		disabled:
 			'La publication d’annonces n’est pas ouverte à votre organisation : vos annonces restent consultables, et vous pouvez les retirer.'
 	},

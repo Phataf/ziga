@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { PUBLICATION_BLOCKERS } from '@ziga/shared/listings';
+import type { MandateView } from '@ziga/shared/owners';
 import {
 	arrivedLeads,
 	blockerLabel,
 	filterLeads,
 	leadReceived,
 	leadStatusChoices,
+	liveSaleListing,
 	listingOfUnit,
 	listingStateLabel,
 	liveListingOfUnit,
 	publicListingUrl,
+	saleBlockers,
+	saleOccupied,
 	suggestedTitle,
 	toLead,
 	toListing,
@@ -82,5 +86,46 @@ describe('prospects', () => {
 		expect(arrivedLeads(null, rows)).toEqual([]);
 		expect(arrivedLeads(new Set(['a', 'b']), [...rows, lead('c', 'new', '2026-11-03')])).toEqual(['c']);
 		expect(arrivedLeads(new Set(['a']), [lead('d', 'contacted', '2026-11-03')])).toEqual([]);
+	});
+});
+
+describe('mise en vente (D34) : mêmes motifs que le serveur', () => {
+	const today = '2026-11-28';
+	const mandate = (over: Partial<MandateView> = {}) =>
+		({ id: 'm1', type: 'sale', status: 'active', startsOn: '2026-01-01', endsOn: null, canPublish: true, ...over }) as MandateView;
+	const base = {
+		organization: { type: 'agency' as const, verificationStatus: 'verified' as const },
+		publicationEnabled: true,
+		property: { id: 'p', recordStatus: 'active' as const, operation: 'sale' as const },
+		scopes: [{ mandateId: 'm1', propertyId: 'p', unitId: null }],
+		mandates: [mandate()],
+		today
+	};
+	it('agence vérifiée, mandat de vente en vigueur, publication, bien entier : rien ne manque', () => {
+		expect(saleBlockers(base)).toEqual([]);
+	});
+	it('chaque condition manquante, avec son code', () => {
+		expect(saleBlockers({ ...base, organization: { type: 'agency', verificationStatus: 'pending' } })).toEqual([
+			'SALE_RESERVED_TO_VERIFIED_AGENCIES'
+		]);
+		expect(saleBlockers({ ...base, organization: { type: 'landlord', verificationStatus: 'verified' } })).toEqual([
+			'SALE_RESERVED_TO_VERIFIED_AGENCIES'
+		]);
+		expect(saleBlockers({ ...base, mandates: [mandate({ canPublish: false })] })).toEqual(['NO_SALE_MANDATE']);
+		expect(saleBlockers({ ...base, mandates: [mandate({ type: 'rental_management' })] })).toEqual(['NO_SALE_MANDATE']);
+		expect(saleBlockers({ ...base, mandates: [mandate({ endsOn: '2026-10-31' })] })).toEqual(['NO_SALE_MANDATE']);
+		expect(saleBlockers({ ...base, scopes: [{ mandateId: 'm1', propertyId: 'p', unitId: 'u1' }] })).toEqual(['NO_SALE_MANDATE']);
+		expect(saleBlockers({ ...base, property: { ...base.property, operation: 'rent' } })).toEqual(['PROPERTY_NOT_FOR_SALE']);
+		expect(saleBlockers({ ...base, property: { ...base.property, recordStatus: 'draft' } })).toEqual(['PROPERTY_NOT_ACTIVE']);
+		expect(saleBlockers({ ...base, publicationEnabled: false })).toEqual(['PUBLICATION_DISABLED']);
+		for (const code of saleBlockers({ ...base, publicationEnabled: false, mandates: [] })) expect(blockerLabel(code)).not.toBe(code);
+	});
+	it('« Vente occupée » dès qu’une unité a un bail ; annonce de vente vivante du bien', () => {
+		expect(saleOccupied(['free', 'free'])).toBe(false);
+		expect(saleOccupied(['free', 'notice'])).toBe(true);
+		const sale = toListing({ id: 's', operation: 'sale', property_id: 'p', visibility: 'published', created_at: '2026-11-20' });
+		const old = toListing({ id: 'o', operation: 'sale', property_id: 'p', visibility: 'archived', created_at: '2026-11-01' });
+		expect(liveSaleListing([old, sale], 'p')?.id).toBe('s');
+		expect(liveSaleListing([old], 'p')).toBeNull();
 	});
 });

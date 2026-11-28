@@ -65,6 +65,17 @@
 					</p>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{/if}
+			{:else if !Object.keys(filters).length}
+				<!-- Rubrique vide, sans filtre : un message propre et l'autre rubrique, jamais une page sans issue. -->
+				<div class="space-y-2 rounded-xl border p-5" data-testid="rubrique-vide">
+					<p class="text-lg font-semibold">{operation === 'sale' ? t.emptySale : t.emptyRent}</p>
+					<p class="text-base text-muted-foreground">{operation === 'sale' ? t.emptySaleText : t.emptyRentText}</p>
+					<a
+						href={resolve(operation === 'sale' ? '/(public)/louer' : '/(public)/acheter')}
+						class="inline-flex min-h-11 items-center rounded-lg border-2 border-input px-4 font-semibold"
+						>{operation === 'sale' ? t.seeRent : t.seeSale}</a
+					>
+				</div>
 			{:else}
 				<p class="rounded-xl border p-4 text-muted-foreground" data-testid="aucun-resultat">{t.empty}</p>
 			{/if}
