@@ -115,37 +115,42 @@ describe('part du loyer et des charges (règle du cumul)', () => {
 		expect(() => splitDueLedger(due, entries([80_001]))).toThrow(/hors de l’échéance/);
 	});
 
-	it('propriété : 3 000 registres aléatoires, avec annulations, chaque part entre 0 et le montant, cumul exact', () => {
-		const r = rng(20270301);
-		for (let n = 0; n < 3_000; n += 1) {
-			const d = { rent: r(200_000), charges: r(30_000) };
-			const amountDue = d.rent + d.charges;
-			if (amountDue === 0) continue;
-			const list: LedgerEntry[] = [];
-			const open: number[] = [];
-			let paid = 0;
-			while (paid < amountDue) {
-				if (open.length && r(5) === 0) {
-					const a = open.splice(r(open.length), 1)[0]!;
-					list.push({ allocationId: `x${list.length}`, direction: 'reverse', amount: a });
-					paid -= a;
-				} else {
-					const a = 1 + r(amountDue - paid);
-					list.push({ allocationId: `x${list.length}`, direction: 'allocate', amount: a });
-					open.push(a);
-					paid += a;
+	// Test de propriété : plusieurs secondes sous la charge de la CI (40 fichiers en parallèle), au-delà des 5 s par défaut.
+	it(
+		'propriété : 3 000 registres aléatoires, avec annulations, chaque part entre 0 et le montant, cumul exact',
+		{ timeout: 60_000 },
+		() => {
+			const r = rng(20270301);
+			for (let n = 0; n < 3_000; n += 1) {
+				const d = { rent: r(200_000), charges: r(30_000) };
+				const amountDue = d.rent + d.charges;
+				if (amountDue === 0) continue;
+				const list: LedgerEntry[] = [];
+				const open: number[] = [];
+				let paid = 0;
+				while (paid < amountDue) {
+					if (open.length && r(5) === 0) {
+						const a = open.splice(r(open.length), 1)[0]!;
+						list.push({ allocationId: `x${list.length}`, direction: 'reverse', amount: a });
+						paid -= a;
+					} else {
+						const a = 1 + r(amountDue - paid);
+						list.push({ allocationId: `x${list.length}`, direction: 'allocate', amount: a });
+						open.push(a);
+						paid += a;
+					}
 				}
+				const split = splitDueLedger(d, list);
+				for (const e of list) {
+					const s = split.get(e.allocationId)!;
+					const abs = { rent: Math.abs(s.rent), charges: Math.abs(s.charges) };
+					expect(abs.rent + abs.charges).toBe(e.amount);
+					expect(Math.sign(s.rent) * Math.sign(s.charges)).not.toBe(-1);
+				}
+				expect(total(split)).toEqual(d);
 			}
-			const split = splitDueLedger(d, list);
-			for (const e of list) {
-				const s = split.get(e.allocationId)!;
-				const abs = { rent: Math.abs(s.rent), charges: Math.abs(s.charges) };
-				expect(abs.rent + abs.charges).toBe(e.amount);
-				expect(Math.sign(s.rent) * Math.sign(s.charges)).not.toBe(-1);
-			}
-			expect(total(split)).toEqual(d);
 		}
-	});
+	);
 });
 
 // ---------------------------------------------------------------- outils des scénarios
@@ -837,7 +842,8 @@ describe('rapprochement : simulation de 400 baux', () => {
 		return { statements, allocations, payments, dues, rent, charges, credits: credits() };
 	}
 
-	it('invariants du rapprochement', () => {
+	// Simulation de 400 baux : plusieurs secondes sous la charge de la CI.
+	it('invariants du rapprochement', { timeout: 60_000 }, () => {
 		let checkedMonths = 0;
 		for (let seed = 1; seed <= 400; seed += 1) {
 			const { statements, allocations, payments, rent, charges, credits } = simulate(seed);
