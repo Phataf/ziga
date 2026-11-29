@@ -9,7 +9,8 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { addMember, availableUnit, freshAgency, type Agency } from './agency';
-import { accounts, expectNoHorizontalOverflow, signInWith, synced } from './support';
+import { newId } from '@ziga/shared/ids';
+import { accounts, API_URL, expectNoHorizontalOverflow, signInWith, synced } from './support';
 
 const DEVICES = [
 	{ name: 'téléphone', viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true },
@@ -37,6 +38,26 @@ test.describe('Recherches clients (lot 12 bis)', () => {
 	test.beforeAll(async ({ request }) => {
 		agency = await freshAgency(request, `Agence recherches ${Date.now().toString(36)}`);
 		({ propertyId } = await availableUnit(request, agency));
+		// Chaque worker a son agence (tests en parallèle en CI) : une recherche à lui, notée par l'API, pour les tests de
+		// liste. Budget trop bas pour l'unité (75 000 FCFA) : elle ne fausse pas le compteur de la fiche du bien.
+		const r = await request.post(`${API_URL}/client-searches`, {
+			headers: agency.headers,
+			data: {
+				id: newId(),
+				criteria: {
+					operation: 'rent',
+					places: [{ communeId: 'ouagadougou', neighborhoodId: null }],
+					types: [],
+					bedroomsMin: null,
+					budgetMax: 50_000,
+					furnished: 'any',
+					moveInBy: null
+				},
+				name: 'Awa Sawadogo',
+				phone: '+22670445566'
+			}
+		});
+		expect(r.status(), await r.text()).toBe(201);
 	});
 
 	test('téléphone : noter une recherche, logement rapproché, WhatsApp seulement avec l’accord du client, compteur de l’unité', async ({
