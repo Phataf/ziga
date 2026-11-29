@@ -16,6 +16,8 @@ import { showcaseApi } from './api.server.ts';
 export interface Places {
 	communes: { id: string; name: string }[];
 	neighborhoods: { id: string; communeId: string; name: string }[];
+	/** Lot 12 bis : demandes de recherche ouvertes (`listings.search_alerts`). */
+	searchAlerts?: boolean;
 }
 
 export async function loadResults(event: RequestEvent, operation: ListingOperation) {

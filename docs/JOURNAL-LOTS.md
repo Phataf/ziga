@@ -2234,6 +2234,27 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - matrice des permissions et schémas partagés.
 - **Régression locale** : `features`, `super-admin`, `auth`, `sync`, `search-requests`, `search-alerts`, `client-searches-db`, `showcase`, `listings`, `audit`, `migration-0032` (190 tests), tests unitaires (850 dans `shared`, 122 dans l'API), `lint` et `typecheck` passent.
 
+### Étape 4a : pages de la vitrine des demandes
+- **Toutes rendues par le serveur, sans le JavaScript de l'application**, jamais mises en cache (`private, no-store`), avec l'adresse du visiteur transmise à l'API et sa clé interne, comme la vitrine du lot 12 :
+  - `/demande` (location) et `/demande?type=acheter` : lieux (commune entière ou quartiers, 10 au plus), types d'unité ou de bien (réponse 3), chambres, budget, meublé et date d'entrée pour une location seulement, nom facultatif, mobile +226, consentement à cocher (texte validé, version 1), lien vers `/confidentialite`, champ piège et jeton du formulaire ;
+  - `/demande/code/<id>` : code reçu par SMS (clavier numérique), nouveau code sur demande ;
+  - `/d/<jeton>` : la page personnelle et le lien des SMS. Résumé, état, annonces signalées (cartes de la vitrine, « Plus disponible », « Proche de votre recherche » et son détail), « Ça m'intéresse » et « Pas pour moi », « Oui, je cherche toujours » quand la question est posée, pause, relance, « Je ne suis plus intéressé », « Arrêter tous mes messages ». Lien révoqué : il ne montre plus rien et propose l'arrêt ;
+  - `/d/<jeton>/stop` : **un seul bouton**, « Arrêter mes messages », sans connexion ni code ; ouvrir le lien n'arrête rien (test Playwright) ;
+  - `/d/<jeton>/oui` : un seul bouton, « Oui, je cherche toujours » ;
+  - `/demande/retrouver` : numéro, code, un nouveau lien par demande, les anciens révoqués.
+- **Entrée** : « Je cherche un logement » (ou « un bien à acheter ») sur l'accueil et les pages Louer et Acheter. Elle n'apparaît pas quand `listings.search_alerts` est coupé : la réponse publique `/places` dit si les demandes sont ouvertes (lu hors du cache).
+- **Notifications du navigateur** : script statique sans bibliothèque (`/demande-notifications.js`, 2 Ko environ), chargé par la seule page personnelle, et seulement si une clé VAPID est configurée ; service worker à part (`/demande-sw.js`), limité aux pages `/d/`, sans cache, qui affiche l'alerte et ouvre la page personnelle au toucher. Sur iPhone hors de l'écran d'accueil, la page explique qu'il faut d'abord l'y ajouter ; sans notification, les alertes arrivent par SMS. Le serveur web transmet l'abonnement à l'API (`/d/<jeton>/notifications`).
+- **JavaScript des pages de la demande** : aucun script de l'application (vérifié par Playwright sur les trois appareils), seulement le script des notifications : bien en dessous de 100 Ko (critère du lot).
+- **Corrections trouvées par Playwright** :
+  - un motif `[0-9]{6}` écrit tel quel dans un attribut Svelte devient `[0-9]6` (les accolades sont une expression) et bloquait l'envoi du code ;
+  - la balise `referrer` à `no-referrer` faisait envoyer `Origin: null` aux formulaires, refusés par la protection de SvelteKit contre les envois d'un autre site ; elle est retirée (la politique par défaut du navigateur n'envoie que l'origine aux autres sites, jamais le chemin avec le jeton).
+- **Textes** : tous dans `fr.searchRequest`, à relire par le porteur (liste dans la PR).
+- **Tests (écrits d'abord en rouge)** :
+  - `e2e/demande.spec.ts` (5 tests, vraie API, worker, faux SMS) : parcours sur téléphone en moins d'une minute, code compris ; annonce publiée, alerte reçue en quelques secondes (160 caractères au plus) ; « Ça m'intéresse » ; prospect `search_alert` visible par l'agence ; page Stop (ouvrir n'arrête rien, le bouton arrête) ; « Retrouver mes demandes » et ancien lien révoqué ; formulaire de location et d'achat, code et page personnelle sur les trois appareils, sans débordement ni JavaScript de l'application ;
+  - `search-form.test.ts` : passage des champs du formulaire aux critères.
+- **Régression locale** : `vitrine.spec.ts` et `vitrine-maintenance.spec.ts` (14 tests), `showcase.int.test.ts`, tests unitaires du web (184), `lint` et `typecheck` passent.
+- **Écart** : « Mes demandes » dans « Mon compte » (l'espace personnel) n'est pas encore à l'écran ; la route de l'API existe depuis l'étape 3a. Il arrive à l'étape 4b avec les autres écrans connectés.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.
