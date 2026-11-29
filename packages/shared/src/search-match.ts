@@ -14,7 +14,8 @@
 import { z } from 'zod';
 import { isIsoDate } from './dates.js';
 import { idSchema } from './ids.js';
-import { LISTING_OPERATIONS, type ListingOperation } from './listings.js';
+import { LISTING_OPERATIONS, type ListingOperation, type ShowcaseCardView } from './listings.js';
+import { bfMobileSchema } from './phone.js';
 import { fcfaSchema, formatFcfa, type Fcfa } from './money.js';
 import { communeIdSchema, PROPERTY_TYPES, UNIT_TYPES } from './properties.js';
 
@@ -271,3 +272,66 @@ export function retentionDue(input: {
 	if (status === 'stopped') return elapsed >= s.retentionStoppedDays * DAY_MS ? 'anonymize' : 'keep';
 	return 'keep';
 }
+
+// ---------------------------------------------------------------- parcours sans compte (API et vitrine)
+
+const optionalName = z
+	.string()
+	.trim()
+	.max(80, { error: 'Nom trop long (80 caractères au plus).' })
+	.nullish()
+	.transform((v) => (v ? v : null));
+
+/** Formulaire « Je cherche un logement » : critères, nom facultatif, mobile +226, consentement, champ piège et jeton. */
+export const searchRequestCreateSchema = z.strictObject({
+	criteria: searchCriteriaSchema,
+	name: optionalName,
+	phone: bfMobileSchema,
+	consent: z.literal(true, { error: 'Cochez la case pour accepter les messages.' }),
+	website: z.string().max(200).default(''),
+	token: z.string().max(200)
+});
+export type SearchRequestCreateData = z.output<typeof searchRequestCreateSchema>;
+
+export const searchCodeSchema = z.strictObject({ code: z.string().regex(/^\d{6}$/, { error: 'Le code a 6 chiffres.' }) });
+
+/** Modification depuis le lien personnel : vaut confirmation « toujours en recherche ». */
+export const searchRequestUpdateSchema = z.strictObject({ criteria: searchCriteriaSchema.optional(), name: optionalName.optional() });
+
+/** « Retrouver mes demandes » : numéro (champ piège et jeton comme le formulaire), puis code. */
+export const findRequestsSchema = z.strictObject({ phone: bfMobileSchema, website: z.string().max(200).default(''), token: z.string().max(200) });
+export const findRequestsVerifySchema = z.strictObject({ phone: bfMobileSchema, code: searchCodeSchema.shape.code });
+
+export type SearchMatchState = 'pending' | 'sent' | 'shown' | 'interested' | 'dismissed' | 'withdrawn';
+
+/** Annonce signalée à une demande, sur la page personnelle ; `listing` vide si elle n'est plus en ligne. */
+export interface SearchMatchView {
+	id: string;
+	state: SearchMatchState;
+	kind: 'exact' | 'similar';
+	relaxed: RelaxedCriterion | null;
+	detail: string | null;
+	listing: ShowcaseCardView | null;
+}
+
+export interface SearchRequestView {
+	id: string;
+	status: SearchRequestStatus;
+	criteria: SearchCriteria;
+	placeNames: string[];
+	name: string | null;
+	createdAt: string;
+	/** « Toujours en recherche ? » envoyé, sans réponse encore. */
+	reconfirmPending: boolean;
+	matches: SearchMatchView[];
+}
+
+/** Lien révoqué (« Retrouver mes demandes ») : il ne montre plus rien, mais permet encore d'arrêter (réponse 5). */
+export interface SearchRequestRevokedView {
+	revoked: true;
+}
+
+/** « Ça m'intéresse » : prospect créé chez l'organisation de l'annonce, ou ses moyens de contact si le formulaire est fermé. */
+export type SearchInterestResult =
+	| { lead: 'created' }
+	| { lead: 'unavailable'; contact: { phone: string | null; whatsapp: string | null } };
