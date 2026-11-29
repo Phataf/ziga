@@ -5,10 +5,12 @@
  *   soit à la lecture : l'arrêt se fait par l'envoi d'un formulaire, jamais à l'ouverture d'un lien (réponse 4).
  * - `/me/search-requests` : « Mes demandes » d'un compte (numéro vérifié).
  */
-import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Req } from '@nestjs/common';
 import {
 	findRequestsSchema,
 	findRequestsVerifySchema,
+	pushSubscriptionSchema,
+	pushUnsubscribeSchema,
 	searchCodeSchema,
 	searchRequestCreateSchema,
 	searchRequestUpdateSchema
@@ -34,6 +36,12 @@ export class SearchRequestsController {
 	@Get('form-token')
 	async formToken() {
 		return { token: this.requests.formToken(), open: await this.requests.enabled() };
+	}
+
+	/** Clé publique des notifications du navigateur (VAPID). */
+	@Get('push-key')
+	pushKey() {
+		return this.requests.pushKey();
 	}
 
 	@Post()
@@ -92,6 +100,18 @@ export class SearchRequestsController {
 	@HttpCode(200)
 	resume(@Param('token') token: string) {
 		return this.requests.resume(token);
+	}
+
+	@Post('t/:token/push')
+	@HttpCode(204)
+	async subscribePush(@Param('token') token: string, @Body() body: unknown) {
+		await this.requests.subscribePush(token, pushSubscriptionSchema.parse(body));
+	}
+
+	@Delete('t/:token/push')
+	@HttpCode(204)
+	async unsubscribePush(@Param('token') token: string, @Body() body: unknown) {
+		await this.requests.unsubscribePush(token, pushUnsubscribeSchema.parse(body).endpoint);
 	}
 
 	@Post('t/:token/stop')

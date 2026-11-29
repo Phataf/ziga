@@ -202,3 +202,22 @@ export interface ListingsPurgeJobData {
 	/** Adresses absolues des pages à purger. */
 	urls: string[];
 }
+
+/**
+ * Alertes des demandes de recherche (lot 12 bis) : rapprochement (file durable `search_alert_events`, toutes les
+ * 30 secondes et au réveil par `pg_notify('search_alerts_changed')`), envoi (toutes les 5 minutes, et aussitôt après un
+ * nouveau rapprochement), reconfirmation (toutes les heures), conservation (chaque nuit).
+ */
+export const SEARCH_ALERTS_QUEUE = 'search-alerts';
+export const SEARCH_ALERTS_MATCH_JOB = 'match-listing';
+export const SEARCH_ALERTS_DISPATCH_JOB = 'dispatch';
+export const SEARCH_ALERTS_RECONFIRM_JOB = 'reconfirm';
+export const SEARCH_ALERTS_RETENTION_JOB = 'retention';
+export const SEARCH_ALERTS_MATCH_SCHEDULER = 'search-alerts-match';
+export const SEARCH_ALERTS_MATCH_EVERY_MS = 30_000;
+export const SEARCH_ALERTS_DISPATCH_SCHEDULER = 'search-alerts-dispatch';
+export const SEARCH_ALERTS_DISPATCH_EVERY_MS = 5 * 60_000;
+export const SEARCH_ALERTS_RECONFIRM_SCHEDULER = 'search-alerts-reconfirm';
+export const SEARCH_ALERTS_RECONFIRM_EVERY_MS = 60 * 60_000;
+export const SEARCH_ALERTS_RETENTION_SCHEDULER = 'search-alerts-retention';
+export const SEARCH_ALERTS_RETENTION_PATTERN = '45 1 * * *';

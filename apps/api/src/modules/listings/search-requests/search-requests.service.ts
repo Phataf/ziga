@@ -24,6 +24,7 @@ import {
 	type SearchAlertSettings,
 	type SearchCriteria,
 	type SearchInterestResult,
+	type PushSubscriptionData,
 	type SearchMatchView,
 	type SearchRequestCreateData,
 	type SearchRequestRevokedView,
@@ -37,9 +38,16 @@ import { APP_CONFIG } from '../../../config/config.module.js';
 import type { AppConfig } from '../../../config/env.js';
 import { DatabaseService } from '../../../db/database.module.js';
 import type { Tx } from '../../../db/database.js';
-import { searchAlertMatches, searchAlertSettings, searchRequestTokens, searchRequests } from '../../../db/schema/search-requests.js';
+import {
+	searchAlertMatches,
+	searchAlertSettings,
+	searchPushSubscriptions,
+	searchRequestTokens,
+	searchRequests
+} from '../../../db/schema/search-requests.js';
 import { FeaturesService } from '../../features/features.service.js';
 import { AuthService } from '../../identity/auth.service.js';
+import { PUSH_SENDER, type PushSender } from '../../notifications/push-sender.js';
 import { ContactTokens } from '../contact-token.js';
 import { LeadsService } from '../leads.service.js';
 import { ShowcaseService } from '../showcase.service.js';
@@ -56,7 +64,8 @@ const CLOSED = () =>
 	new AppError('FEATURE_DISABLED', 'Les demandes de recherche sont momentanément fermées : revenez dans un instant.', 403);
 
 export const hashSearchToken = (token: string) => createHash('sha256').update(token).digest();
-const newToken = () => randomBytes((SEARCH_TOKEN_LENGTH * 3) / 4).toString('base64url');
+/** Jeton du lien personnel (16 caractères base64url) ; seule son empreinte est enregistrée. */
+export const newSearchToken = () => randomBytes((SEARCH_TOKEN_LENGTH * 3) / 4).toString('base64url');
 
 @Injectable()
 export class SearchRequestsService {
@@ -68,6 +77,7 @@ export class SearchRequestsService {
 		private readonly auth: AuthService,
 		private readonly leads: LeadsService,
 		private readonly features: FeaturesService,
+		@Inject(PUSH_SENDER) private readonly push: PushSender,
 		@Inject(APP_CONFIG) private readonly config: AppConfig
 	) {
 		this.formTokens = new ContactTokens(config.SHOWCASE_FORM_SECRET);
@@ -180,7 +190,7 @@ export class SearchRequestsService {
 		const ok = await this.auth.consumeSearchCode({ phone: pending.phone, purpose: 'search_request', searchRequestId: id, code, ip });
 		if (!ok) throw new AppError('SEARCH_CODE_INVALID', 'Code incorrect ou expiré : vérifiez le SMS, ou demandez un nouveau code.', 400);
 		const userId = await this.auth.verifiedUserIdByPhone(pending.phone);
-		const token = newToken();
+		const token = newSearchToken();
 		const now = new Date();
 		const shown = await this.initialMatches(pending.criteria);
 		const row = await this.scope(async (tx) => {
@@ -336,6 +346,46 @@ export class SearchRequestsService {
 		return { stopped };
 	}
 
+	// ---------------------------------------------------------------- notifications du navigateur
+
+	/** Clé publique VAPID ; `null` : la page ne propose pas les notifications (SMS seul). */
+	pushKey(): { publicKey: string | null } {
+		return { publicKey: this.push.publicKey };
+	}
+
+	/** Abonnement du navigateur à une demande ouverte ; le même navigateur abonné de nouveau : une seule ligne. */
+	async subscribePush(token: string, sub: PushSubscriptionData): Promise<void> {
+		await this.assertEnabled();
+		const row = await this.active(token);
+		this.assertOpenRequest(row);
+		await this.scope((tx) =>
+			tx
+				.insert(searchPushSubscriptions)
+				.values({ id: newId(), searchRequestId: row.id, endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth })
+				.onConflictDoUpdate({
+					target: [searchPushSubscriptions.searchRequestId, searchPushSubscriptions.endpoint],
+					set: { expiredAt: null }
+				})
+		);
+	}
+
+	/** Désabonnement : comme l'arrêt, possible depuis un lien révoqué et interrupteur coupé. */
+	async unsubscribePush(token: string, endpoint: string): Promise<void> {
+		const { row } = await this.byToken(token);
+		await this.scope((tx) =>
+			tx
+				.update(searchPushSubscriptions)
+				.set({ expiredAt: new Date() })
+				.where(
+					and(
+						eq(searchPushSubscriptions.searchRequestId, row.id),
+						eq(searchPushSubscriptions.endpoint, endpoint),
+						isNull(searchPushSubscriptions.expiredAt)
+					)
+				)
+		);
+	}
+
 	// ---------------------------------------------------------------- « Ça m'intéresse », « Pas pour moi »
 
 	private async match(row: RequestRow, matchId: string) {
@@ -443,7 +493,7 @@ export class SearchRequestsService {
 				.orderBy(desc(searchRequests.createdAt));
 			const out: { id: string; token: string; status: string }[] = [];
 			for (const r of rows) {
-				const token = newToken();
+				const token = newSearchToken();
 				await tx
 					.update(searchRequestTokens)
 					.set({ revokedAt: new Date() })

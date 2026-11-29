@@ -2171,6 +2171,42 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - `auth.int.test.ts` : les routes publiques du lot sont ajoutées aux exceptions ;
   - `db-errors.ts` : les refus de la base sont traduits en messages français.
 
+### Étape 3b : worker des alertes
+- **Dépendances** : `web-push` 3.6.7 (MPL-2.0) et `@types/web-push` 3.6.4 (développement), versions exactes, validées au plan.
+- **Adaptateur** `PUSH_SENDER` (module `notifications`) :
+  - `webpush` (clés VAPID de la plateforme, durée de vie de 24 heures) ;
+  - `console` en développement ; `memory` pour les tests ;
+  - abonnement oublié par le service du navigateur (404 ou 410) : marqué expiré, plus jamais utilisé.
+- **Configuration** : `WEB_PUSH_DRIVER`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` ; `webpush` et les trois clés obligatoires en production ; `.env.example` à jour.
+- **Routes** (lien personnel) :
+  - `GET /public/search-requests/push-key` ;
+  - `POST` et `DELETE /public/search-requests/t/:token/push` ;
+  - le désabonnement marche comme l'arrêt (lien révoqué, interrupteur coupé).
+- **Moteur** (`SearchAlertsEngine`, horloge passée en paramètre) :
+  - **file durable** : lignes prises sous verrou (`skip locked`), marquées traitées, jamais supprimées ; préfiltre SQL (opération, commune, budget avec tolérance), puis `matchListing` ;
+  - une annonce qui n'est plus visible n'est jamais rapprochée ; interrupteur `listings.search_alerts` coupé : file vidée sans rapprochement, pas de rattrapage ;
+  - **un seul signalement par demande et par annonce**, un second après une baisse sous le prix signalé ; « Pas pour moi » n'est jamais relancé ; une annonce retirée avant l'envoi passe `withdrawn`, et repart si elle revient en ligne (elle n'a jamais été signalée) ;
+  - **envoi au plus une fois, en deux temps** : (1) sous le verrou de la demande, calendrier (`dispatchSlot`), message `sending` avec une clé par demande et par jour, rapprochements marqués ; (2) nouveau verrou, statut relu juste avant l'envoi. Arrêtée ou en pause : rien ne part, les rapprochements reviennent en attente. Un arrêt demandé pendant l'envoi attend sa fin ;
+  - exactes d'abord ; une annonce masquée depuis attend sans partir ;
+  - **canal** : notification du navigateur si un abonnement est valide (coût 0), sinon SMS (coût estimé du réglage) ; notification impossible : SMS de secours, enregistré à part ;
+  - **reconfirmation** : SMS seul, hors plafond mensuel, au plus un message par jour (alertes comprises), hors heures de silence ; pause 7 jours après sans réponse ;
+  - **conservation** : demande jamais confirmée effacée après 24 heures ; en pause depuis 6 mois ou arrêtée depuis 30 jours, nom, numéro, compte, jetons et abonnements effacés ; critères, rapprochements et messages gardés, anonymes.
+- **Lien de chaque message** : le serveur ne garde que l'empreinte des jetons, il ne peut donc pas remettre un lien déjà envoyé. Chaque message porte un nouveau jeton ; les liens déjà reçus restent valables jusqu'à « Retrouver mes demandes », qui les révoque tous (comme les QR codes des reçus, lot 09). Choix technique, pas une règle métier.
+- **Worker** (`SearchAlertsWorkerModule`, file BullMQ `search-alerts`) :
+  - `match-listing` : au démarrage, toutes les 30 secondes, et réveillé par `pg_notify('search_alerts_changed')` ;
+  - `dispatch` : toutes les 5 minutes, et aussitôt après un nouveau rapprochement ;
+  - `reconfirm` : toutes les heures ; `retention` : chaque nuit (1 h 45).
+- **Tests (écrits d'abord en rouge)** : `search-alerts.int.test.ts` (16 tests, horloge simulée), qui couvrent :
+  - seules les demandes actives qui correspondent ; similaire (budget) ; rejeu de la file sans doublon ; annonce masquée ;
+  - retrait avant l'envoi ; baisse de prix (une seule fois de plus, jamais après « Pas pour moi ») ; interrupteur coupé sans rattrapage ;
+  - premier message tout de suite, avec un lien qui marche ; les suivants le lendemain, regroupés ; heures de silence ; plafond mensuel ; exactes d'abord ; message de similaires seules ;
+  - arrêt et pause entre les deux temps de l'envoi : rien ne part ;
+  - notification à la place du SMS, puis SMS de secours sur un abonnement expiré ;
+  - reconfirmation (échéance, silence, plafond, une par jour, pause, reprise après « Oui ») ; échéance repoussée par une confirmation ;
+  - conservation ; abonnement par le lien personnel ;
+  - **vrai worker** : une annonce publiée qui correspond part en quelques secondes (critère « moins de 5 minutes »).
+- **Régression locale** : `auth`, `search-requests`, `search-requests-db`, `showcase`, `listings`, `jobs`, `sync` (111 tests), tests unitaires de `shared` et de l'API, `lint` et `typecheck` passent. `contracts`, `contracts-render` et `storage-s3` demandent Gotenberg et SeaweedFS, absents de ce conteneur : vérifiés par la CI.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.

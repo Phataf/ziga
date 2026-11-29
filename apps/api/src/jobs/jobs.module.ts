@@ -19,6 +19,7 @@ import {
 	MANDATES_QUEUE,
 	MEDIA_QUEUE,
 	RECEIPTS_QUEUE,
+	SEARCH_ALERTS_QUEUE,
 	STATEMENTS_QUEUE
 } from './queues.js';
 
@@ -53,7 +54,8 @@ export class JobsModule {
 					{ name: STATEMENTS_QUEUE },
 					{ name: INSPECTIONS_QUEUE },
 					{ name: IMPORTS_QUEUE },
-					{ name: LISTINGS_QUEUE }
+					{ name: LISTINGS_QUEUE },
+					{ name: SEARCH_ALERTS_QUEUE }
 				)
 			],
 			providers: role === 'worker' ? [ExampleProcessor, LogoProcessor, MandatesExpiryProcessor, MediaProcessor, LeasesDailyProcessor] : [],

@@ -476,6 +476,7 @@ describe('garde global', () => {
 			'POST /public/showcase/listings/:reference/leads',
 			// Lot 12 bis : demandes de recherche de la vitrine, sans compte (jeton du lien personnel dans l'adresse).
 			'GET /public/search-requests/form-token',
+			'GET /public/search-requests/push-key',
 			'POST /public/search-requests',
 			'POST /public/search-requests/find',
 			'POST /public/search-requests/find/verify',
@@ -485,6 +486,8 @@ describe('garde global', () => {
 			'PATCH /public/search-requests/t/:token',
 			'POST /public/search-requests/t/:token/pause',
 			'POST /public/search-requests/t/:token/resume',
+			'POST /public/search-requests/t/:token/push',
+			'DELETE /public/search-requests/t/:token/push',
 			'POST /public/search-requests/t/:token/stop',
 			'POST /public/search-requests/t/:token/stop-all',
 			'POST /public/search-requests/t/:token/matches/:matchId/interested',
