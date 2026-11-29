@@ -97,19 +97,30 @@ test.describe('Recherches clients (lot 12 bis)', () => {
 		await page.goto(`/app/biens/${propertyId}`);
 		await expect(page.getByTestId('recherches-correspondantes')).toHaveText('1 recherche de client correspond');
 
-		// Une unité devient disponible et correspond à la recherche : alerte dans la coque, une seule fois sur cet appareil,
-		// et pastille « Recherches clients (N) ».
-		await page.goto('/app/recherches-clients');
-		await expect(page.getByTestId('recherches-clients-pastille')).toHaveText('Recherches clients (1)');
+		// Une unité devient disponible et correspond à la recherche, pendant que la personne est sur une autre page :
+		// alerte dans la coque (une seule fois sur cet appareil) et pastille « Recherches clients (1) » : une nouveauté non
+		// vue. La liste a déjà été ouverte : rien n'était nouveau avant.
+		await expect(page.getByTestId('recherches-clients-pastille')).toHaveCount(0);
 		await availableUnit(request, agency);
 		const alert = page.getByTestId('recherche-client-notification');
 		await expect(alert).toBeVisible({ timeout: 20_000 });
 		await expect(alert).toContainText('Moussa Kaboré');
+		await expect(page.getByTestId('recherches-clients-pastille')).toHaveText('Recherches clients (1)');
 		await page.keyboard.press('Escape');
 		await expect(alert).toHaveCount(0);
+
+		// Ouvrir la liste remet la pastille à zéro ; le nombre de logements reste affiché dans la liste.
+		await page.goto('/app/recherches-clients');
+		await synced(page, 20_000);
+		await expect(page.getByTestId('ligne-recherche').filter({ hasText: 'Moussa Kaboré' }).getByTestId('nombre-logements')).toHaveText(
+			'2 logements'
+		);
+		await expect(page.getByTestId('recherches-clients-pastille')).toHaveCount(0);
+		// Rechargement : toujours zéro, et l'alerte ne revient pas.
 		await page.reload();
 		await synced(page, 20_000);
-		await expect(page.getByTestId('recherches-clients-pastille')).toBeVisible();
+		await expect(page.getByTestId('ligne-recherche').first()).toBeVisible();
+		await expect(page.getByTestId('recherches-clients-pastille')).toHaveCount(0);
 		await expect(page.getByTestId('recherche-client-notification')).toHaveCount(0);
 	});
 

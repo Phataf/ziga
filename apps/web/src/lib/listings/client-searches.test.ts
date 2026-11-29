@@ -7,6 +7,7 @@ import { formatFcfa } from '@ziga/shared/money';
 import { CLIENT_SEARCH_TOLERANCES } from '@ziga/shared/search-match';
 import { fr } from '#lib/i18n/fr.ts';
 import {
+	acknowledgedPairs,
 	canNotify,
 	noteMatchPairs,
 	clientSearchMatches,
@@ -14,6 +15,7 @@ import {
 	saleOffersFrom,
 	searchesMatchingUnit,
 	toClientSearch,
+	unseenSearchCount,
 	whatsappNotice
 } from './client-searches.ts';
 
@@ -174,6 +176,23 @@ describe('recherches des clients sur l’appareil', () => {
 
 	it('tolérances fixées dans packages/shared pour les recherches clients (15 %, une chambre)', () => {
 		expect(CLIENT_SEARCH_TOLERANCES).toEqual({ budgetTolerancePct: 15, bedroomsTolerance: 1 });
+	});
+
+	it('pastille : recherches en cours avec un logement apparu depuis la dernière ouverture de la liste, sur cet appareil', () => {
+		const pairs = [
+			{ searchId: 's1', offerKey: 'unit:u1' },
+			{ searchId: 's2', offerKey: 'property:p2' }
+		];
+		// Jamais ouverte sur cet appareil : tout est nouveau.
+		expect(unseenSearchCount(null, pairs)).toBe(2);
+		// Liste ouverte : remise à zéro.
+		const seen = acknowledgedPairs(pairs);
+		expect(unseenSearchCount(seen, pairs)).toBe(0);
+		// Nouvelle correspondance pour s1 : 1 ; deux nouvelles pour la même recherche : toujours 1.
+		expect(unseenSearchCount(seen, [...pairs, { searchId: 's1', offerKey: 'unit:u3' }])).toBe(1);
+		expect(unseenSearchCount(seen, [...pairs, { searchId: 's1', offerKey: 'unit:u3' }, { searchId: 's1', offerKey: 'unit:u4' }])).toBe(1);
+		// Gardé sur l'appareil (texte JSON) et relu : toujours zéro.
+		expect(unseenSearchCount(JSON.parse(JSON.stringify(seen)), pairs)).toBe(0);
 	});
 
 	it('alerte : une seule fois par couple (recherche, unité) et par appareil ; jamais pour une recherche qui vient d’être notée', () => {

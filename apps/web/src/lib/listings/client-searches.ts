@@ -223,3 +223,39 @@ export function matchPairs(searches: readonly ClientSearchItem[], units: readonl
 			clientSearchMatches(s, units).flatMap((m) => (m.item.offer.unitId ? [{ searchId: s.id, unitId: m.item.offer.unitId }] : []))
 		);
 }
+
+// ---------------------------------------------------------------- pastille « Recherches clients (N) »
+
+/** Couple (recherche en cours, logement qui lui correspond), unité ou bien entier. */
+export interface OfferPair {
+	searchId: string;
+	offerKey: string;
+}
+
+export function offerPairs(searches: readonly ClientSearchItem[], offers: readonly OfferItem[]): OfferPair[] {
+	return searches
+		.filter((s) => s.status === 'active')
+		.flatMap((s) =>
+			clientSearchMatches(s, offers).map((m) => ({
+				searchId: s.id,
+				offerKey: m.item.offer.unitId ? `unit:${m.item.offer.unitId}` : `property:${m.item.offer.propertyId}`
+			}))
+		);
+}
+
+const pairKey = (p: OfferPair) => `${p.searchId}|${p.offerKey}`;
+
+/** Ouverture de la liste : tout ce qui correspond à cet instant est vu. */
+export function acknowledgedPairs(pairs: readonly OfferPair[]): string[] {
+	return [...new Set(pairs.map(pairKey))];
+}
+
+/**
+ * Pastille (réponse du porteur) : les nouveautés non vues, comme celle des prospects. Nombre de recherches en cours qui
+ * ont au moins un logement correspondant apparu depuis la dernière ouverture de la liste sur cet appareil. Jamais
+ * ouverte sur cet appareil (`null`) : tout est nouveau.
+ */
+export function unseenSearchCount(seen: readonly string[] | null, pairs: readonly OfferPair[]): number {
+	const known = new Set(seen ?? []);
+	return new Set(pairs.filter((p) => !known.has(pairKey(p))).map((p) => p.searchId)).size;
+}
