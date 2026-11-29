@@ -103,9 +103,12 @@ export interface SearchSummaryInput {
 	budgetMax: Fcfa;
 }
 
-/** Résumés du plus complet au plus court : « (Ouaga 2000 +1, 2 ch., 100 000 FCFA max) ». */
+/**
+ * Résumés du plus complet au plus court : « (Ouaga 2000 et autres, 2 ch., 100 000 FCFA max) ». « et autres » plutôt que
+ * « +1 », qui pourrait se lire comme un indicatif ou « une chambre de plus » (relecture du porteur).
+ */
 function smsSummaries(s: SearchSummaryInput): string[] {
-	const place = s.placeNames.length ? toGsm7(s.placeNames[0]!) + (s.placeNames.length > 1 ? ` +${s.placeNames.length - 1}` : '') : null;
+	const place = s.placeNames.length ? toGsm7(s.placeNames[0]!) + (s.placeNames.length > 1 ? ' et autres' : '') : null;
 	const rooms = s.bedroomsMin ? `${s.bedroomsMin} ch.` : null;
 	const budget = `${smsFcfa(s.budgetMax)} max`;
 	const variants = [[place, rooms, budget], [place, budget], [budget]].map((parts) => ` (${parts.filter(Boolean).join(', ')})`);

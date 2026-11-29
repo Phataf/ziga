@@ -2063,6 +2063,26 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - `privacy.test.ts` (web) : consentement et politique alignés sur les durées des réglages.
 - **Interrupteurs** `listings.search_alerts` et `leads.client_searches` : déplacés à l'étape 2, avec leur migration, parce que la base et les tests comptent les fonctionnalités du catalogue.
 
+### Relecture des textes par le porteur (29/11/2026)
+- **Validés tels quels** :
+  - les SMS de code, d'alerte, d'achat, de reconfirmation et de lien renvoyé ;
+  - la notification du navigateur ;
+  - le consentement, en version 1.
+- **Retouches** :
+  - plusieurs lieux : « Ouaga 2000 et autres » au lieu de « Ouaga 2000 +1 », qui pouvait se lire comme un indicatif ou « une chambre de plus ». Le contrôle des 160 caractères et le raccourcissement prévu sont gardés : avec « et autres », un résumé complet peut dépasser, et les chambres tombent alors ;
+  - consentement : « quand un logement ou un bien correspond à ma recherche », pour couvrir l'achat.
+- **Adresse de contact** de `/confidentialite` : confidentialite@ziga.com. Créer la boîte et désigner qui la lit est ajouté au lot 13 dans `docs/LOTS.md`.
+- **Les quatre choix par défaut sont validés** :
+  - le budget se compare au loyer affiché, seul ;
+  - pour un achat, les chambres se comptent sur le bien entier ;
+  - la reconfirmation est hors du plafond mensuel de 8, mais reste à un message par jour au plus et hors des heures de silence ;
+  - une demande est rattachée automatiquement au compte qui a le même numéro vérifié.
+- **Coût des SMS** : l'estimation repart de zéro. À l'étape 5, deux scénarios détaillés (codes, alertes, reconfirmations, liens renvoyés), à 25 FCFA par SMS, prix à confirmer au lot 13 :
+  - pilote : 300 demandes confirmées dans le mois ;
+  - après le lancement : 1 000 demandes confirmées dans le mois ;
+  - pour chacun, le cas moyen et le cas plafond (8 alertes par demande).
+- **CI** : #84 a été fusionnée avant la fin de ses vérifications. Le correctif des délais des tests de propriété (`ea3b805`) en fait partie ; la CI de `main` est contrôlée après la fusion.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.
