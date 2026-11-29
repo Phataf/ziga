@@ -17,7 +17,15 @@ import { idSchema } from './ids.js';
 import { LISTING_OPERATIONS, type ListingOperation, type ShowcaseCardView } from './listings.js';
 import { bfMobileSchema, phoneSchema } from './phone.js';
 import { fcfaSchema, formatFcfa, type Fcfa } from './money.js';
-import { communeIdSchema, PROPERTY_TYPES, UNIT_TYPES } from './properties.js';
+import {
+	communeIdSchema,
+	isAvailable,
+	PROPERTY_TYPES,
+	UNIT_TYPES,
+	type Occupancy,
+	type RecordStatus,
+	type TechnicalStatus
+} from './properties.js';
 
 // ---------------------------------------------------------------- critères
 
@@ -396,4 +404,118 @@ export interface ClientSearchView {
 	createdBy: string;
 	createdAt: string;
 	updatedAt: string;
+}
+
+// ---------------------------------------------------------------- rapprochement des recherches des clients (appareil)
+
+/**
+ * Logement de l'organisation proposé à une recherche de client : une unité à louer, ou un bien entier à vendre.
+ * `price` vide : prix de vente encore inconnu (aucune annonce de vente avec un prix), « Prix à confirmer ».
+ */
+export interface ClientSearchOffer {
+	operation: ListingOperation;
+	propertyId: string;
+	unitId: string | null;
+	candidate: Omit<MatchCandidate, 'price'> & { price: Fcfa | null };
+}
+
+/**
+ * Location : une unité **disponible** au sens de la règle 13 (fiche active, libre ou en préavis, prête), publiée ou non.
+ * En préavis, elle est libre à la fin du préavis (date d'entrée souhaitée comparée à cette date). Loyer vide : à confirmer.
+ */
+export function rentOffer(u: {
+	unitId: string;
+	propertyId: string;
+	communeId: string;
+	neighborhoodId: string | null;
+	neighborhoodName: string | null;
+	unitType: string;
+	bedrooms: number | null;
+	furnished: boolean | null;
+	rent: Fcfa | null;
+	recordStatus: RecordStatus;
+	occupancy: Occupancy;
+	technicalStatus: TechnicalStatus;
+	noticeEndsOn: string | null;
+}): ClientSearchOffer | null {
+	if (!isAvailable(u)) return null;
+	return {
+		operation: 'rent',
+		propertyId: u.propertyId,
+		unitId: u.unitId,
+		candidate: {
+			operation: 'rent',
+			communeId: u.communeId,
+			neighborhoodId: u.neighborhoodId,
+			neighborhoodName: u.neighborhoodName,
+			typeKey: u.unitType,
+			bedrooms: u.bedrooms,
+			furnished: u.furnished,
+			price: u.rent,
+			availableFrom: u.occupancy === 'notice' ? u.noticeEndsOn : null
+		}
+	};
+}
+
+/**
+ * Achat (réponse du porteur) : un bien de l'organisation sous mandat de vente en vigueur couvrant le bien entier,
+ * publié ou non, occupé compris (D34). Chambres : celles du bien entier. Prix : celui de son annonce de vente, même
+ * suspendue ou interne ; sans annonce avec un prix, « Prix à confirmer » (option C).
+ */
+export function saleOffer(p: {
+	propertyId: string;
+	communeId: string;
+	neighborhoodId: string | null;
+	neighborhoodName: string | null;
+	propertyType: string;
+	bedrooms: number | null;
+	recordStatus: RecordStatus;
+	saleMandateInForce: boolean;
+	price: Fcfa | null;
+}): ClientSearchOffer | null {
+	if (!p.saleMandateInForce || p.recordStatus !== 'active') return null;
+	return {
+		operation: 'sale',
+		propertyId: p.propertyId,
+		unitId: null,
+		candidate: {
+			operation: 'sale',
+			communeId: p.communeId,
+			neighborhoodId: p.neighborhoodId,
+			neighborhoodName: p.neighborhoodName,
+			typeKey: p.propertyType,
+			bedrooms: p.bedrooms,
+			furnished: null,
+			price: p.price,
+			availableFrom: null
+		}
+	};
+}
+
+export interface ClientSearchMatch {
+	offer: ClientSearchOffer;
+	result: MatchResult;
+	/** Prix inconnu : le budget n'a pas été comparé (les autres critères, si). */
+	priceToConfirm: boolean;
+}
+
+/**
+ * Logements de l'organisation qui correspondent à une recherche de client : prix connu d'abord (exacts, puis
+ * similaires), puis les « Prix à confirmer ». Jamais un logement d'une autre organisation : la liste vient de la base
+ * locale de l'organisation active.
+ */
+export function matchClientSearch(
+	criteria: SearchCriteria,
+	offers: readonly ClientSearchOffer[],
+	settings: Pick<SearchAlertSettings, 'budgetTolerancePct' | 'bedroomsTolerance'>
+): ClientSearchMatch[] {
+	const found: ClientSearchMatch[] = [];
+	for (const offer of offers) {
+		const priceToConfirm = offer.candidate.price === null;
+		// Prix inconnu : le budget ne joue pas (prix pris égal au budget) ; tous les autres critères s'appliquent.
+		const result = matchListing(criteria, { ...offer.candidate, price: offer.candidate.price ?? criteria.budgetMax }, settings);
+		if (result) found.push({ offer, result, priceToConfirm });
+	}
+	const rank = (m: ClientSearchMatch) => (m.priceToConfirm ? 2 : m.result.kind === 'exact' ? 0 : 1);
+	return found.sort((a, b) => rank(a) - rank(b));
 }
