@@ -6,7 +6,14 @@
  * vitrine en crée un (`ShowcaseService`).
  */
 import { Injectable } from '@nestjs/common';
-import { LEAD_DEDUP_HOURS, canTransitionLead, type LeadSource, type LeadStatus, type ManualLeadData, type UpdateLeadData } from '@ziga/shared/listings';
+import {
+	LEAD_DEDUP_HOURS,
+	canTransitionLead,
+	type LeadSource,
+	type LeadStatus,
+	type ManualLeadData,
+	type UpdateLeadData
+} from '@ziga/shared/listings';
 import { newId } from '@ziga/shared/ids';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import { AppError } from '../../common/app-error.js';
