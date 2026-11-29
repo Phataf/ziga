@@ -2120,6 +2120,57 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - catalogue à 19 clés (`features.test.ts`, `features.int.test.ts`).
 - **Écart** : le parcours PowerSync de bout en bout de `client_searches` (A ne reçoit rien de B) entre à l'étape 3c, avec les routes qui créent ces recherches.
 
+### Étape 3a : API des demandes de la vitrine
+- **Sous-domaine `modules/listings/search-requests/`** :
+  - le service ouvre ses transactions par `scope()` : portée `app.platform_scope = 'search'`, organisation et personne vides ;
+  - routes publiques `/public/search-requests` (adresse IP du visiteur transmise par le serveur web avec sa clé, comme la vitrine) ;
+  - route `/me/search-requests` pour un compte.
+- **Création** :
+  - conditions : vitrine ouverte et `listings.search_alerts` ouvert ;
+  - mobile +226 ; consentement exigé ;
+  - champ piège et délai minimal (jeton signé du contexte `search-request`, sans cookie) : un robot reçoit la même réponse qu'une personne, rien n'est créé ni envoyé ;
+  - limite par adresse IP ;
+  - code SMS par le module `identity` ; si le code ne part pas, la demande en attente est effacée.
+- **Codes (module `identity`)**, `sendSearchCode` et `consumeSearchCode` :
+  - mobiles du Burkina seulement ;
+  - mêmes limites que les autres codes, par adresse IP et par numéro ;
+  - plafond global de codes `search_request` par heure, réglable (200 par défaut). Une fois atteint : refus 503 `SEARCH_CODES_SATURATED` et alerte `error` dans les journaux (`event: search_codes_ceiling`) ;
+  - un code par demande (`search_request_id`).
+- **Confirmation** :
+  - jeton du lien personnel (16 caractères), stocké haché (SHA-256) ;
+  - annonces déjà en ligne qui correspondent, affichées avec l'état `shown`, jamais envoyées ;
+  - rattachement automatique au compte du même numéro vérifié ;
+  - trois demandes actives ou en pause par numéro, refusées par la base (`SEARCH_REQUEST_LIMIT`).
+- **Lien personnel** :
+  - lire ne change rien ;
+  - modifier vaut confirmation ;
+  - pause, relance (aussi le « Oui » de la reconfirmation), « Je ne suis plus intéressé », « Arrêter tous mes messages » ;
+  - un lien révoqué ne montre plus rien mais arrête encore (réponse 5) ;
+  - l'arrêt marche toujours, même interrupteur coupé (règle 10).
+- **« Ça m'intéresse »** :
+  - prospect `search_alert` dans la transaction de la seule organisation de l'annonce, avec le nom, le numéro et un résumé de la recherche (`searchSummaryText`) ;
+  - une seule fois par demande et par annonce ;
+  - formulaire de contact fermé pour cette organisation : pas de prospect ; la réponse donne le numéro public de l'annonce et le lien WhatsApp ;
+  - vaut confirmation.
+- **« Pas pour moi »** : l'annonce sort des messages, rien n'est transmis.
+- **« Retrouver mes demandes »** :
+  - même réponse que le numéro ait des demandes ou non ;
+  - un code seulement s'il en a ;
+  - après le code : un nouveau lien par demande, les anciens révoqués.
+- **Vitrine** : quatre lectures de la projection publique seule (candidates, cartes, noms des lieux, cible de « Ça m'intéresse »), jamais une annonce masquée.
+- **Tests (écrits d'abord en rouge)** : `search-requests.int.test.ts` (14 tests). Ils couvrent :
+  - mobile, consentement, champ piège, envoi trop rapide, jeton forgé ;
+  - un seul SMS, le code ;
+  - jeton haché ; annonces affichées sans SMS ;
+  - limite de trois demandes ; plafond global et alerte dans les journaux ;
+  - lien personnel ; « Arrêter tous mes messages » ; « Retrouver mes demandes » et lien révoqué ;
+  - prospect chez la seule organisation de l'annonce, une seule fois ; « Pas pour moi » ; formulaire de contact fermé ;
+  - interrupteur coupé ; compte rattaché ;
+  - **canari** : chaque route GET (plus de 40), appelée par la direction de chacune des deux organisations dont les annonces correspondent à une demande témoin, ne renvoie jamais son nom ni son numéro (texte brut : JSON, CSV, fichiers).
+- **Autres changements** :
+  - `auth.int.test.ts` : les routes publiques du lot sont ajoutées aux exceptions ;
+  - `db-errors.ts` : les refus de la base sont traduits en messages français.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.

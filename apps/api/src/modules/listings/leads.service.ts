@@ -187,8 +187,10 @@ export class LeadsService {
 	async fromShowcase(
 		tx: Tx,
 		organizationId: string,
-		input: { listingId: string; name: string; phone: string; message: string | null }
+		input: { listingId: string; name: string; phone: string; message: string | null; source?: 'form' | 'search_alert' }
 	): Promise<{ leadId: string; created: boolean }> {
+		// Lot 12 bis : « Ça m'intéresse » sur une annonce signalée à une demande de recherche (source `search_alert`).
+		const source = input.source ?? 'form';
 		const since = new Date(Date.now() - LEAD_DEDUP_HOURS * 3600_000);
 		const [existing] = await tx
 			.select()
@@ -216,7 +218,7 @@ export class LeadsService {
 				action: 'lead.message',
 				objectType: 'lead',
 				objectId: existing.id,
-				after: { source: 'form', listingId: input.listingId }
+				after: { source, listingId: input.listingId }
 			});
 			return { leadId: existing.id, created: false };
 		}
@@ -225,7 +227,7 @@ export class LeadsService {
 			id,
 			organizationId,
 			listingId: input.listingId,
-			source: 'form',
+			source,
 			name: input.name,
 			phone: input.phone,
 			message: input.message
@@ -236,7 +238,7 @@ export class LeadsService {
 			action: 'lead.create',
 			objectType: 'lead',
 			objectId: id,
-			after: { source: 'form', listingId: input.listingId }
+			after: { source, listingId: input.listingId }
 		});
 		return { leadId: id, created: true };
 	}

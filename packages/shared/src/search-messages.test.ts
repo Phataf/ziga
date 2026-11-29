@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	alertPush,
+	searchSummaryText,
 	alertSms,
 	isGsm7,
 	linkSms,
@@ -164,5 +165,16 @@ describe('notification du navigateur', () => {
 			title: '1 bien proche de votre recherche',
 			body: 'Ouaga 2000 et 1 autre lieu · 45 000 000 FCFA max. Touchez pour le voir.'
 		});
+	});
+});
+
+describe('résumé lisible d’une demande (message du prospect « Ça m’intéresse »)', () => {
+	it('opération, lieux, chambres, budget', () => {
+		expect(searchSummaryText({ operation: 'rent', placeNames: ['Ouaga 2000', 'Tampouy'], bedroomsMin: 2, budgetMax: 100_000 })).toBe(
+			'Location · Ouaga 2000 et autres · 2 chambres au moins · 100\u202f000\u00a0FCFA max'
+		);
+		expect(searchSummaryText({ operation: 'sale', placeNames: ['Saaba'], bedroomsMin: null, budgetMax: 45_000_000 })).toBe(
+			'Achat · Saaba · 45\u202f000\u202f000\u00a0FCFA max'
+		);
 	});
 });

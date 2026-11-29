@@ -172,3 +172,15 @@ export function alertPush(input: SearchSummaryInput & { count: number; similarOn
 	const parts = [place, rooms, `${formatFcfa(input.budgetMax)} max`].filter(Boolean).join(' · ');
 	return { title, body: `${parts}. Touchez pour ${n > 1 ? 'les' : 'le'} voir.` };
 }
+
+// ---------------------------------------------------------------- résumé lisible (prospect, pages)
+
+/**
+ * Résumé d'une demande en français typographique : « Location · Ouaga 2000 et autres · 2 chambres au moins · 100 000 FCFA
+ * max ». Repris dans le message du prospect créé par « Ça m'intéresse » : l'organisation ne reçoit que ce résumé.
+ */
+export function searchSummaryText(s: SearchSummaryInput): string {
+	const place = s.placeNames.length ? s.placeNames[0]! + (s.placeNames.length > 1 ? ' et autres' : '') : null;
+	const rooms = s.bedroomsMin ? `${s.bedroomsMin} chambre${s.bedroomsMin > 1 ? 's' : ''} au moins` : null;
+	return [s.operation === 'sale' ? 'Achat' : 'Location', place, rooms, `${formatFcfa(s.budgetMax)} max`].filter(Boolean).join(' · ');
+}

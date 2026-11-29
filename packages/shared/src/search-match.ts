@@ -299,7 +299,11 @@ export const searchCodeSchema = z.strictObject({ code: z.string().regex(/^\d{6}$
 export const searchRequestUpdateSchema = z.strictObject({ criteria: searchCriteriaSchema.optional(), name: optionalName.optional() });
 
 /** « Retrouver mes demandes » : numéro (champ piège et jeton comme le formulaire), puis code. */
-export const findRequestsSchema = z.strictObject({ phone: bfMobileSchema, website: z.string().max(200).default(''), token: z.string().max(200) });
+export const findRequestsSchema = z.strictObject({
+	phone: bfMobileSchema,
+	website: z.string().max(200).default(''),
+	token: z.string().max(200)
+});
 export const findRequestsVerifySchema = z.strictObject({ phone: bfMobileSchema, code: searchCodeSchema.shape.code });
 
 export type SearchMatchState = 'pending' | 'sent' | 'shown' | 'interested' | 'dismissed' | 'withdrawn';
@@ -333,5 +337,4 @@ export interface SearchRequestRevokedView {
 
 /** « Ça m'intéresse » : prospect créé chez l'organisation de l'annonce, ou ses moyens de contact si le formulaire est fermé. */
 export type SearchInterestResult =
-	| { lead: 'created' }
-	| { lead: 'unavailable'; contact: { phone: string | null; whatsapp: string | null } };
+	{ lead: 'created' } | { lead: 'unavailable'; contact: { phone: string | null; whatsapp: string | null } };

@@ -20,7 +20,7 @@ import { Redis } from 'ioredis';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FEATURES_CACHE_KEY, FEATURES_CHANNEL } from '../src/modules/features/features.service.js';
-import { newPhone, signedUp, startApp, type TestApp } from './http.js';
+import { newPhone, ORIGIN, signedUp, startApp, type TestApp } from './http.js';
 import { insertShowcaseRow, publishedRentListing } from './listings.js';
 import { createOrg, type Org } from './orgs.js';
 import { insertOwnerRecord, migrationClient, seedIn } from './portals.js';
@@ -31,8 +31,6 @@ let owner: pg.Client;
 let redis: Redis;
 let a: Org;
 let b: Org;
-let listingA: string;
-let listingB: string;
 let ipCounter = 10;
 const visitor = () => `198.51.100.${ipCounter++ % 250}`;
 
@@ -98,14 +96,11 @@ beforeAll(async () => {
 	redis = new Redis(process.env.REDIS_URL!, { lazyConnect: false });
 	a = await createOrg(t, 'agency', 'Agence A (demandes)');
 	b = await createOrg(t, 'agency', 'Agence B (demandes)');
-	for (const [org, set] of [
-		[a, (v: string) => (listingA = v)],
-		[b, (v: string) => (listingB = v)]
-	] as const) {
+	// Une annonce en ligne dans chaque organisation : une demande de la vitrine correspond aux deux.
+	for (const org of [a, b]) {
 		const ownerRecord = await seedIn(owner, org.id, (c) => insertOwnerRecord(c, org.id, 'Mariam Zongo', '+22670900003'));
 		const l = (await seedIn(owner, org.id, (c) => publishedRentListing(c, org.id, org.director.userId, ownerRecord))).listing;
 		await seedIn(owner, org.id, (c) => insertShowcaseRow(c, org.id, l, true));
-		set(l);
 	}
 	await redis.del('ziga:auth:search-codes:global');
 });
@@ -329,21 +324,29 @@ describe('interrupteur, compte et cloisonnement', () => {
 	});
 
 	it('canari : aucune route GET d’une organisation ne renvoie le nom ou le numéro d’un demandeur', async () => {
-		const r = await confirmed();
-		const marker = 'Canari Ouédraogo';
+		// Une demande témoin, à elle seule : nom unique, numéro unique, aucun « Ça m'intéresse ».
+		const marker = `Témoin ${newId().slice(-8)}`;
+		const phone = newPhone();
+		const c = await create(phone, { name: marker });
+		expect(c.status).toBe(202);
+		expect((await pub('POST', `/${c.body.id}/verify`, { code: lastCode(phone) })).status).toBe(200);
+		const r = { phone };
 		const router =
 			(t.app.getHttpAdapter().getInstance() as { router?: { stack: unknown[] }; _router?: { stack: unknown[] } }).router ??
 			(t.app.getHttpAdapter().getInstance() as { _router: { stack: unknown[] } })._router;
 		const routes = (router.stack as { route?: { path: string; methods: Record<string, boolean> } }[])
 			.filter((l) => l.route?.methods.get)
 			.map((l) => l.route!.path)
-			.filter((p) => !p.startsWith('/public/search-requests') && !p.startsWith('/admin'));
+			.filter((p) => !p.startsWith('/public/search-requests') && !p.startsWith('/admin') && !/[{*]/.test(p));
 		expect(routes.length).toBeGreaterThan(40);
 		for (const org of [a, b]) {
 			for (const path of routes) {
 				const concrete = path.replace(/:[A-Za-z]+/g, newId());
-				const res = await org.director.call('GET', concrete);
-				const text = JSON.stringify(res.body);
+				// Texte brut : réponses JSON, exports CSV et fichiers (le modèle Excel est binaire, jamais JSON).
+				const res = await fetch(`${t.url}${concrete}`, {
+					headers: { authorization: `Bearer ${org.director.client.accessToken}`, 'x-organization-id': org.id, origin: ORIGIN }
+				});
+				const text = await res.text();
 				expect(text, `${path} (${org.id})`).not.toContain(r.phone);
 				expect(text, `${path} (${org.id})`).not.toContain(marker);
 			}
