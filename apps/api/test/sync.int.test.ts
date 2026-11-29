@@ -13,6 +13,7 @@ import { createOrg, sqlError, type Org } from './orgs.js';
 /** Tables synchronisées (lots 05 et 06) : toute nouvelle table passe par docs/SYNC.md et par cette liste. */
 const PUBLISHED = [
 	'agreements',
+	'client_searches',
 	'communes',
 	'contract_templates',
 	'contract_versions',
@@ -142,7 +143,15 @@ describe('rôle de réplication app_sync (D30)', () => {
 			'subscriptions',
 			'support_accesses',
 			'audit_log',
-			'organization_invitations'
+			'organization_invitations',
+			// Lot 12 bis : demandes de recherche de la vitrine, données de la plateforme (D31, règle 15).
+			'search_requests',
+			'search_request_tokens',
+			'search_alert_matches',
+			'search_alert_messages',
+			'search_push_subscriptions',
+			'search_alert_events',
+			'search_alert_settings'
 		]) {
 			await sync.query('BEGIN');
 			try {

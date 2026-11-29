@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	catalogData,
 	FEATURE_CATALOG,
+	FEATURES_BY_KEY,
 	FEATURE_KEYS,
 	isEnabled,
 	PLAN_IDS,
@@ -188,8 +189,12 @@ describe('catalogue (§4)', () => {
 	const d = catalogData();
 	const plan = (p: string) => ({ organizationId: ORG, userId: USER, planId: p, now });
 
-	it('contient les 17 clés, avec description et mode par défaut', () => {
-		expect(FEATURE_KEYS).toHaveLength(17);
+	it('contient les 19 clés, avec description et mode par défaut', () => {
+		expect(FEATURE_KEYS).toHaveLength(19);
+		// Lot 12 bis : demandes de recherche et recherches des clients, ouvertes au lancement, hors formules.
+		for (const key of ['listings.search_alerts', 'leads.client_searches'] as const) {
+			expect(FEATURES_BY_KEY[key]).toMatchObject({ planBound: false, defaultMode: 'enabled', requires: [] });
+		}
 		for (const f of FEATURE_CATALOG) {
 			expect(f.label.length, f.key).toBeGreaterThan(5);
 			for (const r of f.requires) expect(FEATURE_KEYS, `${f.key} exige ${r}`).toContain(r);

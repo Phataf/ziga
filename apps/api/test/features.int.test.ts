@@ -655,7 +655,7 @@ describe('droits SQL du rôle app_admin', () => {
 
 	it('app_api lit les interrupteurs mais ne les modifie pas', async () => {
 		await inContext(sql, {}, async () => {
-			expect((await sql.query('select count(*)::int as n from features')).rows[0].n).toBe(17);
+			expect((await sql.query('select count(*)::int as n from features')).rows[0].n).toBe(19);
 			expect((await sqlError(sql, `update features set global_mode = 'disabled'`)).code).toBe('42501');
 			expect(
 				(
