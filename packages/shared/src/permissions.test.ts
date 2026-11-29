@@ -211,6 +211,11 @@ describe('matrice des rôles plateforme (lot 04)', () => {
 		expect(PLATFORM_ROLE_KEYS.filter((r) => platformCan(r, 'feature.manage'))).toEqual(['super_admin']);
 	});
 
+	it('lot 12 bis : réglages des alertes par l’administrateur général seul ; assistance des demandes par l’assistance', () => {
+		expect(PLATFORM_ROLE_KEYS.filter((r) => platformCan(r, 'search_alerts.settings'))).toEqual(['super_admin']);
+		expect(PLATFORM_ROLE_KEYS.filter((r) => platformCan(r, 'search_alerts.support'))).toEqual(['super_admin', 'support']);
+	});
+
 	it('assistance : consulter, valider, ouvrir un accès ; jamais suspendre ni toucher aux formules', () => {
 		for (const a of ['platform.read', 'organization.verify', 'support.access'] as const) expect(platformCan('support', a)).toBe(true);
 		for (const a of [
