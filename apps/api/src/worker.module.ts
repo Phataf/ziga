@@ -10,6 +10,7 @@ import { InspectionReportWorkerModule } from './jobs/inspection-report.processor
 import { JobsModule } from './jobs/jobs.module.js';
 import { ListingsWorkerModule } from './jobs/listings.processor.js';
 import { PaymentsWorkerModule } from './jobs/receipts.processor.js';
+import { SearchAlertsWorkerModule } from './jobs/search-alerts.processor.js';
 import { StatementsWorkerModule } from './jobs/statements.processor.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { ExitHooksModule } from './modules/leases/exit-hooks.js';
@@ -45,7 +46,9 @@ export class WorkerModule {
 				// Lot 11 : import Excel (analyse, exécution, annulation, effacement des fichiers échus).
 				ImportsWorkerModule,
 				// Lot 12 : annonces (préparation, l'annonce suit l'unité, purge du CDN).
-				ListingsWorkerModule
+				ListingsWorkerModule,
+				// Lot 12 bis : alertes des demandes de recherche (rapprochement, envoi, reconfirmation, conservation).
+				SearchAlertsWorkerModule
 			]
 		};
 	}

@@ -67,6 +67,16 @@ export const envSchema = z
 		SMS_DRIVER: z.enum(['console', 'file', 'memory']).default('console'),
 		SMS_FILE: z.string().min(1).optional(),
 
+		/**
+		 * Lot 12 bis : notifications du navigateur des demandes de recherche (bibliothèque web-push, clés VAPID).
+		 * `webpush` en production ; `console` (sortie standard) en développement ; `memory` pour les tests. Clés créées par
+		 * `pnpm --filter @ziga/api exec web-push generate-vapid-keys` ; le sujet est une adresse de contact (`mailto:`).
+		 */
+		WEB_PUSH_DRIVER: z.enum(['webpush', 'console', 'memory']).default('console'),
+		VAPID_PUBLIC_KEY: optional(z.string().regex(/^[A-Za-z0-9_-]{80,100}$/)),
+		VAPID_PRIVATE_KEY: optional(z.string().regex(/^[A-Za-z0-9_-]{40,50}$/)),
+		VAPID_SUBJECT: optional(z.string().regex(/^(mailto:|https:\/\/)/)),
+
 		/** Rôle `app_api`, sans BYPASSRLS : connexion de toutes les routes, sauf celles du back-office. */
 		DATABASE_URL: postgresUrl,
 		/**
@@ -197,6 +207,18 @@ export const envSchema = z
 				ctx.addIssue({ code: 'custom', path: ['DATABASE_ADMIN_URL'], message: 'obligatoire en production (back-office)' });
 			// Pas encore de prestataire SMS réel (question ouverte) : la production ne démarre pas avec un faux SMS.
 			ctx.addIssue({ code: 'custom', path: ['SMS_DRIVER'], message: `« ${env.SMS_DRIVER} » est réservé au développement et aux tests` });
+		}
+		if (env.NODE_ENV === 'production' && env.WEB_PUSH_DRIVER !== 'webpush') {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['WEB_PUSH_DRIVER'],
+				message: `« ${env.WEB_PUSH_DRIVER} » est réservé au développement et aux tests`
+			});
+		}
+		if (env.WEB_PUSH_DRIVER === 'webpush') {
+			for (const key of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'] as const) {
+				if (!env[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'obligatoire quand WEB_PUSH_DRIVER=webpush' });
+			}
 		}
 		if (env.SMS_DRIVER === 'file' && !env.SMS_FILE) {
 			ctx.addIssue({ code: 'custom', path: ['SMS_FILE'], message: 'obligatoire quand SMS_DRIVER=file' });

@@ -388,8 +388,9 @@ describe('reconfirmation et conservation', () => {
 		}
 		await engine.reconfirm(dayAt(91, 10));
 		const [text] = smsTo(r.phone);
+		// Avec les liens de l'origine des tests (localhost:5173), le lieu ferait dépasser 160 caractères : résumé raccourci.
 		expect(text).toMatch(
-			/^Ziga : cherchez-vous toujours un logement \(Ouagadougou, 10 200 000 FCFA max\) \? Oui : localhost:5173\/d\/[A-Za-z0-9_-]{16}\/oui Stop : /
+			/^Ziga : cherchez-vous toujours un logement \(10 200 000 FCFA max\) \? Oui : localhost:5173\/d\/([A-Za-z0-9_-]{16})\/oui Stop : localhost:5173\/d\/\1\/stop$/
 		);
 		expect(text!.length).toBeLessThanOrEqual(160);
 		expect((await messages(r.id)).at(-1)).toMatchObject({ kind: 'reconfirm', channel: 'sms', status: 'sent', cost_fcfa: '25' });

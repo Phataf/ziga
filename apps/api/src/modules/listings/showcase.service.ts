@@ -77,6 +77,15 @@ const photoView = (p: { key: string; width: number; height: number }) => ({
 	height: p.height
 });
 
+/** Annonce de la vitrine vue par le rapprochement des demandes de recherche. */
+export interface SearchCandidate {
+	listingId: string;
+	organizationId: string;
+	reference: string;
+	price: number;
+	candidate: MatchCandidate;
+}
+
 @Injectable()
 export class ShowcaseService {
 	readonly tokens: ContactTokens;
@@ -440,22 +449,27 @@ export class ShowcaseService {
 		communeIds: readonly string[];
 		maxPrice: number;
 		listingIds?: readonly string[];
-	}): Promise<{ listingId: string; organizationId: string; reference: string; price: number; candidate: MatchCandidate }[]> {
-		const names = await this.placeNames();
-		const rows = await this.read((tx) =>
-			tx
-				.select()
-				.from(showcaseListings)
-				.where(
-					and(
-						eq(showcaseListings.visible, true),
-						eq(showcaseListings.operation, filter.operation),
-						inArray(showcaseListings.communeId, [...filter.communeIds]),
-						lte(showcaseListings.price, filter.maxPrice),
-						filter.listingIds ? inArray(showcaseListings.listingId, [...filter.listingIds]) : undefined
-					)
-				)
+	}): Promise<SearchCandidate[]> {
+		return this.candidates(
+			and(
+				eq(showcaseListings.visible, true),
+				eq(showcaseListings.operation, filter.operation),
+				inArray(showcaseListings.communeId, [...filter.communeIds]),
+				lte(showcaseListings.price, filter.maxPrice),
+				filter.listingIds ? inArray(showcaseListings.listingId, [...filter.listingIds]) : undefined
+			)!
 		);
+	}
+
+	/** Annonces encore visibles parmi celles-ci (moteur des alertes : publication, baisse de prix, envoi). */
+	async searchCandidatesByIds(listingIds: readonly string[]): Promise<SearchCandidate[]> {
+		if (!listingIds.length) return [];
+		return this.candidates(and(eq(showcaseListings.visible, true), inArray(showcaseListings.listingId, [...listingIds]))!);
+	}
+
+	private async candidates(where: SQL): Promise<SearchCandidate[]> {
+		const names = await this.placeNames();
+		const rows = await this.read((tx) => tx.select().from(showcaseListings).where(where));
 		return rows.map((r) => ({
 			listingId: r.listingId,
 			organizationId: r.organizationId,

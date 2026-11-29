@@ -1,4 +1,5 @@
 import { MySearchRequestsController, SearchRequestsController } from './search-requests/search-requests.controller.js';
+import { SearchAlertsEngine } from './search-requests/search-alerts.engine.js';
 import { SearchRequestsService } from './search-requests/search-requests.service.js';
 import { Module } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
@@ -41,12 +42,13 @@ import { ShowcaseService } from './showcase.service.js';
 		LeadsSyncHandlers,
 		ShowcaseService,
 		SearchRequestsService,
+		SearchAlertsEngine,
 		{
 			provide: CDN_PURGER,
 			inject: [APP_CONFIG, PinoLogger],
 			useFactory: (config: AppConfig, logger: PinoLogger) => createCdnPurger(config, logger)
 		}
 	],
-	exports: [ListingsEngine, ListingsService, LeadsService, CDN_PURGER]
+	exports: [ListingsEngine, ListingsService, LeadsService, CDN_PURGER, SearchAlertsEngine]
 })
 export class ListingsModule {}

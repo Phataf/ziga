@@ -306,6 +306,17 @@ export const findRequestsSchema = z.strictObject({
 });
 export const findRequestsVerifySchema = z.strictObject({ phone: bfMobileSchema, code: searchCodeSchema.shape.code });
 
+/** Abonnement du navigateur (PushSubscription.toJSON()) : adresse https du service de notifications et ses deux clés. */
+const pushKey = z.string().regex(/^[A-Za-z0-9_=-]{8,200}$/, { error: 'Clé de notification invalide.' });
+export const pushSubscriptionSchema = z.object({
+	endpoint: z
+		.url({ protocol: /^https$/, error: 'Adresse de notification invalide.' })
+		.max(1000, { error: 'Adresse de notification invalide.' }),
+	keys: z.object({ p256dh: pushKey, auth: pushKey })
+});
+export type PushSubscriptionData = z.output<typeof pushSubscriptionSchema>;
+export const pushUnsubscribeSchema = z.object({ endpoint: pushSubscriptionSchema.shape.endpoint });
+
 export type SearchMatchState = 'pending' | 'sent' | 'shown' | 'interested' | 'dismissed' | 'withdrawn';
 
 /** Annonce signalée à une demande, sur la page personnelle ; `listing` vide si elle n'est plus en ligne. */
