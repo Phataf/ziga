@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	maskSearchTokens,
 	alertPush,
 	searchSummaryText,
 	alertSms,
@@ -176,5 +177,19 @@ describe('résumé lisible d’une demande (message du prospect « Ça m’inté
 		expect(searchSummaryText({ operation: 'sale', placeNames: ['Saaba'], bedroomsMin: null, budgetMax: 45_000_000 })).toBe(
 			'Achat · Saaba · 45\u202f000\u202f000\u00a0FCFA max'
 		);
+	});
+});
+
+describe('jeton du lien personnel dans les journaux', () => {
+	it('chemins de la vitrine et de l’API réécrits, rien d’autre', () => {
+		const token = 'AbCdEfGhIjKlMnOp';
+		expect(maskSearchTokens(`/d/${token}`)).toBe('/d/***');
+		expect(maskSearchTokens(`/d/${token}/stop?x=1`)).toBe('/d/***/stop?x=1');
+		expect(maskSearchTokens(`/public/search-requests/t/${token}/matches/1/interested`)).toBe(
+			'/public/search-requests/t/***/matches/1/interested'
+		);
+		expect(maskSearchTokens('https://ziga.com/d/' + token)).toBe('https://ziga.com/d/***');
+		expect(maskSearchTokens('/demande/code/0193')).toBe('/demande/code/0193');
+		expect(maskSearchTokens('/annonce/appartement-a1')).toBe('/annonce/appartement-a1');
 	});
 });
