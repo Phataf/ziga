@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	/** Accueil de la vitrine : rubriques Louer et Acheter, dernières annonces (docs/UX.md §9). */
 	import { KeyRound, House } from '@lucide/svelte';
+	import SearchRequestCta from '#lib/components/showcase/SearchRequestCta.svelte';
 	import ListingCard from '#lib/components/showcase/ListingCard.svelte';
 	import { fr } from '#lib/i18n/fr.ts';
 
@@ -32,6 +33,8 @@
 			>
 		</div>
 	</section>
+
+	{#if data.searchAlerts}<SearchRequestCta />{/if}
 
 	<section aria-labelledby="titre-location" class="space-y-4">
 		<h2 id="titre-location" class="font-display text-2xl md:text-3xl">{t.latestRent}</h2>

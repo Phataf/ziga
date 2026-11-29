@@ -181,12 +181,14 @@ export class ShowcaseService {
 
 	/** Communes et quartiers du référentiel, pour le formulaire de recherche. */
 	async placesView() {
-		return this.cached('ziga:showcase:places', 3600, () =>
+		const places = await this.cached('ziga:showcase:places', 3600, () =>
 			this.read(async (tx) => ({
 				communes: (await this.geography.communes(tx)).map((c) => ({ id: c.id, name: c.name })),
 				neighborhoods: (await this.geography.neighborhoods(tx)).map((n) => ({ id: n.id, communeId: n.communeId, name: n.name }))
 			}))
 		);
+		// Lot 12 bis : bouton « Je cherche un logement » absent quand `listings.search_alerts` est coupé (hors du cache).
+		return { ...places, searchAlerts: (await this.features.resolve('listings.search_alerts', null, null)).enabled };
 	}
 
 	private async organizationsOf(tx: Tx, ids: readonly string[]): Promise<Map<string, OrgRow>> {

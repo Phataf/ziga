@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SearchRequestCta from './SearchRequestCta.svelte';
 	import { resolve } from '$app/paths';
 	/**
 	 * Résultats de la vitrine (Louer, Acheter) : filtres à gauche sur ordinateur, repliés sur téléphone et tablette ;
@@ -42,6 +43,7 @@
 
 <main class="mx-auto max-w-7xl px-4 pt-4 pb-10 md:px-6 md:pt-8" data-testid="resultats">
 	<h1 class="font-display text-3xl md:text-4xl">{title}</h1>
+	{#if places.searchAlerts}<SearchRequestCta {operation} />{/if}
 	<p class="mt-1 text-base text-muted-foreground" aria-live="polite">{t.results(results.items.length, !!results.next)}</p>
 	<div class="mt-4 space-y-4 xl:grid xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-8 xl:space-y-0">
 		<Filters {operation} {filters} {places} />
