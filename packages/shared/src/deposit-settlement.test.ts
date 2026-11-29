@@ -337,40 +337,45 @@ function mulberry32(seed: number): () => number {
 }
 
 describe('propriété : le total des sorties ne dépasse jamais la caution reçue', () => {
-	it('2 000 décomptes aléatoires (graine fixe) : sorties = caution reçue, complément = ce qui n’est pas couvert', () => {
-		const rand = mulberry32(20261120);
-		const int = (max: number) => Math.floor(rand() * (max + 1));
-		for (let k = 0; k < 2_000; k++) {
-			const received = int(300) * 1_000;
-			const lines: SettlementLine[] = [];
-			for (let i = int(6); i > 0; i--) {
-				const pick = int(5);
-				if (pick === 0) lines.push(repair(int(80) * 500, { quoteDocumentId: rand() < 0.85 ? 'devis' : null }));
-				else if (pick === 1) lines.push(unpaid(int(100) * 1_000));
-				else if (pick === 2) lines.push(claim(int(50) * 1_000, { documentId: rand() < 0.85 ? 'doc' : null }));
-				else if (pick === 3) lines.push(byAgreement('2027-06-01', int(60) * 1_000, { executed: rand() < 0.5 }));
-				else
-					lines.push(
-						repair(int(40) * 1_000, { performedBy: 'tenant', selfRepairAgreed: true, status: rand() < 0.5 ? 'verified' : 'done' })
-					);
+	// Test de propriété : délai explicite, la CI le ralentit (40 fichiers en parallèle).
+	it(
+		'2 000 décomptes aléatoires (graine fixe) : sorties = caution reçue, complément = ce qui n’est pas couvert',
+		{ timeout: 60_000 },
+		() => {
+			const rand = mulberry32(20261120);
+			const int = (max: number) => Math.floor(rand() * (max + 1));
+			for (let k = 0; k < 2_000; k++) {
+				const received = int(300) * 1_000;
+				const lines: SettlementLine[] = [];
+				for (let i = int(6); i > 0; i--) {
+					const pick = int(5);
+					if (pick === 0) lines.push(repair(int(80) * 500, { quoteDocumentId: rand() < 0.85 ? 'devis' : null }));
+					else if (pick === 1) lines.push(unpaid(int(100) * 1_000));
+					else if (pick === 2) lines.push(claim(int(50) * 1_000, { documentId: rand() < 0.85 ? 'doc' : null }));
+					else if (pick === 3) lines.push(byAgreement('2027-06-01', int(60) * 1_000, { executed: rand() < 0.5 }));
+					else
+						lines.push(
+							repair(int(40) * 1_000, { performedBy: 'tenant', selfRepairAgreed: true, status: rand() < 0.5 ? 'verified' : 'done' })
+						);
+				}
+				const inp = input(lines, { received, credit: int(20) * 1_000 });
+				const r = computeSettlement(inp);
+				const moves = settlementMovements(inp, r);
+				const outflows = moves.filter((m) => m.type !== 'additional_claimed').reduce((s, m) => s + m.amount, 0);
+				const executed = r.lines
+					.filter((l) => l.kind === 'rent_by_agreement' && lines.find((x) => x.id === l.id && x.kind === 'rent_by_agreement' && x.executed))
+					.reduce((s, l) => s + l.covered, 0);
+				expect(outflows + executed).toBe(received);
+				expect(r.coveredByDeposit + r.refundFromDeposit).toBe(received);
+				expect(r.coveredByDeposit).toBeLessThanOrEqual(received);
+				expect(r.claim + r.creditUsed).toBe(r.deductions - r.coveredByDeposit);
+				expect(r.refund > 0 && r.claim > 0).toBe(false);
+				for (const l of r.lines) {
+					expect(l.covered + l.uncovered).toBe(l.amount);
+					if (l.blocker) expect(l.amount).toBe(0);
+				}
+				for (const m of moves) expect(Number.isSafeInteger(m.amount) && m.amount > 0).toBe(true);
 			}
-			const inp = input(lines, { received, credit: int(20) * 1_000 });
-			const r = computeSettlement(inp);
-			const moves = settlementMovements(inp, r);
-			const outflows = moves.filter((m) => m.type !== 'additional_claimed').reduce((s, m) => s + m.amount, 0);
-			const executed = r.lines
-				.filter((l) => l.kind === 'rent_by_agreement' && lines.find((x) => x.id === l.id && x.kind === 'rent_by_agreement' && x.executed))
-				.reduce((s, l) => s + l.covered, 0);
-			expect(outflows + executed).toBe(received);
-			expect(r.coveredByDeposit + r.refundFromDeposit).toBe(received);
-			expect(r.coveredByDeposit).toBeLessThanOrEqual(received);
-			expect(r.claim + r.creditUsed).toBe(r.deductions - r.coveredByDeposit);
-			expect(r.refund > 0 && r.claim > 0).toBe(false);
-			for (const l of r.lines) {
-				expect(l.covered + l.uncovered).toBe(l.amount);
-				if (l.blocker) expect(l.amount).toBe(0);
-			}
-			for (const m of moves) expect(Number.isSafeInteger(m.amount) && m.amount > 0).toBe(true);
 		}
-	});
+	);
 });

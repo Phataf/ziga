@@ -38,6 +38,8 @@ export default defineConfig({
 	test: {
 		// Les tests de bout en bout sont des *.spec.ts (Playwright) ; un *.test.ts de e2e/ est un test unitaire de leurs outils.
 		include: ['src/**/*.test.ts', 'e2e/**/*.test.ts'],
-		environment: 'node'
+		environment: 'node',
+		// Tests de plus d'une seconde listés à la fin (et annotés en CI) : voir venir le prochain dépassement.
+		reporters: ['default', '../../scripts/vitest-slow-tests.mjs']
 	}
 });

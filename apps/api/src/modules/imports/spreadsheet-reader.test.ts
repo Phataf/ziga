@@ -57,7 +57,8 @@ describe('lecture d’un classeur sous limites', () => {
 	});
 });
 
-describe('fichier hostile : refusé proprement, avec un message en français', () => {
+// Archives démesurées et classeurs géants : plus de 3 s en CI sous charge (40 fichiers en parallèle), délai explicite.
+describe('fichier hostile : refusé proprement, avec un message en français', { timeout: 60_000 }, () => {
 	it('archive qui se décompresse démesurément : refusée sans être décompressée en entier', async () => {
 		const bomb = minimalXlsx('Unités', { deflated: deflatedSpaces(64 * 1024 * 1024) });
 		expect(bomb.length).toBeLessThan(200_000);

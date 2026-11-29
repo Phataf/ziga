@@ -302,7 +302,8 @@ describe('propriété : somme des imputations = montant du paiement', () => {
 		}
 	});
 
-	it('le test détecte une erreur injectée : imputer la plus récente d’abord', () => {
+	// Test de propriété : délai explicite, la CI le ralentit (40 fichiers en parallèle).
+	it('le test détecte une erreur injectée : imputer la plus récente d’abord', { timeout: 60_000 }, () => {
 		const newestFirst: Allocator = (id, amount, list) =>
 			allocateRentPayment(
 				id,
@@ -317,7 +318,8 @@ describe('propriété : somme des imputations = montant du paiement', () => {
 		expect(caught).toBe(true);
 	});
 
-	it('le test détecte une erreur injectée : un franc perdu sur le crédit', () => {
+	// Test de propriété : délai explicite, la CI le ralentit (40 fichiers en parallèle).
+	it('le test détecte une erreur injectée : un franc perdu sur le crédit', { timeout: 60_000 }, () => {
 		const leaky: Allocator = (id, amount, list) =>
 			allocateRentPayment(id, amount, list).map((l) => (l.target === 'credit' && l.amount > 1 ? { ...l, amount: l.amount - 1 } : l));
 		const rand = mulberry32(SEED + 1);

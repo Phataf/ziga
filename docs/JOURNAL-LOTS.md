@@ -2269,6 +2269,14 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - coût du SMS d'un lien renvoyé par l'assistance : hors du total du mois pour l'instant, inclus dans les scénarios de coût de l'étape 5.
 - **`docs/LOTS.md`**, lot 13 : questions pour le juriste (responsable du traitement, autorité de protection des données, formalités).
 - **Tests (écrits d'abord en rouge)** : `search-texts.test.ts` (textes tirés des réglages, textes relus, « Vos droits »), `hooks.server.test.ts` (en-tête, journal des erreurs sans jeton), `search-requests-privacy.int.test.ts` (limites tirées des réglages ; aucun jeton dans les journaux de l'API), `search-messages.test.ts` (masquage), `e2e/demande.spec.ts` (en-tête de la page personnelle).
+### Tests lents en CI (après les PR 84, 89 et 90)
+- **Cause commune** : des tests de propriété et de simulation qui durent 1 à 3 s en local dépassent le délai par défaut de 5 s quand la CI fait tourner 40 fichiers en parallèle.
+- **Délais explicites** (`it(nom, { timeout: 60_000 }, fn)`, comme dans les PR 84 et 90), après mesure de chaque suite unitaire :
+  - `packages/shared` : décomptes de caution aléatoires, détection d'erreurs injectées dans les imputations, références d'annonces tirées au hasard (en plus de l'échéancier, des imputations et des relevés, déjà faits) ;
+  - `apps/web` : tirages des numéros de téléphone des tests de bout en bout (la construction de production avait déjà 240 s) ;
+  - `apps/api` : fichiers hostiles de l'import Excel (archives démesurées, classeurs géants : plus de 3 s en CI).
+- **Le délai par défaut ne change pas** : un test bloqué échoue toujours en 5 s.
+- **Rapport des tests lents** (`scripts/vitest-slow-tests.mjs`) sur les trois suites unitaires : à la fin de chaque exécution, la liste des tests de plus d'une seconde, avec leur délai ; en CI, un avertissement annoté sur le fichier de chacun. Les tests d'intégration (délai de 20 s, base partagée) n'y sont pas : ils dépassent tous la seconde.
 
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
