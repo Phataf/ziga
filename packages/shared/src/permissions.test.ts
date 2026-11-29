@@ -73,6 +73,8 @@ const expected: Record<OrganizationRole, Action[]> = {
 		'import.run',
 		'listing.publish',
 		'lead.manage',
+		'client_search.read',
+		'client_search.manage',
 		'visit.manage',
 		'photo.upload'
 	],
@@ -92,6 +94,8 @@ const expected: Record<OrganizationRole, Action[]> = {
 		'reminder.read',
 		'reminder.record_visit',
 		'lead.manage',
+		'client_search.read',
+		'client_search.manage',
 		'visit.manage',
 		'photo.upload',
 		'inspection.read',
@@ -115,6 +119,7 @@ const expected: Record<OrganizationRole, Action[]> = {
 		'statement.read',
 		'inspection.read',
 		'maintenance_request.read',
+		'client_search.read',
 		'export.csv'
 	]
 };
@@ -130,6 +135,13 @@ describe('matrice de permissions', () => {
 
 	it('lot 11 : import Excel d’un registre, direction et gestion seulement', () => {
 		for (const role of ORGANIZATION_ROLES) expect(can(role, 'import.run')).toBe(role === 'director' || role === 'manager');
+	});
+
+	it('lot 12 bis : recherches des clients, en lecture seule pour le profil lecture', () => {
+		for (const role of ORGANIZATION_ROLES) {
+			expect(can(role, 'client_search.read')).toBe(true);
+			expect(can(role, 'client_search.manage')).toBe(role !== 'viewer');
+		}
 	});
 
 	for (const role of ORGANIZATION_ROLES) {

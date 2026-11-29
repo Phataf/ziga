@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { NBSP, THIN_NBSP } from './money.js';
 import {
+	clientSearchCreateSchema,
+	clientSearchUpdateSchema,
 	dispatchSlot,
 	isQuietHour,
 	matchListing,
@@ -217,5 +219,41 @@ describe('calendrier des envois (heure de Ouagadougou = UTC)', () => {
 		expect(retentionDue({ status: 'stopped', since: at('2026-11-01T00:00:00Z'), now, settings })).toBe('anonymize');
 		expect(retentionDue({ status: 'stopped', since: at('2026-11-01T00:00:01Z'), now, settings })).toBe('keep');
 		expect(retentionDue({ status: 'active', since: at('2020-01-01T00:00:00Z'), now, settings })).toBe('keep');
+	});
+});
+
+describe('recherches des clients d’une organisation (schémas partagés)', () => {
+	const base = {
+		id: '01936f1e-0000-7000-8000-000000000001',
+		criteria: {
+			operation: 'rent',
+			places: [{ communeId: 'ouagadougou', neighborhoodId: null }],
+			types: [],
+			bedroomsMin: null,
+			budgetMax: 100_000,
+			furnished: 'any',
+			moveInBy: null
+		},
+		name: '  Moussa Kaboré ',
+		phone: '76 11 22 33'
+	};
+
+	it('nom requis, numéro en E.164, prospect, agent et mention facultatifs', () => {
+		expect(clientSearchCreateSchema.parse(base)).toMatchObject({
+			name: 'Moussa Kaboré',
+			phone: '+22676112233',
+			leadId: null,
+			assignedMemberId: null,
+			contactConsentAt: null
+		});
+		expect(clientSearchCreateSchema.parse({ ...base, phone: null }).phone).toBeNull();
+		expect(clientSearchCreateSchema.safeParse({ ...base, name: ' ' }).success).toBe(false);
+		expect(clientSearchCreateSchema.safeParse({ ...base, contactConsentAt: 'hier' }).success).toBe(false);
+	});
+
+	it('modification : statuts fermés, champs facultatifs, rien d’inconnu', () => {
+		expect(clientSearchUpdateSchema.parse({ status: 'found' })).toEqual({ status: 'found' });
+		expect(clientSearchUpdateSchema.safeParse({ status: 'deleted' }).success).toBe(false);
+		expect(clientSearchUpdateSchema.safeParse({ createdBy: base.id }).success).toBe(false);
 	});
 });
