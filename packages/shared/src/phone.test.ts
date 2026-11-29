@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NBSP } from './money.js';
-import { COUNTRIES, countryOf, formatPhone, isPhone, phoneSchema, toE164, waNumber } from './phone.js';
+import { bfMobileSchema, COUNTRIES, countryOf, formatPhone, isBfMobile, isPhone, phoneSchema, toE164, waNumber } from './phone.js';
 
 const join = (...parts: string[]) => parts.join(NBSP);
 
@@ -90,5 +90,20 @@ describe('phoneSchema', () => {
 		expect(phoneSchema.parse('70 12 34 56')).toBe('+22670123456');
 		expect(phoneSchema.parse('+33 6 12 34 56 78')).toBe('+33612345678');
 		expect(phoneSchema.safeParse('123').error?.issues[0]?.message).toBe('Numéro de téléphone invalide.');
+	});
+});
+
+describe('mobiles du Burkina (lot 12 bis : demandes de recherche, fraude aux SMS)', () => {
+	it('séries mobiles 0, 5, 6 et 7 acceptées ; fixes (série 2) et autres pays refusés', () => {
+		for (const n of ['+22603123456', '+22651234567', '+22662345678', '+22670123456']) expect(isBfMobile(n), n).toBe(true);
+		for (const n of ['+22625301234', '+22620981234', '+33612345678', '+2267012345', '+226701234567']) expect(isBfMobile(n), n).toBe(false);
+	});
+	it('schéma : numéro national ou E.164 normalisé ; message clair pour un fixe ou un numéro étranger', () => {
+		expect(bfMobileSchema.parse('70 12 34 56')).toBe('+22670123456');
+		expect(bfMobileSchema.parse('03 12 34 56')).toBe('+22603123456');
+		expect(bfMobileSchema.parse('+226 66 12 34 56')).toBe('+22666123456');
+		expect(bfMobileSchema.safeParse('25 30 12 34').error?.issues[0]?.message).toBe('Un numéro mobile du Burkina (+226) est demandé.');
+		expect(bfMobileSchema.safeParse('+33 6 12 34 56 78').error?.issues[0]?.message).toBe('Un numéro mobile du Burkina (+226) est demandé.');
+		expect(bfMobileSchema.safeParse('123').error?.issues[0]?.message).toBe('Numéro de téléphone invalide.');
 	});
 });
