@@ -52,6 +52,7 @@ export function integrationEnv(): Record<string, string> {
 		AUTH_JWT_KEYS: '',
 		AUTH_OTP_SECRET: 'secret-des-codes-pour-les-tests-uniquement',
 		SMS_DRIVER: 'memory',
+		WEB_PUSH_DRIVER: 'memory',
 		OTP_SEND_INTERVAL_SECONDS: '0',
 		OTP_SEND_PER_PHONE_PER_HOUR: '50',
 		SENTRY_DSN: '',
