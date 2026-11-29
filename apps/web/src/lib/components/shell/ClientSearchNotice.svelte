@@ -2,7 +2,8 @@
 	/**
 	 * Recherches des clients dans la coque (lot 12 bis, décision du porteur), même mécanisme que les prospects du lot 12 :
 	 * base locale surveillée, appareil ouvert, pas de centre de notifications.
-	 * - Pastille « Recherches clients (N) » : recherches en cours pour lesquelles un logement de l'organisation correspond.
+	 * - Pastille « Recherches clients (N) » : nouveautés non vues, comme celle des prospects ; recherches en cours qui ont au
+	 *   moins un logement correspondant apparu depuis la dernière ouverture de la liste sur cet appareil.
 	 * - Alerte quand une unité devient disponible et correspond à une recherche en cours : une seule fois par couple
 	 *   (recherche, unité) et par appareil (mémoire gardée dans le navigateur, par organisation) ; jamais au premier passage
 	 *   ni pour une recherche qui vient d'être notée. Échap la ferme.
@@ -13,13 +14,15 @@
 	import { can } from '@ziga/shared/permissions';
 	import { features } from '#lib/features/features.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
+	import { clientSearchSeen } from '#lib/listings/client-search-seen.svelte.ts';
 	import {
-		clientSearchMatches,
 		matchPairs,
+		offerPairs,
 		noteMatchPairs,
 		rentOffersFrom,
 		saleOffersFrom,
 		toClientSearch,
+		unseenSearchCount,
 		type ClientSearchItem,
 		type MatchMemory,
 		type OfferItem
@@ -83,8 +86,11 @@
 		}
 	});
 
+	// Nouveautés non vues depuis la dernière ouverture de la liste, sur cet appareil (réponse du porteur).
 	const count = $derived(
-		enabled && units ? searches.filter((s) => s.status === 'active' && clientSearchMatches(s, [...units!, ...sales]).length > 0).length : 0
+		enabled && units && organizations.activeId
+			? unseenSearchCount(clientSearchSeen.get(organizations.activeId), offerPairs(searches, [...units, ...sales]))
+			: 0
 	);
 
 	function onKeydown(e: KeyboardEvent) {

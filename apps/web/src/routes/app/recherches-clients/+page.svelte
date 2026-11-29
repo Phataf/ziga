@@ -24,7 +24,9 @@
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import {
+		acknowledgedPairs,
 		clientSearchMatches,
+		offerPairs,
 		placeNamesOf,
 		rentOffersFrom,
 		saleOffersFrom,
@@ -34,6 +36,7 @@
 		type OfferItem
 	} from '#lib/listings/client-searches.ts';
 
+	import { clientSearchSeen } from '#lib/listings/client-search-seen.svelte.ts';
 	import { organizations } from '#lib/org/organizations.svelte.ts';
 	import { GEOGRAPHY_QUERIES, LOCAL_QUERIES } from '#lib/sync/queries.ts';
 	import { sync } from '#lib/sync/sync.svelte.ts';
@@ -66,7 +69,15 @@
 		const onError = (error: Error) => (message = messageOf(error));
 		const stops = [
 			sync.watch<Row>(LOCAL_QUERIES.clientSearches, [org], (rows) => (searches = rows.map(toClientSearch)), onError),
-			sync.watch<Row>(LOCAL_QUERIES.clientSearchUnits, [org], (rows) => (offers = rentOffersFrom(rows, today)), onError),
+			sync.watch<Row>(
+				LOCAL_QUERIES.clientSearchUnits,
+				[org],
+				(rows) => {
+					offers = rentOffersFrom(rows, today);
+					offersLoaded = true;
+				},
+				onError
+			),
 			sync.watch<Row>(LOCAL_QUERIES.clientSearchSaleProperties, [org], (rows) => (saleItems = saleOffersFrom(rows, today)), onError),
 			sync.watch<Row>(
 				GEOGRAPHY_QUERIES.communes,
@@ -97,6 +108,14 @@
 	});
 
 	const all = $derived([...offers, ...saleItems]);
+
+	// Liste ouverte : tout ce qui correspond est vu, la pastille de la coque revient à zéro (réponse du porteur).
+	let offersLoaded = $state(false);
+	$effect(() => {
+		const org = organizations.activeId;
+		if (!org || !offersLoaded) return;
+		clientSearchSeen.acknowledge(org, acknowledgedPairs(offerPairs(searches, all)));
+	});
 	const shown = $derived(searches.filter((s) => filter === 'all' || s.status === filter));
 	const countOf = (s: ClientSearchItem) => clientSearchMatches(s, all).length;
 	const summaryOf = (s: ClientSearchItem) =>
