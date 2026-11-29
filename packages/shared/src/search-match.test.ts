@@ -57,7 +57,10 @@ describe('critères d’une demande (searchCriteria)', () => {
 		expect(searchCriteriaSchema.safeParse({ ...criteria(), places: [] }).success).toBe(false);
 		const eleven = Array.from({ length: 11 }, (_, i) => ({ communeId: `commune-${i}`, neighborhoodId: null }));
 		expect(searchCriteriaSchema.safeParse({ ...criteria(), places: eleven }).success).toBe(false);
-		const twice = [{ communeId: OUAGA, neighborhoodId: OUAGA_2000 }, { communeId: OUAGA, neighborhoodId: OUAGA_2000 }];
+		const twice = [
+			{ communeId: OUAGA, neighborhoodId: OUAGA_2000 },
+			{ communeId: OUAGA, neighborhoodId: OUAGA_2000 }
+		];
 		expect(searchCriteriaSchema.safeParse({ ...criteria(), places: twice }).success).toBe(false);
 		expect(searchCriteriaSchema.safeParse({ ...criteria(), budgetMax: 99_999.5 }).success).toBe(false);
 		expect(searchCriteriaSchema.safeParse({ ...criteria(), budgetMax: 0 }).success).toBe(false);
@@ -92,7 +95,12 @@ describe('matchListing : table de cas (budget 100 000 FCFA, tolérance 15 %, Oua
 		['budget dépassé d’un franc de trop', { price: 115_001 }, {}, null],
 		['autre quartier de la même commune', { neighborhoodId: TAMPOUY, neighborhoodName: 'Tampouy' }, {}, 'similar:neighborhood'],
 		['autre commune', { communeId: 'saaba', neighborhoodId: TAMPOUY }, {}, null],
-		['commune entière choisie : tous ses quartiers', { neighborhoodId: TAMPOUY }, { places: [{ communeId: OUAGA, neighborhoodId: null }] }, 'exact'],
+		[
+			'commune entière choisie : tous ses quartiers',
+			{ neighborhoodId: TAMPOUY },
+			{ places: [{ communeId: OUAGA, neighborhoodId: null }] },
+			'exact'
+		],
 		['une chambre de moins', { bedrooms: 1 }, {}, 'similar:bedrooms'],
 		['deux chambres de moins', { bedrooms: 0 }, {}, null],
 		['jamais moins d’une chambre (minimum 1, studio)', { bedrooms: 0 }, { bedroomsMin: 1 }, null],
@@ -182,15 +190,23 @@ describe('calendrier des envois (heure de Ouagadougou = UTC)', () => {
 	});
 	it('reconfirmation à 90 jours ; pause 7 jours sans réponse', () => {
 		const confirmed = at('2026-09-01T10:00:00Z');
-		expect(reconfirmationDue({ now: at('2026-11-29T09:59:59Z'), lastConfirmedAt: confirmed, reconfirmSentAt: null, settings })).toBe('none');
-		expect(reconfirmationDue({ now: at('2026-11-30T10:00:00Z'), lastConfirmedAt: confirmed, reconfirmSentAt: null, settings })).toBe('send');
-		const sent = at('2026-11-30T10:00:00Z');
-		expect(reconfirmationDue({ now: at('2026-12-07T09:59:59Z'), lastConfirmedAt: confirmed, reconfirmSentAt: sent, settings })).toBe('wait');
-		expect(reconfirmationDue({ now: at('2026-12-07T10:00:00Z'), lastConfirmedAt: confirmed, reconfirmSentAt: sent, settings })).toBe('pause');
-		// Une confirmation (« Ça m'intéresse », modification, « Oui ») repousse l'échéance.
-		expect(reconfirmationDue({ now: at('2026-12-07T10:00:00Z'), lastConfirmedAt: at('2026-12-01T10:00:00Z'), reconfirmSentAt: sent, settings })).toBe(
+		expect(reconfirmationDue({ now: at('2026-11-29T09:59:59Z'), lastConfirmedAt: confirmed, reconfirmSentAt: null, settings })).toBe(
 			'none'
 		);
+		expect(reconfirmationDue({ now: at('2026-11-30T10:00:00Z'), lastConfirmedAt: confirmed, reconfirmSentAt: null, settings })).toBe(
+			'send'
+		);
+		const sent = at('2026-11-30T10:00:00Z');
+		expect(reconfirmationDue({ now: at('2026-12-07T09:59:59Z'), lastConfirmedAt: confirmed, reconfirmSentAt: sent, settings })).toBe(
+			'wait'
+		);
+		expect(reconfirmationDue({ now: at('2026-12-07T10:00:00Z'), lastConfirmedAt: confirmed, reconfirmSentAt: sent, settings })).toBe(
+			'pause'
+		);
+		// Une confirmation (« Ça m'intéresse », modification, « Oui ») repousse l'échéance.
+		expect(
+			reconfirmationDue({ now: at('2026-12-07T10:00:00Z'), lastConfirmedAt: at('2026-12-01T10:00:00Z'), reconfirmSentAt: sent, settings })
+		).toBe('none');
 	});
 	it('conservation : en attente effacée après 24 h ; nom et numéro effacés 6 mois après la pause, 30 jours après l’arrêt', () => {
 		const now = at('2026-12-01T00:00:00Z');

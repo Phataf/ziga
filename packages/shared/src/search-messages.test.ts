@@ -58,7 +58,15 @@ describe('textes SMS (à relire par le porteur)', () => {
 	});
 
 	it('alerte : un logement, exact', () => {
-		const text = alertSms({ count: 1, similarOnly: false, operation: 'rent', placeNames: ['Ouaga 2000'], bedroomsMin: 2, budgetMax: 100_000, links });
+		const text = alertSms({
+			count: 1,
+			similarOnly: false,
+			operation: 'rent',
+			placeNames: ['Ouaga 2000'],
+			bedroomsMin: 2,
+			budgetMax: 100_000,
+			links
+		});
 		expect(text).toBe(
 			'Ziga : 1 logement pour votre recherche (Ouaga 2000, 2 ch., 100 000 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop'
 		);
@@ -66,13 +74,35 @@ describe('textes SMS (à relire par le porteur)', () => {
 	});
 
 	it('alerte : plusieurs logements ; similaires seulement ; achat', () => {
-		expect(alertSms({ count: 3, similarOnly: false, operation: 'rent', placeNames: ['Ouaga 2000', 'Tampouy'], bedroomsMin: 2, budgetMax: 100_000, links })).toBe(
+		expect(
+			alertSms({
+				count: 3,
+				similarOnly: false,
+				operation: 'rent',
+				placeNames: ['Ouaga 2000', 'Tampouy'],
+				bedroomsMin: 2,
+				budgetMax: 100_000,
+				links
+			})
+		).toBe(
 			'Ziga : 3 logements pour votre recherche (Ouaga 2000 +1, 2 ch., 100 000 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop'
 		);
-		expect(alertSms({ count: 2, similarOnly: true, operation: 'rent', placeNames: ['Ouaga 2000'], bedroomsMin: null, budgetMax: 100_000, links })).toBe(
+		expect(
+			alertSms({ count: 2, similarOnly: true, operation: 'rent', placeNames: ['Ouaga 2000'], bedroomsMin: null, budgetMax: 100_000, links })
+		).toBe(
 			'Ziga : 2 logements proches de votre recherche (Ouaga 2000, 100 000 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop'
 		);
-		expect(alertSms({ count: 1, similarOnly: false, operation: 'sale', placeNames: ['Ouaga 2000'], bedroomsMin: null, budgetMax: 45_000_000, links })).toBe(
+		expect(
+			alertSms({
+				count: 1,
+				similarOnly: false,
+				operation: 'sale',
+				placeNames: ['Ouaga 2000'],
+				bedroomsMin: null,
+				budgetMax: 45_000_000,
+				links
+			})
+		).toBe(
 			'Ziga : 1 bien à vendre pour votre recherche (Ouaga 2000, 45 000 000 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop'
 		);
 	});
@@ -92,7 +122,9 @@ describe('textes SMS (à relire par le porteur)', () => {
 		}
 		expect(
 			alertSms({ count: 12, similarOnly: true, operation: 'rent', placeNames: LONG_PLACES, bedroomsMin: 12, budgetMax: 999_999_999, links })
-		).toBe('Ziga : 12 logements proches de votre recherche (999 999 999 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop');
+		).toBe(
+			'Ziga : 12 logements proches de votre recherche (999 999 999 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop'
+		);
 	});
 
 	it('reconfirmation tous les 90 jours', () => {
@@ -112,11 +144,22 @@ describe('textes SMS (à relire par le porteur)', () => {
 
 describe('notification du navigateur', () => {
 	it('titre et corps, en français typographique (pas de contrainte GSM)', () => {
-		expect(alertPush({ count: 2, similarOnly: false, operation: 'rent', placeNames: ['Ouaga 2000'], bedroomsMin: 2, budgetMax: 100_000 })).toEqual({
+		expect(
+			alertPush({ count: 2, similarOnly: false, operation: 'rent', placeNames: ['Ouaga 2000'], bedroomsMin: 2, budgetMax: 100_000 })
+		).toEqual({
 			title: '2 logements pour votre recherche',
 			body: 'Ouaga 2000 · 2 chambres · 100 000 FCFA max. Touchez pour les voir.'
 		});
-		expect(alertPush({ count: 1, similarOnly: true, operation: 'sale', placeNames: ['Ouaga 2000', 'Tampouy'], bedroomsMin: null, budgetMax: 45_000_000 })).toEqual({
+		expect(
+			alertPush({
+				count: 1,
+				similarOnly: true,
+				operation: 'sale',
+				placeNames: ['Ouaga 2000', 'Tampouy'],
+				bedroomsMin: null,
+				budgetMax: 45_000_000
+			})
+		).toEqual({
 			title: '1 bien proche de votre recherche',
 			body: 'Ouaga 2000 et 1 autre lieu · 45 000 000 FCFA max. Touchez pour le voir.'
 		});

@@ -2042,6 +2042,27 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
 - **Reconfirmation** hors du plafond mensuel de 8 messages, mais soumise au message unique du jour et aux heures de silence.
 - **Rattachement au compte** automatique dès qu'un compte a le même numéro vérifié, journalisé.
 
+### Étape 1 : règles pures et textes (en relecture chez le porteur)
+- **`packages/shared/src/search-match.ts`** :
+  - schéma `searchCriteria` : lieux (1 à 10, sans doublon ; une commune vaut tous ses quartiers), types d'unité pour une location et de bien pour un achat (réponse 3), chambres minimum, budget entier, meublé ; un achat n'a ni meublé ni date d'entrée ;
+  - réglages par défaut `SEARCH_ALERT_DEFAULTS` et leur schéma (plafond global de 200 codes `search_request` par heure, réponse 1) ;
+  - `matchListing` : correspondance exacte, ou similaire avec un seul critère assoupli (quartier, budget, chambres) ; phrase affichée (« 10 000 FCFA au-dessus de votre budget », « À Tampouy, dans la même commune », « 1 chambre au lieu de 2 ») ;
+  - calendrier, à l'heure de Ouagadougou (UTC) : heures de silence, un message par jour au plus (sinon le lendemain à 7 h), plafond mensuel (reprise le 1er du mois à 7 h), reconfirmation à 90 jours puis pause 7 jours après, conservation (24 heures, 6 mois, 30 jours).
+- **`packages/shared/src/search-messages.ts`** :
+  - alphabet GSM 7 bits de base, translittération (« ê », « ç », « ’ », guillemets, espaces fines) ;
+  - textes SMS (codes, alertes, reconfirmation, lien renvoyé), avec un résumé qui se raccourcit pour tenir en 160 caractères ;
+  - liens courts `/d/<jeton>` (jeton de 16 caractères) ;
+  - notification du navigateur ;
+  - version du consentement (`SEARCH_CONSENT_VERSION`).
+- **`packages/shared/src/phone.ts`** : `bfMobileSchema` et `isBfMobile` ; seuls les mobiles +226 des séries 0, 5, 6 et 7 sont acceptés (réponse 2).
+- **Vitrine** : page `/confidentialite` provisoire (sans JavaScript, mise en cache, lien dans le pied de page) ; texte du consentement dans `fr.ts`.
+- **Tests (écrits d'abord en rouge)** :
+  - `search-match.test.ts` : table de 25 cas, tolérances réglables, achat (D34), calendrier ;
+  - `search-messages.test.ts` : chaque texte en GSM 7 bits et en 160 caractères au plus, pires noms de quartier compris ;
+  - `phone.test.ts` (mobiles) ;
+  - `privacy.test.ts` (web) : consentement et politique alignés sur les durées des réglages.
+- **Interrupteurs** `listings.search_alerts` et `leads.client_searches` : déplacés à l'étape 2, avec leur migration, parce que la base et les tests comptent les fonctionnalités du catalogue.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.

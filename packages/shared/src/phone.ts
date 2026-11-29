@@ -139,3 +139,32 @@ export const phoneSchema = z.string().transform((value, ctx) => {
 	}
 	return e164;
 });
+
+// ---------------------------------------------------------------- mobiles du Burkina (lot 12 bis)
+
+/**
+ * Mobile du Burkina : +226 suivi d'un numéro des séries 0, 5, 6 ou 7 (le préfixe 03 est mobile, ARCEP, juillet
+ * 2022) ; les fixes (série 2) sont exclus. Seuls ces numéros laissent une demande de recherche et reçoivent un code
+ * ou une alerte (fraude aux SMS vers des numéros surtaxés, réponse 2 du porteur au lot 12 bis).
+ */
+const BF_MOBILE = /^\+226[0567]\d{7}$/;
+
+export const BF_MOBILE_MESSAGE = 'Un numéro mobile du Burkina (+226) est demandé.';
+
+export function isBfMobile(e164: string): boolean {
+	return BF_MOBILE.test(e164);
+}
+
+/** Schéma Zod : numéro national ou E.164, normalisé, puis réservé aux mobiles du Burkina. */
+export const bfMobileSchema = z.string().transform((value, ctx) => {
+	const e164 = toE164(value);
+	if (!e164) {
+		ctx.addIssue({ code: 'custom', message: PHONE_INVALID_MESSAGE });
+		return z.NEVER;
+	}
+	if (!isBfMobile(e164)) {
+		ctx.addIssue({ code: 'custom', message: BF_MOBILE_MESSAGE });
+		return z.NEVER;
+	}
+	return e164;
+});

@@ -3161,6 +3161,66 @@ export const fr = {
 		onlineOnly: 'Ces réglages se font en ligne.',
 		directorOnly: 'Seul le directeur modifie la page publique.'
 	},
+	/**
+	 * Lot 12 bis : demandes de recherche de la vitrine (D31). Le consentement est versionné
+	 * (`SEARCH_CONSENT_VERSION`, packages/shared/src/search-messages.ts) : modifier ce texte change la version.
+	 */
+	searchRequest: {
+		consent: (stoppedDays: number) =>
+			`J’accepte que Ziga m’écrive par SMS, ou par notification si je l’active, quand un logement correspond à ma recherche : un message par jour au plus, et tous les 90 jours une question pour savoir si je cherche toujours. Chaque message contient un lien pour tout arrêter. Mon numéro n’est transmis à une agence ou à un propriétaire que si je clique « Ça m’intéresse » sur une de ses annonces. Mon numéro est effacé ${stoppedDays} jours après l’arrêt de mes demandes.`,
+		privacyLink: 'Politique de confidentialité'
+	},
+	/**
+	 * Lot 12 bis (réponse 8) : politique de confidentialité provisoire, relue par le porteur puis par le juriste au
+	 * lot 13. Elle s'en tient aux faits : ce qui est collecté et pourquoi, qui le voit, combien de temps, comment
+	 * arrêter, comment nous écrire. Couvre le formulaire de contact du lot 12 et les demandes de recherche.
+	 */
+	privacy: {
+		title: 'Politique de confidentialité',
+		provisional: 'Version provisoire du 29/11/2026, en cours de relecture.',
+		intro:
+			'Ziga publie les annonces de logements d’agences et de propriétaires, à Ouagadougou et Saaba. Cette page dit ce que nous gardons de vous quand vous utilisez la vitrine, pourquoi, qui le voit, combien de temps, et comment tout arrêter.',
+		sections: [
+			{
+				title: 'Ce que nous collectons, et pourquoi',
+				items: [
+					'Formulaire « Contacter » d’une annonce : votre nom, votre numéro et votre message, pour que l’agence ou le propriétaire de l’annonce vous réponde.',
+					'Demande de recherche (« Je cherche un logement ») : ce que vous cherchez, votre nom si vous le donnez, et votre numéro mobile, pour vous prévenir quand une annonce correspond. Le code reçu par SMS prouve que le numéro est bien le vôtre.',
+					'Notifications du navigateur, si vous les activez : l’adresse technique que votre navigateur nous donne pour vous les envoyer.',
+					'Contre les abus : votre adresse IP et votre numéro servent à compter les envois pendant une courte durée (quelques minutes pour l’adresse IP, 24 heures pour le numéro), sous une forme qui ne permet pas de les relire.'
+				]
+			},
+			{
+				title: 'Qui voit vos informations',
+				items: [
+					'Formulaire « Contacter » : l’agence ou le propriétaire qui publie l’annonce, et personne d’autre.',
+					'Demande de recherche : aucune agence ni aucun propriétaire ne voit la liste des demandes. Quand vous cliquez « Ça m’intéresse » sur une annonce, votre nom, votre numéro et un résumé de votre recherche sont transmis à l’agence ou au propriétaire de cette annonce, et à lui seul.',
+					'L’équipe de Ziga peut consulter une demande pour vous aider, à votre demande ; chaque consultation est enregistrée avec son motif.'
+				]
+			},
+			{
+				title: 'Combien de temps',
+				items: [
+					'Demande dont le numéro n’a pas été confirmé par le code : effacée au bout de 24 heures.',
+					'Demande arrêtée : votre nom, votre numéro et vos liens sont effacés 30 jours après l’arrêt. Demande en pause : 6 mois après la mise en pause. Ce que vous cherchiez reste, sans rien qui permette de vous reconnaître, pour des statistiques.',
+					'Message laissé à une agence ou à un propriétaire (formulaire, ou « Ça m’intéresse ») : gardé par lui pour vous répondre. La durée de conservation n’est pas encore fixée ; elle le sera avec notre juriste.'
+				]
+			},
+			{
+				title: 'Comment tout arrêter',
+				items: [
+					'Chaque message contient un lien « Stop » : la page qui s’ouvre a un seul bouton, « Arrêter mes messages », sans connexion ni code.',
+					'Depuis le lien de votre demande : « Je ne suis plus intéressé », ou « Arrêter tous mes messages » pour toutes les demandes de votre numéro.',
+					'Lien perdu : « Retrouver mes demandes », avec votre numéro et un code reçu par SMS.'
+				]
+			}
+		],
+		contactTitle: 'Nous écrire',
+		contact: 'Pour toute question sur vos informations, ou pour les faire effacer : [adresse de contact à confirmer par le porteur].',
+		metaDescription:
+			'Ce que Ziga garde de vous quand vous utilisez la vitrine, pourquoi, qui le voit, combien de temps, et comment tout arrêter.',
+		footerLink: 'Confidentialité'
+	},
 	/** Lot 11 (dette du lot 10 ter) : autre fiche active au même numéro, dans la même organisation. */
 	samePhone: {
 		title: 'Une autre fiche porte ce numéro',
