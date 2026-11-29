@@ -32,10 +32,16 @@ const smsTo = (phone: string) =>
 async function quietHours(request: APIRequestContext, hours: { start: number; end: number } | null) {
 	const token = await login(request, accounts.admin.phone, accounts.admin.password);
 	const headers = { Authorization: `Bearer ${token}` };
-	const current = ((await (await request.get(`${API_URL}/admin/search-alerts/settings`, { headers })).json()) as { settings: Record<string, number> })
-		.settings;
-	const settings = hours ? { ...current, quietStartHour: hours.start, quietEndHour: hours.end } : { ...current, quietStartHour: 21, quietEndHour: 7 };
-	const r = await request.put(`${API_URL}/admin/search-alerts/settings`, { headers, data: { settings, reason: 'Test de bout en bout du lot 12 bis' } });
+	const current = (
+		(await (await request.get(`${API_URL}/admin/search-alerts/settings`, { headers })).json()) as { settings: Record<string, number> }
+	).settings;
+	const settings = hours
+		? { ...current, quietStartHour: hours.start, quietEndHour: hours.end }
+		: { ...current, quietStartHour: 21, quietEndHour: 7 };
+	const r = await request.put(`${API_URL}/admin/search-alerts/settings`, {
+		headers,
+		data: { settings, reason: 'Test de bout en bout du lot 12 bis' }
+	});
 	expect(r.status(), await r.text()).toBe(200);
 }
 
@@ -56,7 +62,10 @@ test.describe('Demandes de recherche de la vitrine (lot 12 bis)', () => {
 	test.beforeAll(async ({ request }) => quietHours(request, { start: 0, end: 0 }));
 	test.afterAll(async ({ request }) => quietHours(request, null));
 
-	test('téléphone : demande, code, annonce qui correspond, lien reçu, « Ça m’intéresse », prospect chez l’agence, arrêt', async ({ page, request }) => {
+	test('téléphone : demande, code, annonce qui correspond, lien reçu, « Ça m’intéresse », prospect chez l’agence, arrêt', async ({
+		page,
+		request
+	}) => {
 		test.setTimeout(120_000);
 		await page.setViewportSize({ width: 360, height: 800 });
 		const national = newNational();
@@ -127,7 +136,12 @@ test.describe('Demandes de recherche de la vitrine (lot 12 bis)', () => {
 
 	for (const device of DEVICES) {
 		test(`${device.name} : formulaire, code et page personnelle sans débordement ni JavaScript de l’application`, async ({ browser }) => {
-			const context = await browser.newContext({ viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch, locale: 'fr-FR' });
+			const context = await browser.newContext({
+				viewport: device.viewport,
+				isMobile: device.isMobile,
+				hasTouch: device.hasTouch,
+				locale: 'fr-FR'
+			});
 			const page = await context.newPage();
 			await page.goto('/');
 			await expect(page.getByTestId('demande-cta')).toBeVisible();
