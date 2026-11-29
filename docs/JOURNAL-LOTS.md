@@ -2278,6 +2278,35 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
 - **Le délai par défaut ne change pas** : un test bloqué échoue toujours en 5 s.
 - **Rapport des tests lents** (`scripts/vitest-slow-tests.mjs`) sur les trois suites unitaires : à la fin de chaque exécution, la liste des tests de plus d'une seconde, avec leur délai ; en CI, un avertissement annoté sur le fichier de chacun. Les tests d'intégration (délai de 20 s, base partagée) n'y sont pas : ils dépassent tous la seconde.
 
+### Étape 4b : écrans « Recherches clients », back-office des demandes, « Mes demandes »
+- **Rapprochement sur l'appareil** (règle partagée `matchClientSearch`, `packages/shared/search-match`) :
+  - location : unités **disponibles** au sens de la règle 13 (fiche active, libre ou en préavis, prête), publiées ou non ; une unité en préavis est libre à la fin du préavis enregistré, comparée à la date d'entrée souhaitée ;
+  - achat (réponse du porteur, option C) : biens sous mandat de vente en vigueur couvrant le bien entier, occupés compris ; prix de l'annonce de vente, même suspendue ou interne ; sans prix, le bien est montré « Prix à confirmer », après les biens au prix connu, si les autres critères correspondent ;
+  - tolérances : celles des réglages par défaut (l'appareil ne reçoit pas les réglages du back-office) ;
+  - jamais un logement d'une autre organisation : tout vient de la base locale de l'organisation active.
+- **Écrans** (`/app/recherches-clients`, `/app/recherches-clients/<id>`) :
+  - lus sur l'appareil, sans appel réseau, hors connexion compris ; cartes sur téléphone et tablette, tableau sur ordinateur ;
+  - nombre de logements qui correspondent à chaque recherche ;
+  - formulaire de la vitrine sans code SMS, plus le prospect lié, l'agent affecté (direction et gestion) et la mention « Le client accepte d'être recontacté », datée ;
+  - fiche : statut libre (réouverture comprise), logements correspondants (« En ligne » ou non, « Proche de la recherche », « Prix à confirmer ») ;
+  - « Prévenir par WhatsApp » : message pré-rempli (logement, prix s'il est connu, lien de l'annonce seulement si elle est en ligne), seulement si le client accepte d'être recontacté ; aucun envoi automatique ;
+  - profil lecture : consultation seulement ; agent de terrain : ses recherches ;
+  - fiche d'un bien : « N recherches de clients correspondent » sur chaque unité disponible concernée.
+- **Navigation** : « Recherches clients » pour la direction, la gestion, le profil lecture, l'agent de terrain et le bailleur ; « Demandes de recherche » au back-office.
+- **Back-office** (`/admin/demandes`) : chiffres du mois ; réglages (modifiables par l'administrateur général, motif exigé) ; assistance (numéro, motif, renvoi du lien, arrêt).
+- **« Mon compte »** : « Mes demandes », en lecture (résumé, état, nombre d'annonces signalées), avec « Retrouver mes liens » et « Laisser une demande » ; les gestes passent par le lien reçu par SMS.
+- **Notification dans l'application** (réponse du porteur : maintenant, même mécanisme que les prospects du lot 12, base locale surveillée, appareil ouvert, pas de centre de notifications) :
+  - pastille « Recherches clients (N) » dans la coque : recherches en cours pour lesquelles un logement correspond ;
+  - alerte quand une unité devient disponible et correspond à une recherche en cours, une seule fois par couple (recherche, unité) et par appareil (mémoire gardée dans le navigateur, par organisation) ; rien au premier passage sur l'appareil, rien pour une recherche qui vient d'être notée ; Échap la ferme.
+- **Tolérances sur l'appareil** (décision du porteur) : les valeurs par défaut, 15 % et une chambre, fixées dans `packages/shared` (`CLIENT_SEARCH_TOLERANCES`) pour les recherches des clients ; l'écran des réglages du back-office précise « Ces réglages s'appliquent aux demandes de la vitrine. »
+- **Textes validés**, avec les retouches du porteur : message WhatsApp de location (type, chambres, quartier, loyer, lien de l'annonce en ligne, nom de l'organisation) et d'achat (type, quartier, prix seulement s'il est connu, jamais « Prix à confirmer ») ; « Pas en ligne » devient « Non publiée ».
+- **Tests (écrits d'abord en rouge)** :
+  - `search-match.test.ts` : unités disponibles (règle 13), préavis et date d'entrée ; achat avec prix sous le budget, au-dessus, sans prix ; mandat de vente absent ; autres critères pour un bien sans prix ;
+  - `client-searches.test.ts` (web) : lignes locales, offres, « Prévenir par WhatsApp » selon l'accord, compteur de l'unité ; messages WhatsApp (location, achat avec prix, achat sans prix, annonce non publiée) ; tolérances fixées ; alerte une seule fois par couple et par appareil ;
+  - `e2e/recherches-clients.spec.ts` (5 tests, vraie API et PowerSync, chaque test autonome pour la CI qui les fait tourner en parallèle) : noter une recherche sur téléphone, logement rapproché, WhatsApp avec et sans accord, statut trouvée puis rouverte, compteur sur la fiche du bien, pastille, alerte quand une nouvelle unité correspond (une fois, pas après rechargement) ; mention des réglages au back-office ; profil lecture ; liste, back-office et « Mon compte » sur les trois appareils, sans débordement ;
+  - `profiles.test.ts` et `e2e/coque.spec.ts` : nouvelles entrées de menu.
+- **Régression locale** : `annonces`, `backoffice`, `coque`, `sync`, `properties` (Playwright), tests unitaires du web, `lint` et `typecheck` passent.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { NBSP, THIN_NBSP } from './money.js';
 import {
 	clientSearchCreateSchema,
+	matchClientSearch,
+	rentOffer,
+	saleOffer,
 	clientSearchUpdateSchema,
 	dispatchSlot,
 	isQuietHour,
@@ -255,5 +258,92 @@ describe('recherches des clients d’une organisation (schémas partagés)', () 
 		expect(clientSearchUpdateSchema.parse({ status: 'found' })).toEqual({ status: 'found' });
 		expect(clientSearchUpdateSchema.safeParse({ status: 'deleted' }).success).toBe(false);
 		expect(clientSearchUpdateSchema.safeParse({ createdBy: base.id }).success).toBe(false);
+	});
+});
+
+describe('recherches des clients : logements de l’organisation (rapprochement sur l’appareil)', () => {
+	const rentCriteria = searchCriteriaSchema.parse({
+		operation: 'rent',
+		places: [{ communeId: OUAGA, neighborhoodId: null }],
+		budgetMax: 100_000,
+		moveInBy: '2027-03-01'
+	});
+	const saleCriteria = searchCriteriaSchema.parse({
+		operation: 'sale',
+		places: [{ communeId: OUAGA, neighborhoodId: null }],
+		bedroomsMin: 3,
+		budgetMax: 40_000_000
+	});
+	const unit = (over: Partial<Parameters<typeof rentOffer>[0]> = {}) =>
+		rentOffer({
+			unitId: 'u1',
+			propertyId: 'p1',
+			communeId: OUAGA,
+			neighborhoodId: OUAGA_2000,
+			neighborhoodName: 'Ouaga 2000',
+			unitType: 'apartment',
+			bedrooms: 2,
+			furnished: false,
+			rent: 90_000,
+			recordStatus: 'active',
+			occupancy: 'free',
+			technicalStatus: 'ready',
+			noticeEndsOn: null,
+			...over
+		});
+	const property = (over: Partial<Parameters<typeof saleOffer>[0]> = {}) =>
+		saleOffer({
+			propertyId: 'p2',
+			communeId: OUAGA,
+			neighborhoodId: OUAGA_2000,
+			neighborhoodName: 'Ouaga 2000',
+			propertyType: 'house',
+			bedrooms: 3,
+			recordStatus: 'active',
+			saleMandateInForce: true,
+			price: 35_000_000,
+			...over
+		});
+
+	it('location : seules les unités disponibles (règle 13) ; en préavis, libre à la fin du préavis', () => {
+		expect(unit()).not.toBeNull();
+		for (const over of [
+			{ occupancy: 'occupied' as const },
+			{ occupancy: 'reserved' as const },
+			{ technicalStatus: 'to_refurbish' as const },
+			{ technicalStatus: 'under_works' as const },
+			{ recordStatus: 'archived' as const }
+		])
+			expect(unit(over), JSON.stringify(over)).toBeNull();
+		const notice = unit({ occupancy: 'notice', noticeEndsOn: '2027-04-30' })!;
+		expect(notice.candidate.availableFrom).toBe('2027-04-30');
+		// Libéré après la date d'entrée souhaitée : pas proposé.
+		expect(matchClientSearch(rentCriteria, [notice], settings)).toEqual([]);
+		expect(matchClientSearch(rentCriteria, [unit({ occupancy: 'notice', noticeEndsOn: '2027-02-15' })!], settings)).toHaveLength(1);
+	});
+
+	it('achat : prix sous le budget, au-dessus, sans prix (« Prix à confirmer », après les biens au prix connu)', () => {
+		const under = property({ propertyId: 'sous', price: 35_000_000 })!;
+		const above = property({ propertyId: 'au-dessus', price: 60_000_000 })!;
+		const slightlyAbove = property({ propertyId: 'un-peu-au-dessus', price: 44_000_000 })!;
+		const noPrice = property({ propertyId: 'sans-prix', price: null })!;
+		const found = matchClientSearch(saleCriteria, [noPrice, above, slightlyAbove, under], settings);
+		expect(found.map((m) => [m.offer.propertyId, m.result.kind, m.priceToConfirm])).toEqual([
+			['sous', 'exact', false],
+			['un-peu-au-dessus', 'similar', false],
+			['sans-prix', 'exact', true]
+		]);
+	});
+
+	it('achat : sans mandat de vente en vigueur couvrant le bien entier, pas de bien ; occupé compris', () => {
+		expect(property({ saleMandateInForce: false })).toBeNull();
+		expect(property({ recordStatus: 'archived' })).toBeNull();
+		// Un bien vendu occupé reste proposé (D34) : l'occupation n'entre pas dans l'offre de vente.
+		expect(property()).not.toBeNull();
+	});
+
+	it('les autres critères comptent aussi pour un bien sans prix', () => {
+		const twoRooms = property({ propertyId: 'deux-chambres', price: null, bedrooms: 1 })!;
+		expect(matchClientSearch(saleCriteria, [twoRooms], settings)).toEqual([]);
 	});
 });

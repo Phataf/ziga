@@ -6,7 +6,14 @@
 	 * terrain ne voit que ses unités affectées et n'y change que l'état technique et les photos.
 	 */
 	import { onMount } from 'svelte';
-	import { Archive, CheckCircle2, KeyRound, MapPin, Megaphone, Pencil, Plus, Wrench } from '@lucide/svelte';
+	import { Archive, CheckCircle2, KeyRound, MapPin, Megaphone, Pencil, Plus, UserSearch, Wrench } from '@lucide/svelte';
+	import {
+		rentOffersFrom,
+		searchesMatchingUnit,
+		toClientSearch,
+		type ClientSearchItem,
+		type OfferItem
+	} from '#lib/listings/client-searches.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
@@ -56,6 +63,10 @@
 	const t = fr.properties;
 	const id = $derived(page.params.id ?? '');
 	const role = $derived(organizations.active?.role);
+	const matchingSearches = (unitId: string) => {
+		const offer = unitOffers.find((o) => o.offer.unitId === unitId);
+		return offer ? searchesMatchingUnit(offer, clientSearches).length : 0;
+	};
 	const landlord = $derived(organizations.active?.type === 'landlord');
 	const canManage = $derived(can(role, 'property.manage'));
 	const canAssign = $derived(can(role, 'unit.assign') && !landlord);
@@ -67,6 +78,9 @@
 	let property = $state<PropertyView | null>(null);
 	let loaded = $state(false);
 	let units = $state<UnitView[]>([]);
+	// Lot 12 bis : recherches de clients en cours qui correspondent à chaque unité disponible.
+	let clientSearches = $state<ClientSearchItem[]>([]);
+	let unitOffers = $state<OfferItem[]>([]);
 	let media = $state<MediaView[]>([]);
 	let documents = $state<DocumentView[]>([]);
 	let owner = $state<OwnerView | null>(null);
@@ -124,7 +138,24 @@
 		const org = organizations.activeId;
 		const onError = (error: Error) => (message = messageOf(error));
 		void photoQueue.start();
+		const today = toIsoDate();
 		const stops = [
+			...(can(role, 'client_search.read')
+				? [
+						sync.watch<Record<string, unknown>>(
+							LOCAL_QUERIES.clientSearches,
+							[org],
+							(rows) => (clientSearches = rows.map(toClientSearch)),
+							onError
+						),
+						sync.watch<Record<string, unknown>>(
+							LOCAL_QUERIES.clientSearchUnits,
+							[org],
+							(rows) => (unitOffers = rentOffersFrom(rows, today).filter((o) => o.offer.propertyId === id)),
+							onError
+						)
+					]
+				: []),
 			sync.watch<Record<string, unknown>>(
 				LOCAL_QUERIES.property,
 				[org, id],
@@ -303,6 +334,14 @@
 								<p class="text-base text-muted-foreground">
 									{t.unitTypes[u.type]}{rooms(u) ? ` · ${rooms(u)}` : ''}{u.rent !== null ? ` · ${formatFcfa(u.rent)}` : ''}
 								</p>
+								{#if matchingSearches(u.id) > 0}
+									<a
+										class="mt-1 inline-flex min-h-11 items-center gap-2 text-base font-medium text-primary underline-offset-2 hover:underline"
+										href={resolve('/app/recherches-clients')}
+										data-testid="recherches-correspondantes"
+										><UserSearch class="size-5" aria-hidden="true" />{fr.clientSearches.unitBadge(matchingSearches(u.id))}</a
+									>
+								{/if}
 								{#if u.technicalReason}
 									<p class="text-sm text-muted-foreground">
 										{u.technicalReason}{u.technicalExpectedOn ? ` · ${formatDate(u.technicalExpectedOn)}` : ''}

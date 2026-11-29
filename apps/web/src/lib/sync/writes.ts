@@ -8,6 +8,7 @@ import type { PowerSyncDatabase } from '@powersync/web';
 import type { UpdateOrganizationOutput as OrganizationSettings } from '@ziga/shared/organizations';
 import { newId } from '@ziga/shared/ids';
 import type { ManualLeadData, UpdateLeadData } from '@ziga/shared/listings';
+import type { ClientSearchCreateData, ClientSearchUpdateData } from '@ziga/shared/search-match';
 import type { ExpenseData } from '@ziga/shared/expenses';
 import type { CreateInspectionData, InspectionItemData, UpdateInspectionItemData } from '@ziga/shared/exit-schemas';
 import type { PaymentEntryData } from '@ziga/shared/payments';
@@ -760,6 +761,50 @@ export async function checkInspection(
 			party === 'organization' ? { organization_signed_at: at.toISOString() } : { tenant_signed_at: at.toISOString() }
 		)
 	);
+}
+
+/**
+ * Lot 12 bis : recherche d'un client notée sur l'appareil, hors connexion compris ; elle naît « en cours ». Seules les
+ * colonnes acceptées depuis l'appareil sont écrites (client-searches.sync.ts) : l'auteur et les dates sont ceux du
+ * serveur ; un agent de terrain se la voit affecter par le serveur.
+ */
+export async function createClientSearch(db: PowerSyncDatabase, organizationId: string, s: ClientSearchCreateData): Promise<void> {
+	await db.writeTransaction((tx) =>
+		insert(tx, 'client_searches', {
+			id: s.id,
+			organization_id: organizationId,
+			criteria: JSON.stringify(s.criteria),
+			operation: s.criteria.operation,
+			name: s.name,
+			phone: s.phone,
+			lead_id: s.leadId,
+			assigned_member_id: s.assignedMemberId,
+			status: 'active',
+			contact_consent_at: s.contactConsentAt
+		})
+	);
+}
+
+/** Suivi d'une recherche : statut (passages libres, réouverture comprise), agent, mention de recontact, critères, coordonnées. */
+export async function updateClientSearch(
+	db: PowerSyncDatabase,
+	organizationId: string,
+	id: string,
+	change: ClientSearchUpdateData
+): Promise<void> {
+	const row: Record<string, unknown> = {};
+	if (change.criteria !== undefined) {
+		row.criteria = JSON.stringify(change.criteria);
+		row.operation = change.criteria.operation;
+	}
+	if (change.name !== undefined) row.name = change.name;
+	if (change.phone !== undefined) row.phone = change.phone;
+	if (change.leadId !== undefined) row.lead_id = change.leadId;
+	if (change.assignedMemberId !== undefined) row.assigned_member_id = change.assignedMemberId;
+	if (change.status !== undefined) row.status = change.status;
+	if (change.contactConsentAt !== undefined) row.contact_consent_at = change.contactConsentAt;
+	if (!Object.keys(row).length) return;
+	await db.writeTransaction((tx) => update(tx, 'client_searches', id, organizationId, row));
 }
 
 /**

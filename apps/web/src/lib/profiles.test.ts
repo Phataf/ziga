@@ -51,6 +51,7 @@ describe('navigation par profil (docs/UX.md §2)', () => {
 			'Contrats',
 			'Annonces',
 			'Prospects',
+			'Recherches clients',
 			'À valider',
 			'Équipe',
 			'Import Excel'
@@ -62,6 +63,14 @@ describe('navigation par profil (docs/UX.md §2)', () => {
 		const roles = ['director', 'manager', 'viewer', 'landlord', 'field_agent'] as const;
 		expect(roles.map((r) => has(r, '/app/annonces'))).toEqual([true, true, true, true, false]);
 		expect(roles.map((r) => has(r, '/app/prospects'))).toEqual([true, true, false, true, true]);
+	});
+
+	it('lot 12 bis : « Recherches clients » pour tous les profils d’organisation ; « Demandes de recherche » au back-office', () => {
+		const has = (id: keyof typeof profiles, href: string) => profiles[id].nav.some((i) => i.href === href);
+		const roles = ['director', 'manager', 'viewer', 'landlord', 'field_agent'] as const;
+		expect(roles.map((r) => has(r, '/app/recherches-clients'))).toEqual([true, true, true, true, true]);
+		expect([has('owner', '/app/recherches-clients'), has('tenant', '/app/recherches-clients')]).toEqual([false, false]);
+		expect(has('admin', '/admin/demandes')).toBe(true);
 	});
 
 	it('lot 10 bis : « Préavis et sorties » pour tous les profils d’organisation, l’agent de terrain compris (états des lieux de ses unités)', () => {
