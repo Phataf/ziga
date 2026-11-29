@@ -45,10 +45,14 @@ export const refreshTokens = pgTable('refresh_tokens', {
 export const otpCodes = pgTable('otp_codes', {
 	id: uuid('id').primaryKey(),
 	phone: text('phone').notNull(),
-	purpose: text('purpose', { enum: ['verify_phone', 'reset_password', 'change_phone', 'link_record'] }).notNull(),
+	purpose: text('purpose', {
+		enum: ['verify_phone', 'reset_password', 'change_phone', 'link_record', 'search_request', 'find_requests']
+	}).notNull(),
 	userId: uuid('user_id'),
 	/** Lot 10 ter : le lien visé par un code de liaison (au numéro de la fiche). */
 	personLinkId: uuid('person_link_id'),
+	/** Lot 12 bis : la demande de recherche confirmée par un code `search_request` (sans compte). */
+	searchRequestId: uuid('search_request_id'),
 	codeHash: bytea('code_hash').notNull(),
 	expiresAt: tstz('expires_at').notNull(),
 	attempts: integer('attempts').notNull().default(0),

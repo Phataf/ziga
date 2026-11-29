@@ -106,6 +106,22 @@ export const FEATURE_CATALOG = [
 		plans: []
 	},
 	{
+		key: 'listings.search_alerts',
+		label: 'Demandes de recherche des visiteurs et alertes (D31, lot 12 bis)',
+		planBound: false,
+		requires: [],
+		defaultMode: 'enabled',
+		plans: []
+	},
+	{
+		key: 'leads.client_searches',
+		label: 'Recherches des clients d’une organisation, comparées à ses logements (D31, lot 12 bis)',
+		planBound: false,
+		requires: [],
+		defaultMode: 'enabled',
+		plans: []
+	},
+	{
 		key: 'collections.reminders_whatsapp_link',
 		label: 'Relances par lien WhatsApp pré-rempli',
 		planBound: false,

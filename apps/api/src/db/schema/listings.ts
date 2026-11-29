@@ -13,6 +13,7 @@ import type {
 	LocationPrecision,
 	SuspensionReason
 } from '@ziga/shared/listings';
+import type { ClientSearchStatus, SearchCriteria } from '@ziga/shared/search-match';
 import { bigint, boolean, date, doublePrecision, integer, jsonb, pgTable, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const tstz = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
@@ -127,4 +128,24 @@ export const listingChanges = pgTable('listing_changes', {
 	reason: text('reason').notNull(),
 	createdAt: tstz('created_at').notNull(),
 	processedAt: tstz('processed_at')
+});
+
+/**
+ * Lot 12 bis (migration 0032) : recherches des clients d'une organisation (D31), synchronisées par PowerSync, comparées
+ * sur l'appareil aux seuls logements de l'organisation. Jamais supprimées.
+ */
+export const clientSearches = pgTable('client_searches', {
+	id: uuid('id').primaryKey(),
+	organizationId: uuid('organization_id').notNull(),
+	criteria: jsonb('criteria').$type<SearchCriteria>().notNull(),
+	operation: text('operation').$type<ListingOperation>().notNull(),
+	name: text('name').notNull(),
+	phone: text('phone'),
+	leadId: uuid('lead_id'),
+	assignedMemberId: uuid('assigned_member_id'),
+	status: text('status').$type<ClientSearchStatus>().notNull(),
+	contactConsentAt: tstz('contact_consent_at'),
+	createdBy: uuid('created_by').notNull(),
+	createdAt: tstz('created_at').notNull().defaultNow(),
+	updatedAt: tstz('updated_at').notNull().defaultNow()
 });

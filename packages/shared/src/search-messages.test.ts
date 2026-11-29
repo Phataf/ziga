@@ -85,7 +85,8 @@ describe('textes SMS (à relire par le porteur)', () => {
 				links
 			})
 		).toBe(
-			'Ziga : 3 logements pour votre recherche (Ouaga 2000 +1, 2 ch., 100 000 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop'
+			// « et autres » (relecture du porteur) : 163 caractères avec les chambres, donc le résumé suivant, sans elles.
+			'Ziga : 3 logements pour votre recherche (Ouaga 2000 et autres, 100 000 FCFA max). Voir : ziga.com/d/Ab3dEf6hIj9lMn0p Stop : ziga.com/d/Ab3dEf6hIj9lMn0p/stop'
 		);
 		expect(
 			alertSms({ count: 2, similarOnly: true, operation: 'rent', placeNames: ['Ouaga 2000'], bedroomsMin: null, budgetMax: 100_000, links })

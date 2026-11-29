@@ -47,6 +47,11 @@ const RESTRICTED_IMPORTS = {
 		group: ['**/db/schema/person-links', '**/db/schema/person-links.js'],
 		message: 'Liens entre fiches et comptes : passer par le service du module organizations (lot 10 ter).'
 	},
+	searchRequests: {
+		group: ['**/db/schema/search-requests', '**/db/schema/search-requests.js'],
+		message:
+			'Demandes de recherche de la vitrine (tables de plateforme, D31) : réservées au sous-domaine modules/listings/search-requests (lot 12 bis).'
+	},
 	listings: {
 		group: ['**/db/schema/listings', '**/db/schema/listings.js'],
 		message: 'Annonces, prospects et vitrine : passer par les services du module listings (lot 12).'
@@ -109,7 +114,8 @@ export default ts.config(
 			'payments',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -125,7 +131,8 @@ export default ts.config(
 			'payments',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -141,7 +148,8 @@ export default ts.config(
 			'payments',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -157,7 +165,8 @@ export default ts.config(
 			'payments',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -173,7 +182,8 @@ export default ts.config(
 			'payments',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -189,7 +199,8 @@ export default ts.config(
 			'payments',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -205,7 +216,8 @@ export default ts.config(
 			'payments',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -221,7 +233,8 @@ export default ts.config(
 			'leases',
 			'collections',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -237,7 +250,8 @@ export default ts.config(
 			'leases',
 			'payments',
 			'personLinks',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -253,7 +267,8 @@ export default ts.config(
 			'leases',
 			'payments',
 			'collections',
-			'listings'
+			'listings',
+			'searchRequests'
 		)
 	},
 	{
@@ -263,6 +278,23 @@ export default ts.config(
 	{
 		// Le module listings détient les annonces, les prospects et la vitrine (lot 12) ; les autres règles d'import restent.
 		files: ['apps/api/src/modules/listings/**/*.ts'],
+		rules: restrictImports(
+			'features',
+			'admin',
+			'sync',
+			'owners',
+			'properties',
+			'documents',
+			'leases',
+			'payments',
+			'collections',
+			'personLinks',
+			'searchRequests'
+		)
+	},
+	{
+		// Lot 12 bis : seul le sous-domaine des demandes de recherche lit et écrit leurs tables de plateforme.
+		files: ['apps/api/src/modules/listings/search-requests/**/*.ts'],
 		rules: restrictImports(
 			'features',
 			'admin',

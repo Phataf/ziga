@@ -2063,6 +2063,63 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - `privacy.test.ts` (web) : consentement et politique alignés sur les durées des réglages.
 - **Interrupteurs** `listings.search_alerts` et `leads.client_searches` : déplacés à l'étape 2, avec leur migration, parce que la base et les tests comptent les fonctionnalités du catalogue.
 
+### Relecture des textes par le porteur (29/11/2026)
+- **Validés tels quels** :
+  - les SMS de code, d'alerte, d'achat, de reconfirmation et de lien renvoyé ;
+  - la notification du navigateur ;
+  - le consentement, en version 1.
+- **Retouches** :
+  - plusieurs lieux : « Ouaga 2000 et autres » au lieu de « Ouaga 2000 +1 », qui pouvait se lire comme un indicatif ou « une chambre de plus ». Le contrôle des 160 caractères et le raccourcissement prévu sont gardés : avec « et autres », un résumé complet peut dépasser, et les chambres tombent alors ;
+  - consentement : « quand un logement ou un bien correspond à ma recherche », pour couvrir l'achat.
+- **Adresse de contact** de `/confidentialite` : confidentialite@ziga.com. Créer la boîte et désigner qui la lit est ajouté au lot 13 dans `docs/LOTS.md`.
+- **Les quatre choix par défaut sont validés** :
+  - le budget se compare au loyer affiché, seul ;
+  - pour un achat, les chambres se comptent sur le bien entier ;
+  - la reconfirmation est hors du plafond mensuel de 8, mais reste à un message par jour au plus et hors des heures de silence ;
+  - une demande est rattachée automatiquement au compte qui a le même numéro vérifié.
+- **Coût des SMS** : l'estimation repart de zéro. À l'étape 5, deux scénarios détaillés (codes, alertes, reconfirmations, liens renvoyés), à 25 FCFA par SMS, prix à confirmer au lot 13 :
+  - pilote : 300 demandes confirmées dans le mois ;
+  - après le lancement : 1 000 demandes confirmées dans le mois ;
+  - pour chacun, le cas moyen et le cas plafond (8 alertes par demande).
+- **CI** : #84 a été fusionnée avant la fin de ses vérifications. Le correctif des délais des tests de propriété (`ea3b805`) en fait partie ; la CI de `main` est contrôlée après la fusion.
+
+### Étape 2 : migration 0032, protection des tables de plateforme, `client_searches`
+- **Tables de plateforme** (sans `organization_id`) : `search_requests`, `search_request_tokens` (jeton haché, 32 octets), `search_alert_matches` (unique par demande, annonce et tour ; tour 1 seulement après une baisse de prix), `search_alert_messages`, `search_push_subscriptions`, `search_alert_events` (file durable).
+- **Réglages** : `search_alert_settings`, une seule ligne, valeurs par défaut de `SEARCH_ALERT_DEFAULTS` ; lisibles par l'API, modifiables par le back-office seul.
+- **Protection** (`enable_platform_rls`) :
+  - RLS activée et **forcée** ;
+  - `app_api` seulement dans la portée `app.platform_scope = 'search'` **et** hors de tout contexte d'organisation (`app.organization_id` vide) : même la portée fixée, une transaction d'organisation ne voit rien ;
+  - le propriétaire du schéma garde l'accès, pour les fonctions `SECURITY DEFINER` ;
+  - `app_admin` n'a aucun droit et passe par quatre fonctions dédiées : recherche par numéro, arrêt, renvoi du lien, chiffres agrégés sans donnée personnelle ;
+  - `app_sync` n'a aucun droit, rien n'est publié vers PowerSync.
+- **Droits réduits** :
+  - une demande ne se supprime qu'en attente de confirmation ;
+  - messages en ajout seul, seuls `status`, `sent_at` et `error` se notent ;
+  - jetons : seule la révocation se note ; abonnements : seule l'expiration ;
+  - la file n'est écrite que par la base ; l'API marque seulement `processed_at`.
+- **Règles en base** :
+  - mobiles +226 des séries 0, 5, 6 et 7 ;
+  - transitions de statut ;
+  - trois demandes actives ou en pause par numéro, d'après le réglage ;
+  - une demande anonymisée n'a plus ni nom, ni numéro, ni compte, et ne change plus.
+- **Déclencheurs** sur `showcase_listings` : une ligne visible insérée (publication, ou remise en ligne à la main), une baisse de prix d'une ligne visible, une ligne retirée. Le retour de l'interrupteur (ligne masquée, puis visible de nouveau) ne déclenche rien (réponse 9). Un `pg_notify` sert de réveil.
+- **Autres changements** :
+  - `leads.source` accepte `search_alert` : le prospect naît sans membre auteur et vise une annonce ;
+  - `otp_codes` accepte les motifs `search_request` (lié à sa demande) et `find_requests` ;
+  - interrupteurs `listings.search_alerts` et `leads.client_searches` ouverts au lancement, hors formules, au catalogue et en base.
+- **`client_searches`** :
+  - RLS par organisation ; clés composites vers le prospect, l'agent affecté et l'auteur ;
+  - statuts `active`, `found`, `abandoned` ; organisation et auteur figés ; jamais supprimée ;
+  - publiée vers PowerSync : direction, gestion et lecture voient toutes les recherches, l'agent de terrain celles qui lui sont affectées.
+- **Frontière de code** :
+  - le schéma `db/schema/search-requests.ts` est réservé à `modules/listings/search-requests/` (ESLint et `architecture.test.ts`) ;
+  - `client_searches` est réservée au module `listings`.
+- **Tests (écrits d'abord en rouge)** :
+  - `search-requests-db.int.test.ts` (17 tests), `client-searches-db.int.test.ts` (accès croisé A/B : lire, modifier, créer, référencer un prospect ou un agent) et `migration-0032.int.test.ts` (base du lot 12 remplie, file vide après migration, baisse de prix ensuite) ;
+  - `sync.int.test.ts` : `client_searches` publiée ; les sept tables de demande et de réglages illisibles par `app_sync` ;
+  - catalogue à 19 clés (`features.test.ts`, `features.int.test.ts`).
+- **Écart** : le parcours PowerSync de bout en bout de `client_searches` (A ne reçoit rien de B) entre à l'étape 3c, avec les routes qui créent ces recherches.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.

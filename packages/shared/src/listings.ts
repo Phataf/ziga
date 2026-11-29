@@ -750,7 +750,8 @@ export const publishListingSchema = z.strictObject({ phoneVisible: z.boolean().o
 
 // ---------------------------------------------------------------- prospects
 
-export const LEAD_SOURCES = ['form', 'whatsapp', 'call'] as const;
+/** `search_alert` : « Ça m'intéresse » sur une annonce signalée à une demande de recherche (lot 12 bis, D31). */
+export const LEAD_SOURCES = ['form', 'whatsapp', 'call', 'search_alert'] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
 export const LEAD_STATUSES = ['new', 'contacted', 'visit_planned', 'no_follow_up', 'converted'] as const;

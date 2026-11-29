@@ -3104,7 +3104,7 @@ export const fr = {
 			no_follow_up: 'Sans suite',
 			converted: 'Converti'
 		},
-		sources: { form: 'Formulaire de la vitrine', whatsapp: 'WhatsApp', call: 'Appel' },
+		sources: { form: 'Formulaire de la vitrine', whatsapp: 'WhatsApp', call: 'Appel', search_alert: 'Demande de recherche' },
 		received: (date: string) => `Reçu le ${date}`,
 		noListing: 'Sans annonce',
 		listing: 'Annonce',
@@ -3167,7 +3167,7 @@ export const fr = {
 	 */
 	searchRequest: {
 		consent: (stoppedDays: number) =>
-			`J’accepte que Ziga m’écrive par SMS, ou par notification si je l’active, quand un logement correspond à ma recherche : un message par jour au plus, et tous les 90 jours une question pour savoir si je cherche toujours. Chaque message contient un lien pour tout arrêter. Mon numéro n’est transmis à une agence ou à un propriétaire que si je clique « Ça m’intéresse » sur une de ses annonces. Mon numéro est effacé ${stoppedDays} jours après l’arrêt de mes demandes.`,
+			`J’accepte que Ziga m’écrive par SMS, ou par notification si je l’active, quand un logement ou un bien correspond à ma recherche : un message par jour au plus, et tous les 90 jours une question pour savoir si je cherche toujours. Chaque message contient un lien pour tout arrêter. Mon numéro n’est transmis à une agence ou à un propriétaire que si je clique « Ça m’intéresse » sur une de ses annonces. Mon numéro est effacé ${stoppedDays} jours après l’arrêt de mes demandes.`,
 		privacyLink: 'Politique de confidentialité'
 	},
 	/**
@@ -3216,7 +3216,7 @@ export const fr = {
 			}
 		],
 		contactTitle: 'Nous écrire',
-		contact: 'Pour toute question sur vos informations, ou pour les faire effacer : [adresse de contact à confirmer par le porteur].',
+		contact: 'Pour toute question sur vos informations, ou pour les faire effacer : confidentialite@ziga.com.',
 		metaDescription:
 			'Ce que Ziga garde de vous quand vous utilisez la vitrine, pourquoi, qui le voit, combien de temps, et comment tout arrêter.',
 		footerLink: 'Confidentialité'
