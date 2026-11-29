@@ -235,6 +235,29 @@ export const LOCAL_QUERIES = {
 	/** Photos choisies d'une annonce, dans l'ordre d'affichage. */
 	listingPhotos: `SELECT * FROM listing_photos WHERE organization_id = ? AND listing_id = ? ORDER BY position, id`,
 	/** Prospects que la personne reçoit, avec le titre de leur annonce, les plus récents d'abord. */
+	/** Lot 12 bis : recherches des clients (agent de terrain : celles qui lui sont affectées, par les règles de synchronisation). */
+	clientSearches: `SELECT * FROM client_searches WHERE organization_id = ? ORDER BY updated_at DESC, id DESC`,
+	clientSearch: `SELECT * FROM client_searches WHERE organization_id = ? AND id = ?`,
+	/** Unités proposées aux recherches de location : état, baux, fin de préavis, lieu, annonce vivante de l'unité. */
+	clientSearchUnits: `SELECT u.*, ${LEASE_SIGNALS}, p.commune_id, p.neighborhood_id, p.name AS property_name, nb.name AS neighborhood_name,
+		(SELECT max(n.notice_ends_on) FROM lease_notices n JOIN leases l ON l.organization_id = n.organization_id AND l.id = n.lease_id
+			WHERE n.organization_id = u.organization_id AND l.unit_id = u.id AND l.status = 'notice' AND n.status = 'recorded') AS notice_ends_on,
+		li.title AS listing_title, li.reference AS listing_reference, li.visibility AS listing_visibility
+		FROM units u JOIN properties p ON p.organization_id = u.organization_id AND p.id = u.property_id
+		LEFT JOIN neighborhoods nb ON nb.id = p.neighborhood_id
+		LEFT JOIN listings li ON li.organization_id = u.organization_id AND li.unit_id = u.id AND li.operation = 'rent' AND li.visibility != 'archived'
+		WHERE u.organization_id = ?`,
+	/** Biens proposés aux recherches d'achat : mandats de vente du bien entier, prix de l'annonce de vente, chambres du bien. */
+	clientSearchSaleProperties: `SELECT p.*, nb.name AS neighborhood_name,
+		(SELECT coalesce(sum(u.bedrooms), 0) FROM units u WHERE u.organization_id = p.organization_id AND u.property_id = p.id
+			AND u.record_status != 'archived') AS bedrooms_total,
+		(SELECT json_group_array(json_object('status', m.status, 'starts_on', m.starts_on, 'ends_on', m.ends_on)) FROM mandate_scopes sc
+			JOIN mandates m ON m.organization_id = sc.organization_id AND m.id = sc.mandate_id
+			WHERE sc.organization_id = p.organization_id AND sc.property_id = p.id AND sc.unit_id IS NULL AND m.type = 'sale') AS sale_mandates,
+		li.price AS sale_price, li.title AS listing_title, li.reference AS listing_reference, li.visibility AS listing_visibility
+		FROM properties p LEFT JOIN neighborhoods nb ON nb.id = p.neighborhood_id
+		LEFT JOIN listings li ON li.organization_id = p.organization_id AND li.property_id = p.id AND li.operation = 'sale' AND li.visibility != 'archived'
+		WHERE p.organization_id = ?`,
 	leads: `SELECT d.*, l.title AS listing_title, l.reference AS listing_reference FROM leads d
 		LEFT JOIN listings l ON l.organization_id = d.organization_id AND l.id = d.listing_id
 		WHERE d.organization_id = ? ORDER BY d.created_at DESC, d.id DESC`,

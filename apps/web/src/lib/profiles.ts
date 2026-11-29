@@ -22,6 +22,8 @@ import {
 	MapPin,
 	Megaphone,
 	MessageSquareText,
+	UserSearch,
+	BellRing,
 	Receipt,
 	ScrollText,
 	Settings,
@@ -110,6 +112,8 @@ function agencyNav(opts: { team: boolean; settings: boolean; contracts: boolean;
 		// Lot 12 : annonces (le profil lecture les consulte) ; prospects, jamais pour le profil lecture (réponse Q5).
 		item({ path: 'app/annonces', label: n.listings, icon: Megaphone, section: s.management }),
 		...(opts.leads ? [item({ path: 'app/prospects', label: n.leads, icon: MessageSquareText, section: s.management })] : []),
+		// Lot 12 bis : recherches des clients (le profil lecture les consulte).
+		item({ path: 'app/recherches-clients', label: n.clientSearches, icon: UserSearch, section: s.management }),
 		item({ path: 'app/a-valider', label: n.toValidate, icon: ClipboardCheck, section: s.control }),
 		...organizationItems(opts, s.agency),
 		// Lot 11 : import Excel, direction et gestion (`import.run`).
@@ -155,6 +159,8 @@ export const profiles: Record<ProfileId, Profile> = {
 			item({ path: 'app/sorties', label: n.exits, short: n.exitsShort, icon: LogOut, section: s.field }),
 			// Lot 12 : les prospects qui lui sont affectés (réponse Q5).
 			item({ path: 'app/prospects', label: n.leads, icon: MessageSquareText, section: s.field }),
+			// Lot 12 bis : les recherches de clients qui lui sont affectées.
+			item({ path: 'app/recherches-clients', label: n.clientSearches, icon: UserSearch, section: s.field }),
 			plus('app')
 		]
 	},
@@ -176,6 +182,7 @@ export const profiles: Record<ProfileId, Profile> = {
 			// Lot 12 : ses annonces et les personnes intéressées.
 			item({ path: 'app/annonces', label: n.listings, icon: Megaphone, section: s.myHomes }),
 			item({ path: 'app/prospects', label: n.leads, icon: MessageSquareText, section: s.myHomes }),
+			item({ path: 'app/recherches-clients', label: n.clientSearches, icon: UserSearch, section: s.myHomes }),
 			// Le bailleur est directeur de son organisation : ses paramètres (logo des reçus) et son journal.
 			...organizationItems({ team: false, settings: true }, s.myHomes),
 			item({ path: 'app/import', label: n.imports, icon: FileSpreadsheet, section: s.myHomes }),
@@ -259,6 +266,8 @@ export const profiles: Record<ProfileId, Profile> = {
 			item({ path: 'admin/quartiers', label: n.neighborhoods, icon: MapPin, section: s.platform }),
 			item({ path: 'admin/journal', label: n.journal, icon: ScrollText, section: s.control }),
 			item({ path: 'admin/assistance', label: n.support, icon: LifeBuoy, section: s.control }),
+			// Lot 12 bis : réglages des alertes, chiffres du mois, assistance aux visiteurs.
+			item({ path: 'admin/demandes', label: n.searchRequests, icon: BellRing, section: s.control }),
 			plus('admin')
 		]
 	}

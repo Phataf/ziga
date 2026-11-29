@@ -43,6 +43,7 @@ const cases: Case[] = [
 			'Contrats',
 			'Annonces',
 			'Prospects',
+			'Recherches clients',
 			'À valider',
 			'Équipe',
 			'Paramètres de l’organisation',
@@ -69,6 +70,7 @@ const cases: Case[] = [
 			'Contrats',
 			'Annonces',
 			'Prospects',
+			'Recherches clients',
 			'À valider',
 			'Équipe',
 			'Import Excel'
@@ -80,7 +82,7 @@ const cases: Case[] = [
 		account: 'fieldAgent',
 		path: '/app',
 		tabs: ['Tournée', 'Biens', 'Encaissements', 'Plus'],
-		menu: ['Ma tournée', 'Mes biens', 'Mes encaissements', 'Retards', 'Préavis et sorties', 'Prospects'],
+		menu: ['Ma tournée', 'Mes biens', 'Mes encaissements', 'Retards', 'Préavis et sorties', 'Prospects', 'Recherches clients'],
 		sections: ['Terrain']
 	},
 	{
@@ -99,6 +101,7 @@ const cases: Case[] = [
 			'Dépenses',
 			'Relevés propriétaires',
 			'Annonces',
+			'Recherches clients',
 			'À valider'
 		],
 		sections: ['Pilotage', 'Gestion', 'Contrôle']
@@ -120,6 +123,7 @@ const cases: Case[] = [
 			'Dépenses',
 			'Annonces',
 			'Prospects',
+			'Recherches clients',
 			'Paramètres de l’organisation',
 			'Journal',
 			'Import Excel'
@@ -147,7 +151,16 @@ const cases: Case[] = [
 		account: 'admin',
 		path: '/admin',
 		tabs: ['Organisations', 'Abonnements', 'Fonctionnalités', 'Plus'],
-		menu: ['Organisations', 'Personnes', 'Formules et abonnements', 'Fonctionnalités', 'Quartiers', 'Journal', 'Accès d’assistance'],
+		menu: [
+			'Organisations',
+			'Personnes',
+			'Formules et abonnements',
+			'Fonctionnalités',
+			'Quartiers',
+			'Journal',
+			'Accès d’assistance',
+			'Demandes de recherche'
+		],
 		sections: ['Plateforme', 'Contrôle']
 	}
 ];
@@ -201,6 +214,7 @@ test.describe('Téléphone (360 × 800)', () => {
 			'Contrats',
 			'Annonces',
 			'Prospects',
+			'Recherches clients',
 			'À valider',
 			'Équipe',
 			'Paramètres de l’organisation',

@@ -8,6 +8,9 @@
 	import type { MeResponse } from '@ziga/shared/auth';
 	import { changePasswordSchema, changePhoneSchema, updateProfileSchema } from '@ziga/shared/organizations';
 	import { formatPhone } from '@ziga/shared/phone';
+	import type { SearchRequestView } from '@ziga/shared/search-match';
+	import { searchSummaryText } from '@ziga/shared/search-messages';
+	import { onMount } from 'svelte';
 	import CodeField from '#lib/components/auth/CodeField.svelte';
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
 	import PasswordField from '#lib/components/auth/PasswordField.svelte';
@@ -117,6 +120,16 @@
 	}
 
 	const section = 'space-y-4 rounded-2xl border bg-card p-4 md:p-6';
+
+	// Lot 12 bis : « Mes demandes » de la vitrine, rattachées à mon numéro vérifié (lecture seule, en ligne).
+	const mr = fr.myRequests;
+	let myRequests = $state<SearchRequestView[] | null>(null);
+	onMount(() => {
+		auth
+			.request<SearchRequestView[]>('GET', '/me/search-requests')
+			.then((rows) => (myRequests = rows))
+			.catch(() => (myRequests = []));
+	});
 </script>
 
 <PageHeader title={t.title} subtitle={t.subtitle} back="espace" backLabel={fr.app.switchSpace} />
@@ -166,6 +179,34 @@
 				<Button type="submit" disabled={busy}>{t.confirmPhone}</Button>
 			</form>
 		{/if}
+	</section>
+
+	<section class={section} aria-labelledby="titre-demandes" data-testid="mes-demandes">
+		<h2 id="titre-demandes" class="text-lg font-semibold">{mr.title}</h2>
+		<p class="text-base text-muted-foreground">{mr.hint}</p>
+		{#if myRequests && myRequests.length}
+			<ul class="space-y-2">
+				{#each myRequests as r (r.id)}
+					<li class="space-y-1 rounded-xl border p-3" data-testid="ma-demande">
+						<p class="font-medium break-words">
+							{searchSummaryText({
+								operation: r.criteria.operation,
+								placeNames: r.placeNames,
+								bedroomsMin: r.criteria.bedroomsMin,
+								budgetMax: r.criteria.budgetMax
+							})}
+						</p>
+						<p class="text-sm text-muted-foreground">{fr.searchRequest.statuses[r.status]} · {mr.matches(r.matches.length)}</p>
+					</li>
+				{/each}
+			</ul>
+		{:else if myRequests}
+			<p class="text-base">{mr.empty}</p>
+		{/if}
+		<div class="flex flex-wrap gap-3">
+			<a class="inline-flex min-h-11 items-center text-base underline" href={resolve('/(public)/demande/retrouver')}>{mr.find}</a>
+			<a class="inline-flex min-h-11 items-center text-base underline" href={resolve('/(public)/demande')}>{mr.newRequest}</a>
+		</div>
 	</section>
 
 	<a href={resolve('espace/appareils')} class="flex min-h-14 items-center gap-3 rounded-xl border bg-card px-4 hover:bg-accent">
