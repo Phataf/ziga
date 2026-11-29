@@ -32,7 +32,8 @@ import {
 	type ShowcasePageView
 } from '@ziga/shared/listings';
 import { mediaVariantPath } from '@ziga/shared/properties';
-import { and, desc, eq, gte, lte, or, lt, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lte, or, lt, sql, type SQL } from 'drizzle-orm';
+import type { MatchCandidate } from '@ziga/shared/search-match';
 import { createHash } from 'node:crypto';
 import { AppError } from '../../common/app-error.js';
 import { APP_CONFIG } from '../../config/config.module.js';
@@ -428,5 +429,89 @@ export class ShowcaseService {
 			})
 		);
 		return { accepted: true };
+	}
+
+	// ---------------------------------------------------------------- demandes de recherche (lot 12 bis)
+	// Lectures de la seule projection publique, visible de tous : jamais une annonce masquée ni une donnée privée.
+
+	/** Annonces visibles candidates au rapprochement : même opération, communes retenues, prix plafonné (tolérance comprise). */
+	async searchCandidates(filter: {
+		operation: ListingOperation;
+		communeIds: readonly string[];
+		maxPrice: number;
+		listingIds?: readonly string[];
+	}): Promise<{ listingId: string; organizationId: string; reference: string; price: number; candidate: MatchCandidate }[]> {
+		const names = await this.placeNames();
+		const rows = await this.read((tx) =>
+			tx
+				.select()
+				.from(showcaseListings)
+				.where(
+					and(
+						eq(showcaseListings.visible, true),
+						eq(showcaseListings.operation, filter.operation),
+						inArray(showcaseListings.communeId, [...filter.communeIds]),
+						lte(showcaseListings.price, filter.maxPrice),
+						filter.listingIds ? inArray(showcaseListings.listingId, [...filter.listingIds]) : undefined
+					)
+				)
+		);
+		return rows.map((r) => ({
+			listingId: r.listingId,
+			organizationId: r.organizationId,
+			reference: r.reference,
+			price: r.price,
+			candidate: {
+				operation: r.operation,
+				communeId: r.communeId,
+				neighborhoodId: r.neighborhoodId,
+				neighborhoodName: r.neighborhoodId ? (names.neighborhoods.get(r.neighborhoodId) ?? null) : null,
+				typeKey: r.operation === 'rent' ? (r.unitType ?? '') : r.propertyType,
+				bedrooms: r.bedrooms,
+				furnished: r.furnished,
+				price: r.price,
+				availableFrom: r.availableFrom
+			}
+		}));
+	}
+
+	/** Cartes de la vitrine des annonces encore visibles, par annonce (les autres sont « Plus disponible »). */
+	async searchCards(listingIds: readonly string[]): Promise<Map<string, ShowcaseCardView>> {
+		if (!listingIds.length) return new Map();
+		const { rows, orgs } = await this.read(async (tx) => {
+			const found = await tx
+				.select()
+				.from(showcaseListings)
+				.where(and(eq(showcaseListings.visible, true), inArray(showcaseListings.listingId, [...listingIds])));
+			return { rows: found, orgs: await this.organizationsOf(tx, [...new Set(found.map((r) => r.organizationId))]) };
+		});
+		return new Map(await Promise.all(rows.map(async (r) => [r.listingId, await this.card(r, orgs.get(r.organizationId))] as const)));
+	}
+
+	/** Noms des lieux d'une demande (quartier, ou commune entière), dans l'ordre de la demande. */
+	async placeLabels(places: readonly { communeId: string; neighborhoodId: string | null }[]): Promise<string[]> {
+		const names = await this.placeNames();
+		return places.map((p) =>
+			p.neighborhoodId ? (names.neighborhoods.get(p.neighborhoodId) ?? p.communeId) : (names.communes.get(p.communeId) ?? p.communeId)
+		);
+	}
+
+	/**
+	 * « Ça m'intéresse » : l'annonce encore visible, son organisation, le formulaire de contact ouvert ou non pour elle,
+	 * et son numéro public (celui que la page de l'annonce affiche déjà), sinon null.
+	 */
+	async searchInterestTarget(listingId: string): Promise<{ organizationId: string; contactEnabled: boolean; phone: string | null } | null> {
+		const target = await this.read(async (tx) => {
+			const [r] = await tx
+				.select({ organizationId: showcaseListings.organizationId })
+				.from(showcaseListings)
+				.where(and(eq(showcaseListings.listingId, listingId), eq(showcaseListings.visible, true)))
+				.limit(1);
+			if (!r) return null;
+			const org = (await this.organizationsOf(tx, [r.organizationId])).get(r.organizationId);
+			return org && !org.suspended ? { organizationId: r.organizationId, phone: org.phone } : null;
+		});
+		if (!target) return null;
+		return { ...target, contactEnabled: await this.contactEnabled(target.organizationId) };
 	}
 }

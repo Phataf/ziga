@@ -1,3 +1,5 @@
+import { MySearchRequestsController, SearchRequestsController } from './search-requests/search-requests.controller.js';
+import { SearchRequestsService } from './search-requests/search-requests.service.js';
 import { Module } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { APP_CONFIG } from '../../config/config.module.js';
@@ -24,13 +26,21 @@ import { ShowcaseService } from './showcase.service.js';
  */
 @Module({
 	imports: [OrganizationsModule, PropertiesModule, OwnersModule, FeaturesModule, IdentityModule, SyncModule],
-	controllers: [ListingsController, ListingOgImageController, LeadsController, ShowcaseController],
+	controllers: [
+		ListingsController,
+		ListingOgImageController,
+		LeadsController,
+		ShowcaseController,
+		SearchRequestsController,
+		MySearchRequestsController
+	],
 	providers: [
 		ListingsEngine,
 		ListingsService,
 		LeadsService,
 		LeadsSyncHandlers,
 		ShowcaseService,
+		SearchRequestsService,
 		{
 			provide: CDN_PURGER,
 			inject: [APP_CONFIG, PinoLogger],

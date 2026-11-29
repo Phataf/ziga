@@ -13,7 +13,8 @@ import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { AUTH_MESSAGES, type MeResponse, type OtpPurpose, type PlatformRole, type TokenResponse } from '@ziga/shared/auth';
 import { newId } from '@ziga/shared/ids';
-import { formatPhone } from '@ziga/shared/phone';
+import { formatPhone, isBfMobile } from '@ziga/shared/phone';
+import { searchCodeSms } from '@ziga/shared/search-messages';
 import { and, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { PinoLogger } from 'nestjs-pino';
 import { AppError } from '../../common/app-error.js';
@@ -134,7 +135,13 @@ export class AuthService {
 
 	// ---------------------------------------------------------------- codes SMS
 
-	private async issueOtp(phone: string, purpose: OtpPurpose, userId?: string, personLinkId?: string): Promise<void> {
+	private async issueOtp(
+		phone: string,
+		purpose: OtpPurpose,
+		userId?: string,
+		personLinkId?: string,
+		searchRequestId?: string
+	): Promise<void> {
 		const code = newOtpCode();
 		const now = new Date();
 		await this.db.transaction(async (tx) => {
@@ -142,7 +149,17 @@ export class AuthService {
 			await tx
 				.update(otpCodes)
 				.set({ consumedAt: now })
-				.where(and(eq(otpCodes.phone, phone), eq(otpCodes.purpose, purpose), isNull(otpCodes.consumedAt)));
+				.where(
+					and(
+						eq(otpCodes.phone, phone),
+						eq(otpCodes.purpose, purpose),
+						isNull(otpCodes.consumedAt),
+						// Lot 12 bis : un code par demande (un numéro peut avoir plusieurs demandes en attente).
+						purpose === 'search_request'
+							? eq(otpCodes.searchRequestId, searchRequestId ?? '00000000-0000-0000-0000-000000000000')
+							: undefined
+					)
+				);
 			await tx.insert(otpCodes).values({
 				id: newId(),
 				phone,
@@ -150,15 +167,29 @@ export class AuthService {
 				// Changement de numéro et liaison d'une fiche : le code est lié à la personne qui l'a demandé (et au lien).
 				userId: purpose === 'change_phone' || purpose === 'link_record' ? userId : null,
 				personLinkId: purpose === 'link_record' ? personLinkId : null,
+				searchRequestId: purpose === 'search_request' ? searchRequestId : null,
 				codeHash: hashOtp(this.otpSecret, phone, code),
 				expiresAt: new Date(now.getTime() + this.config.OTP_TTL_MINUTES * MINUTE)
 			});
 		});
-		await this.sms.send(phone, AUTH_MESSAGES.codeSms(code));
+		const text =
+			purpose === 'search_request'
+				? searchCodeSms(code, 'confirm')
+				: purpose === 'find_requests'
+					? searchCodeSms(code, 'find')
+					: AUTH_MESSAGES.codeSms(code);
+		await this.sms.send(phone, text);
 	}
 
 	/** Vérifie et consomme un code : 5 essais au plus, 10 minutes, usage unique. */
-	private async consumeOtp(phone: string, purpose: OtpPurpose, code: string, userId?: string, personLinkId?: string): Promise<boolean> {
+	private async consumeOtp(
+		phone: string,
+		purpose: OtpPurpose,
+		code: string,
+		userId?: string,
+		personLinkId?: string,
+		searchRequestId?: string
+	): Promise<boolean> {
 		return this.db.transaction(async (tx) => {
 			const [otp] = await tx
 				.select()
@@ -171,7 +202,10 @@ export class AuthService {
 						purpose === 'change_phone' || purpose === 'link_record'
 							? eq(otpCodes.userId, userId ?? '00000000-0000-0000-0000-000000000000')
 							: undefined,
-						purpose === 'link_record' ? eq(otpCodes.personLinkId, personLinkId ?? '00000000-0000-0000-0000-000000000000') : undefined
+						purpose === 'link_record' ? eq(otpCodes.personLinkId, personLinkId ?? '00000000-0000-0000-0000-000000000000') : undefined,
+						purpose === 'search_request'
+							? eq(otpCodes.searchRequestId, searchRequestId ?? '00000000-0000-0000-0000-000000000000')
+							: undefined
 					)
 				)
 				.orderBy(desc(otpCodes.createdAt))
@@ -203,6 +237,62 @@ export class AuthService {
 	async consumeLinkCode(userId: string, phone: string, personLinkId: string, code: string, ip: string): Promise<boolean> {
 		await this.limitIp(ip);
 		return this.consumeOtp(phone, 'link_record', code, userId, personLinkId);
+	}
+
+	/**
+	 * Lot 12 bis : code d'une demande de recherche de la vitrine (sans compte), ou pour « Retrouver mes demandes ».
+	 * Contre la fraude aux SMS (réponses 1 et 2) : mobiles du Burkina seulement ; mêmes limites que les autres codes (par
+	 * adresse IP, par numéro) ; plafond global de codes `search_request` par heure sur la plateforme, réglable dans le
+	 * back-office (`globalPerHour`) ; une fois atteint, refus et alerte dans les journaux.
+	 */
+	async sendSearchCode(input: {
+		phone: string;
+		purpose: 'search_request' | 'find_requests';
+		searchRequestId?: string;
+		globalPerHour: number;
+		ip: string;
+	}): Promise<void> {
+		if (!isBfMobile(input.phone)) throw new AppError('BF_MOBILE_REQUIRED', 'Un numéro mobile du Burkina (+226) est demandé.', 400);
+		await this.limitIp(input.ip);
+		await this.limitSms(input.phone);
+		if (input.purpose === 'search_request') {
+			const g = await this.throttle.hit('ziga:auth:search-codes:global', input.globalPerHour, 60 * MINUTE);
+			if (!g.allowed) {
+				this.logger.error(
+					{ event: 'search_codes_ceiling', limitPerHour: input.globalPerHour, retryAfterSeconds: g.retryAfterSeconds },
+					'Plafond global des codes de demande de recherche atteint : envois suspendus jusqu’à la fin de l’heure'
+				);
+				throw new AppError(
+					'SEARCH_CODES_SATURATED',
+					'Le service est très demandé en ce moment : réessayez dans quelques minutes.',
+					503,
+					{ retryAfter: g.retryAfterSeconds },
+					{ 'Retry-After': String(g.retryAfterSeconds) }
+				);
+			}
+		}
+		await this.issueOtp(input.phone, input.purpose, undefined, undefined, input.searchRequestId);
+	}
+
+	/**
+	 * Lot 12 bis : compte actif dont le numéro est vérifié, pour rattacher automatiquement les demandes de recherche du
+	 * même numéro (choix validé par le porteur). Rien n'est rattaché sans numéro vérifié.
+	 */
+	async verifiedUserIdByPhone(phone: string): Promise<string | null> {
+		const user = await this.userByPhone(phone);
+		return user && user.status === 'active' && user.phoneVerifiedAt ? user.id : null;
+	}
+
+	/** Vérifie et consomme un code de demande : 5 essais au plus, 10 minutes, usage unique. */
+	async consumeSearchCode(input: {
+		phone: string;
+		purpose: 'search_request' | 'find_requests';
+		searchRequestId?: string;
+		code: string;
+		ip: string;
+	}): Promise<boolean> {
+		await this.limitIp(input.ip);
+		return this.consumeOtp(input.phone, input.purpose, input.code, undefined, undefined, input.searchRequestId);
 	}
 
 	// ---------------------------------------------------------------- sessions

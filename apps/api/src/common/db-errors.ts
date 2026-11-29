@@ -5,6 +5,13 @@
 import { AppError } from './app-error.js';
 
 const RULES: Record<string, { status: number; message: string }> = {
+	// Lot 12 bis : demandes de recherche et recherches des clients.
+	SEARCH_REQUEST_LIMIT: { status: 409, message: 'Trois demandes au plus par numéro : arrêtez-en une pour en laisser une nouvelle.' },
+	SEARCH_REQUEST_TRANSITION: { status: 409, message: 'Cette action n’est pas possible pour cette demande.' },
+	SEARCH_REQUEST_BORN_PENDING: { status: 409, message: 'Une demande naît en attente de confirmation.' },
+	SEARCH_REQUEST_IMMUTABLE: { status: 409, message: 'Le numéro d’une demande ne change pas.' },
+	SEARCH_REQUEST_ANONYMIZED: { status: 409, message: 'Cette demande a été effacée.' },
+	CLIENT_SEARCH_IMMUTABLE: { status: 409, message: 'L’organisation et l’auteur d’une recherche ne changent pas.' },
 	LANDLORD_SINGLE_MEMBER: { status: 409, message: 'Un bailleur particulier gère seul ses logements : pas de second membre.' },
 	LAST_DIRECTOR: { status: 409, message: 'L’organisation doit garder au moins un directeur.' },
 	MEMBER_IMMUTABLE: { status: 409, message: 'Un membre ne change ni d’organisation ni de personne.' },
