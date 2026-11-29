@@ -1988,7 +1988,7 @@ Questions ouvertes :
 - Étape 4b : écrans de l'application (Publier, aperçu, annonces, prospects, notification), Playwright.
 - Étape 5 : critères, journal, `.env.example`.
 
-## Lot 12 bis — Demandes de recherche et alertes — en cours
+## Lot 12 bis — Demandes de recherche et alertes — terminé
 
 Prompt : `prompts/lot-12bis-demandes-alertes.md`.
 
@@ -2307,6 +2307,52 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - `profiles.test.ts` et `e2e/coque.spec.ts` : nouvelles entrées de menu.
 - **Régression locale** : `annonces`, `backoffice`, `coque`, `sync`, `properties` (Playwright), tests unitaires du web, `lint` et `typecheck` passent.
 
+### Pastille « Recherches clients (N) » (réponse du porteur, après la fusion de la PR 93)
+- N compte les **nouveautés non vues**, comme la pastille des prospects : les recherches en cours qui ont au moins un logement correspondant apparu depuis la dernière ouverture de la liste sur cet appareil.
+- Ouvrir la liste remet N à zéro (les couples recherche-logement de ce moment sont gardés dans le navigateur, par organisation) ; le nombre total de logements correspondants reste affiché dans la liste et sur chaque fiche.
+- Tests : `client-searches.test.ts` (jamais ouverte, ouverte, nouvelle correspondance, deux pour la même recherche, relecture) ; `e2e/recherches-clients.spec.ts` (nouvelle correspondance : pastille à 1 et alerte ; liste ouverte : 0 ; rechargement : toujours 0).
+
+### Étape 5 : critères d'acceptation, coût des SMS
+**Critères d'acceptation du prompt**
+- [x] Un visiteur sans compte enregistre une demande en moins d'une minute sur téléphone, code SMS compris : `e2e/demande.spec.ts` mesure le parcours (formulaire, code, confirmation) sur téléphone et exige moins de 60 secondes.
+- [x] Une annonce publiée qui correspond déclenche le message en moins de 5 minutes, hors heures de silence : le vrai worker (`search-alerts.int.test.ts`) et `e2e/demande.spec.ts` reçoivent l'alerte en quelques secondes après la publication (réveil par la base, puis envoi aussitôt) ; à défaut de réveil, le vidage toutes les 30 secondes et l'envoi toutes les 5 minutes tiennent la borne.
+- [x] Un clic sur « Je ne suis plus intéressé » arrête tout envoi immédiatement, sans connexion ni code : page Stop à un seul bouton (ouvrir le lien n'arrête rien, l'envoi du formulaire arrête), statut relu sous verrou juste avant chaque envoi (`search-alerts.int.test.ts` : un message préparé ne part pas après l'arrêt) ; lien révoqué compris.
+- [x] Aucune organisation ne peut obtenir la liste des demandes de la vitrine : RLS forcée et portée `search` hors de tout contexte d'organisation (`search-requests-db.int.test.ts`) ; test « canari » sur chaque route GET des organisations (`search-requests.int.test.ts`) ; aucun droit pour `app_sync` et aucune table `search_*` dans le flux PowerSync (`sync.int.test.ts`, `e2e/sync.spec.ts`) ; `app_admin` par des fonctions dédiées seulement.
+- [x] JavaScript des pages de la demande < 100 Ko compressés : aucun script de l'application sur ces pages (Playwright, trois appareils) ; seule la page personnelle charge `demande-notifications.js` (1,1 Ko compressé), quand une clé VAPID est configurée ; service worker `demande-sw.js` : 0,5 Ko.
+- [x] Journal des lots mis à jour, avec une estimation du coût des SMS pour un mois de pilote : ci-dessous.
+
+**Coût des SMS** (hypothèse de travail : 25 FCFA par SMS, prix à confirmer au lot 13 ; codes, alertes, reconfirmations, codes de « Retrouver mes demandes » et liens renvoyés par l'assistance). Hypothèses par demande confirmée et par mois :
+
+| Poste | Cas moyen | Cas plafond |
+| --- | --- | --- |
+| Codes de confirmation (nouveaux codes et demandes non confirmées compris) | 1,3 | 2 |
+| Codes de « Retrouver mes demandes » | 5 % des demandes | 15 % |
+| Alertes | 3 par mois, dont 80 % par SMS (20 % par notification du navigateur, gratuite) | 8 par mois (plafond), toutes par SMS |
+| Reconfirmations (une tous les 90 jours) | 1/3 des demandes par mois, en régime établi (aucune le premier mois) | toutes les demandes le même mois |
+| Liens renvoyés par l'assistance | 2 % des demandes | 10 % |
+
+| Scénario | SMS par mois | Coût du mois |
+| --- | --- | --- |
+| Pilote, 300 demandes confirmées, cas moyen | 390 + 15 + 720 + 100 + 6 = 1 231 | 30 775 FCFA |
+| Pilote, 300 demandes, cas plafond | 600 + 45 + 2 400 + 300 + 30 = 3 375 | 84 375 FCFA |
+| Après le lancement, 1 000 demandes, cas moyen | 1 300 + 50 + 2 400 + 333 + 20 = 4 103 | 102 575 FCFA |
+| Après le lancement, 1 000 demandes, cas plafond | 2 000 + 150 + 8 000 + 1 000 + 100 = 11 250 | 281 250 FCFA |
+
+- Soit environ 103 FCFA par demande et par mois dans le cas moyen, 281 FCFA au plus.
+- Les alertes pèsent de 58 % (cas moyen) à 71 % (plafond) du total : le plafond mensuel (8) et les notifications du navigateur sont les deux leviers.
+- Le total du mois affiché par le back-office ne compte que les messages des demandes (alertes et reconfirmations) : les codes passent par le module identity, et les liens renvoyés par l'assistance sont journalisés à part (réponse du porteur). Ces deux postes s'ajoutent donc au chiffre du back-office.
+- Le plafond global de 200 codes par heure (réponse 1) borne la fraude aux codes à 200 × 25 = 5 000 FCFA par heure au pire.
+
+**Définition de « terminé » (CLAUDE.md §7)**
+- [x] `pnpm lint`, `pnpm typecheck` et `pnpm test` passent sans test désactivé (CI de chaque PR et de main).
+- [x] Tests listés dans le prompt, dont les tests d'accès croisé de chaque nouvelle table (`client_searches` : SQL, API, appareil, flux PowerSync ; tables de plateforme : RLS et canari).
+- [x] Règles du §5 concernées couvertes : 1 (cloisonnement, tables de plateforme), 4 (journal d'audit : réglages, assistance, recherches des clients), 13 (disponibilité des unités dans le rapprochement), 15 (aucune demande transmise à une organisation hors « Ça m'intéresse »).
+- [x] Migrations 0032 et 0033 sur une base vide et sur une base du lot 12 remplie (`migration-0032.int.test.ts`, CI).
+- [x] Écrans vérifiés par Playwright sur téléphone, tablette et ordinateur, sans débordement horizontal (`demande.spec.ts`, `recherches-clients.spec.ts`).
+- [x] Aucune fonctionnalité hors périmètre : les statistiques anonymes pour les agences, le prix de vente au mandat et l'API WhatsApp sont inscrits pour après le lot 14.
+
+**Questions ouvertes reportées** : durées de conservation et identité du responsable du traitement (juriste, lot 13) ; prix réel du SMS et prestataire (lot 13) ; boîte confidentialite@ziga.com à créer (lot 13).
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.
@@ -2316,4 +2362,4 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
 - Étape 3c : API de `client_searches`, synchronisation, API du back-office.
 - Étape 4a : pages de la vitrine et notifications du navigateur.
 - Étape 4b : « Recherches clients » et écrans du back-office.
-- Étape 5 : critères, coût des SMS, journal, `.env.example`.
+- Étape 5 : critères, coût des SMS, journal, `.env.example`. Fait (toutes les étapes sont fusionnées, PR 84 à 93, plus cette PR).
