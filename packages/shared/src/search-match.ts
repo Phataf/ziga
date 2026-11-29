@@ -492,6 +492,15 @@ export function saleOffer(p: {
 	};
 }
 
+/**
+ * Tolérances du rapprochement des recherches des clients, sur l'appareil (décision du porteur) : fixées ici, les
+ * valeurs par défaut. Les réglages du back-office s'appliquent aux demandes de la vitrine seulement.
+ */
+export const CLIENT_SEARCH_TOLERANCES = {
+	budgetTolerancePct: SEARCH_ALERT_DEFAULTS.budgetTolerancePct,
+	bedroomsTolerance: SEARCH_ALERT_DEFAULTS.bedroomsTolerance
+} as const;
+
 export interface ClientSearchMatch {
 	offer: ClientSearchOffer;
 	result: MatchResult;

@@ -18,6 +18,7 @@
 	import SubscriptionBanner from '../org/SubscriptionBanner.svelte';
 	import SyncIndicator from './SyncIndicator.svelte';
 	import RejectionNotice from './RejectionNotice.svelte';
+	import ClientSearchNotice from './ClientSearchNotice.svelte';
 	import LeadNotice from './LeadNotice.svelte';
 
 	let { profile, children }: { profile: Profile; children: Snippet } = $props();
@@ -36,7 +37,8 @@
 		{#if profile.space === 'agency'}<SubscriptionBanner />
 			<div class="flex justify-end px-4 pt-2"><SyncIndicator /></div>
 			<div class="px-4 pt-2 empty:hidden"><RejectionNotice /></div>
-			<div class="px-4 empty:hidden"><LeadNotice /></div>{/if}
+			<div class="px-4 empty:hidden"><LeadNotice /></div>
+			<div class="px-4 empty:hidden"><ClientSearchNotice /></div>{/if}
 		{@render children()}
 	</div>
 	<TabBar {profile} />
@@ -46,7 +48,8 @@
 		{#if profile.space === 'agency'}<SubscriptionBanner />
 			<div class="flex justify-end px-6 pt-3"><SyncIndicator /></div>
 			<div class="px-6 pt-2 empty:hidden"><RejectionNotice /></div>
-			<div class="px-6 empty:hidden"><LeadNotice /></div>{/if}
+			<div class="px-6 empty:hidden"><LeadNotice /></div>
+			<div class="px-6 empty:hidden"><ClientSearchNotice /></div>{/if}
 		{@render children()}
 	</div>
 {:else}
@@ -55,7 +58,8 @@
 		<TopBar {profile} />
 		{#if profile.space === 'agency'}<SubscriptionBanner />
 			<div class="px-8 pt-3 empty:hidden"><RejectionNotice /></div>
-			<div class="px-8 empty:hidden"><LeadNotice /></div>{/if}
+			<div class="px-8 empty:hidden"><LeadNotice /></div>
+			<div class="px-8 empty:hidden"><ClientSearchNotice /></div>{/if}
 		{@render children()}
 	</div>
 {/if}

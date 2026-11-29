@@ -209,7 +209,9 @@
 						<ul class="grid gap-3 md:grid-cols-2" data-testid="logements-correspondants">
 							{#each matches as m (m.item.offer.unitId ?? m.item.offer.propertyId)}
 								{@const wa =
-									canNotify(search) && search.phone ? whatsappUrl(search.phone, whatsappNotice(search, m, page.url.origin)) : null}
+									canNotify(search) && search.phone
+										? whatsappUrl(search.phone, whatsappNotice(search, m, page.url.origin, organizations.active?.name ?? ''))
+										: null}
 								<li
 									class="space-y-2 rounded-xl border bg-card p-4"
 									data-testid="logement-correspondant"

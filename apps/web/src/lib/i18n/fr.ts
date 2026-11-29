@@ -3204,8 +3204,14 @@ export const fr = {
 		similar: 'Proche de la recherche',
 		priceToConfirm: 'Prix à confirmer',
 		published: 'En ligne',
-		notPublished: 'Pas en ligne',
+		notPublished: 'Non publiée',
 		notify: 'Prévenir par WhatsApp',
+		badge: (n: number) => `Recherches clients (${n})`,
+		notification: (client: string, unit: string) => `Un logement correspond à la recherche de ${client} : ${unit}.`,
+		notificationMany: (n: number) => `${n} logements correspondent à des recherches de vos clients.`,
+		open: 'Voir la recherche',
+		openAll: 'Voir les recherches',
+		close: 'Fermer',
 		unitBadge: (n: number) => (n === 1 ? '1 recherche de client correspond' : `${n} recherches de clients correspondent`),
 		seeSearch: 'Voir la recherche'
 	},
@@ -3215,6 +3221,7 @@ export const fr = {
 		subtitle: 'Réglages des alertes, chiffres du mois et assistance aux visiteurs. Aucune organisation ne voit ces demandes.',
 		settingsTitle: 'Réglages',
 		settingsReadOnly: 'Seul l’administrateur général modifie les réglages.',
+		settingsScope: 'Ces réglages s’appliquent aux demandes de la vitrine.',
 		settings: {
 			budgetTolerancePct: 'Budget dépassé de (%) au plus, annonce « proche »',
 			bedroomsTolerance: 'Chambres en moins acceptées, annonce « proche »',

@@ -150,6 +150,7 @@
 
 	<form class="space-y-3 rounded-2xl border bg-card p-4 md:p-6" onsubmit={saveSettings} data-testid="admin-demandes-reglages">
 		<h2 class="text-xl font-semibold">{t.settingsTitle}</h2>
+		<p class="text-base">{t.settingsScope}</p>
 		{#if !canSettings}<p class="text-base text-muted-foreground">{t.settingsReadOnly}</p>{/if}
 		<div class="grid gap-3 md:grid-cols-2">
 			{#each KEYS as k (k)}

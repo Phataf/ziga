@@ -11,7 +11,7 @@ import {
 	matchClientSearch,
 	rentOffer,
 	saleOffer,
-	SEARCH_ALERT_DEFAULTS,
+	CLIENT_SEARCH_TOLERANCES,
 	searchCriteriaSchema,
 	type ClientSearchMatch,
 	type ClientSearchOffer,
@@ -19,6 +19,7 @@ import {
 	type SearchCriteria
 } from '@ziga/shared/search-match';
 import { formatFcfa } from '@ziga/shared/money';
+import { fr } from '#lib/i18n/fr.ts';
 import { occupancyFromSignals } from '#lib/leases/views.ts';
 
 type Row = Record<string, unknown>;
@@ -125,19 +126,13 @@ export function saleOffersFrom(rows: readonly Row[], today: string): OfferItem[]
 
 export type OfferMatch = ClientSearchMatch & { item: OfferItem };
 
-/** Tolérances par défaut des réglages (le back-office les règle pour la vitrine ; l'appareil n'en reçoit pas de copie). */
-const TOLERANCES = {
-	budgetTolerancePct: SEARCH_ALERT_DEFAULTS.budgetTolerancePct,
-	bedroomsTolerance: SEARCH_ALERT_DEFAULTS.bedroomsTolerance
-};
-
 export function clientSearchMatches(search: ClientSearchItem, items: readonly OfferItem[]): OfferMatch[] {
 	const byOffer = new Map(items.map((i) => [i.offer, i]));
 	const operation = items.filter((i) => i.offer.operation === search.criteria.operation);
 	return matchClientSearch(
 		search.criteria,
 		operation.map((i) => i.offer),
-		TOLERANCES
+		CLIENT_SEARCH_TOLERANCES
 	).map((m) => ({ ...m, item: byOffer.get(m.offer)! }));
 }
 
@@ -146,20 +141,25 @@ export function canNotify(s: ClientSearchItem): boolean {
 	return !!s.contactConsentAt && !!s.phone;
 }
 
-/** Message pré-rempli : le logement, son prix s'il est connu, et le lien de l'annonce si elle est en ligne. */
-export function whatsappNotice(s: ClientSearchItem, m: OfferItem | OfferMatch, origin: string): string {
+/**
+ * Message pré-rempli (texte validé par le porteur). Location : type, chambres, quartier, loyer ; achat : type, quartier,
+ * et le prix seulement s'il est connu (jamais « Prix à confirmer »). Le lien de l'annonce seulement si elle est en ligne ;
+ * le nom de l'organisation pour signer.
+ */
+export function whatsappNotice(s: ClientSearchItem, m: OfferItem | OfferMatch, origin: string, organizationName: string): string {
 	const item = 'item' in m ? m.item : m;
-	const price = item.offer.candidate.price;
-	const what = item.offer.operation === 'sale' ? 'un bien à vendre' : 'un logement';
-	const lines = [
-		`Bonjour ${s.name},`,
-		`nous avons ${what} qui correspond à votre recherche : ${item.label}${item.place ? `, ${item.place}` : ''}${
-			price ? `, ${formatFcfa(price)}${item.offer.operation === 'rent' ? ' par mois' : ''}` : ''
-		}.`,
-		...(item.listing ? [`Voir l’annonce : ${new URL(listingPath(item.listing.title, item.listing.reference), origin).toString()}`] : []),
-		'Êtes-vous toujours intéressé ?'
-	];
-	return lines.join('\n');
+	const c = item.offer.candidate;
+	const rent = item.offer.operation === 'rent';
+	const type = rent
+		? (fr.properties.unitTypes[c.typeKey as keyof typeof fr.properties.unitTypes] ?? c.typeKey)
+		: (fr.properties.types[c.typeKey as keyof typeof fr.properties.types] ?? c.typeKey);
+	const rooms = rent && c.bedrooms ? `${c.bedrooms} chambre${c.bedrooms > 1 ? 's' : ''}` : null;
+	const price = c.price ? (rent ? `${formatFcfa(c.price)} par mois` : `prix : ${formatFcfa(c.price)}`) : null;
+	const what = [type, rooms, c.neighborhoodName, price].filter(Boolean).join(', ');
+	const link = item.listing
+		? ` Voir l’annonce : ${new URL(listingPath(item.listing.title, item.listing.reference), origin).toString()}`
+		: '';
+	return `Bonjour ${s.name}, nous avons ${rent ? 'un logement' : 'un bien'} qui correspond à votre recherche : ${what}.${link} Êtes-vous toujours à la recherche ? ${organizationName}`;
 }
 
 /** Fiche d'une unité : les recherches en cours de l'organisation qui lui correspondent. */
@@ -183,4 +183,43 @@ export function placeNamesOf(
 /** Couleur du statut d'une recherche. */
 export function statusTone(s: ClientSearchStatus): 'info' | 'success' | 'secondary' {
 	return s === 'active' ? 'info' : s === 'found' ? 'success' : 'secondary';
+}
+
+// ---------------------------------------------------------------- alerte dans la coque
+
+export interface MatchPair {
+	searchId: string;
+	unitId: string;
+}
+
+/** Ce que l'appareil retient : couples déjà vus et recherches déjà connues (gardé dans le stockage du navigateur). */
+export interface MatchMemory {
+	pairs: string[];
+	searches: string[];
+}
+
+/**
+ * Alerte « une unité correspond à une recherche » (décision du porteur) : une seule fois par couple (recherche, unité) et
+ * par appareil. Au premier passage sur l'appareil, rien n'est annoncé ; une recherche qui vient d'être notée non plus
+ * (ses couples sont retenus en silence) : seule une unité qui devient disponible pour une recherche déjà connue l'est.
+ */
+export function noteMatchPairs(memory: MatchMemory | null, current: readonly MatchPair[]): { state: MatchMemory; announce: MatchPair[] } {
+	const key = (p: MatchPair) => `${p.searchId}:${p.unitId}`;
+	const pairs = new Set(memory?.pairs ?? []);
+	const searches = new Set(memory?.searches ?? []);
+	const announce = memory ? current.filter((p) => !pairs.has(key(p)) && searches.has(p.searchId)) : [];
+	for (const p of current) {
+		pairs.add(key(p));
+		searches.add(p.searchId);
+	}
+	return { state: { pairs: [...pairs], searches: [...searches] }, announce };
+}
+
+/** Couples (recherche en cours, unité disponible) qui se correspondent. */
+export function matchPairs(searches: readonly ClientSearchItem[], units: readonly OfferItem[]): MatchPair[] {
+	return searches
+		.filter((s) => s.status === 'active')
+		.flatMap((s) =>
+			clientSearchMatches(s, units).flatMap((m) => (m.item.offer.unitId ? [{ searchId: s.id, unitId: m.item.offer.unitId }] : []))
+		);
 }
