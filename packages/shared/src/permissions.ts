@@ -115,6 +115,10 @@ export const PERMISSIONS = {
 	// Déclarées dès le lot 03 pour fixer le partage des rôles ; leurs endpoints viennent avec leur lot.
 	'listing.publish': [D, M],
 	'lead.manage': [D, M, F],
+	// Lot 12 bis : recherches des clients d'une organisation ; le profil lecture lit seulement (réponse du porteur),
+	// l'agent de terrain ne voit et ne modifie que celles qui lui sont affectées.
+	'client_search.read': [D, M, F, V],
+	'client_search.manage': [D, M, F],
 	'visit.manage': [D, M, F],
 	'photo.upload': [D, M, F],
 	// Sous l'interrupteur exports.csv (lot 04) en plus du rôle.
@@ -169,7 +173,11 @@ export const PLATFORM_PERMISSIONS = {
 	/** Référentiel géographique (lot 07) : ajouter un quartier, corriger un point, le marquer vérifié. */
 	'geography.manage': [SA, SU],
 	/** Lot 09 : changement exceptionnel du préfixe des reçus après le premier reçu, motivé (réponse du porteur, point 8). */
-	'receipt.prefix_override': [SA]
+	'receipt.prefix_override': [SA],
+	/** Lot 12 bis : réglages des alertes des demandes de recherche (« modifiables par l'administrateur général »). */
+	'search_alerts.settings': [SA],
+	/** Lot 12 bis : assistance aux visiteurs (demandes d'un numéro, arrêt, renvoi du lien), avec motif. */
+	'search_alerts.support': [SA, SU]
 } as const satisfies Record<string, readonly PlatformRoleKey[]>;
 
 export type PlatformAction = keyof typeof PLATFORM_PERMISSIONS;

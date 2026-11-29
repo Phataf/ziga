@@ -232,6 +232,13 @@
 			"when": 1807000000000,
 			"tag": "0032_search_requests",
 			"breakpoints": true
+		},
+		{
+			"idx": 33,
+			"version": "7",
+			"when": 1807100000000,
+			"tag": "0033_search_alert_settings_admin",
+			"breakpoints": true
 		}
 	]
 }

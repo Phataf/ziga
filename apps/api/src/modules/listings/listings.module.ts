@@ -15,6 +15,9 @@ import { CDN_PURGER, createCdnPurger } from './cdn-purger.js';
 import { ListingOgImageController, ListingsController } from './listings.controller.js';
 import { ListingsEngine } from './listings-engine.js';
 import { ListingsService } from './listings.service.js';
+import { ClientSearchesController } from './client-searches.controller.js';
+import { ClientSearchesService } from './client-searches.service.js';
+import { ClientSearchesSyncHandlers } from './client-searches.sync.js';
 import { LeadsController } from './leads.controller.js';
 import { LeadsService } from './leads.service.js';
 import { LeadsSyncHandlers } from './leads.sync.js';
@@ -31,6 +34,7 @@ import { ShowcaseService } from './showcase.service.js';
 		ListingsController,
 		ListingOgImageController,
 		LeadsController,
+		ClientSearchesController,
 		ShowcaseController,
 		SearchRequestsController,
 		MySearchRequestsController
@@ -40,6 +44,8 @@ import { ShowcaseService } from './showcase.service.js';
 		ListingsService,
 		LeadsService,
 		LeadsSyncHandlers,
+		ClientSearchesService,
+		ClientSearchesSyncHandlers,
 		ShowcaseService,
 		SearchRequestsService,
 		SearchAlertsEngine,

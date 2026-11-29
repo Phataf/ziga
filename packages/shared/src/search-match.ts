@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { isIsoDate } from './dates.js';
 import { idSchema } from './ids.js';
 import { LISTING_OPERATIONS, type ListingOperation, type ShowcaseCardView } from './listings.js';
-import { bfMobileSchema } from './phone.js';
+import { bfMobileSchema, phoneSchema } from './phone.js';
 import { fcfaSchema, formatFcfa, type Fcfa } from './money.js';
 import { communeIdSchema, PROPERTY_TYPES, UNIT_TYPES } from './properties.js';
 
@@ -349,3 +349,51 @@ export interface SearchRequestRevokedView {
 /** « Ça m'intéresse » : prospect créé chez l'organisation de l'annonce, ou ses moyens de contact si le formulaire est fermé. */
 export type SearchInterestResult =
 	{ lead: 'created' } | { lead: 'unavailable'; contact: { phone: string | null; whatsapp: string | null } };
+
+// ---------------------------------------------------------------- recherches des clients d'une organisation
+
+const clientName = z
+	.string()
+	.trim()
+	.min(1, { error: 'Indiquez le nom du client.' })
+	.max(120, { error: 'Nom trop long (120 caractères au plus).' });
+/** « Le client accepte d'être recontacté », avec sa date (instant ISO) ; jamais dans le futur (vérifié par l'API). */
+const consentAt = z.iso.datetime({ offset: true, error: 'Date de l’accord invalide.' }).nullable();
+
+/** Recherche notée par l'organisation (formulaire de la vitrine, sans code SMS) ; identifiant créé sur l'appareil. */
+export const clientSearchCreateSchema = z.strictObject({
+	id: idSchema,
+	criteria: searchCriteriaSchema,
+	name: clientName,
+	phone: phoneSchema.nullable(),
+	leadId: idSchema.nullable().default(null),
+	assignedMemberId: idSchema.nullable().default(null),
+	contactConsentAt: consentAt.default(null)
+});
+export type ClientSearchCreateData = z.output<typeof clientSearchCreateSchema>;
+
+export const clientSearchUpdateSchema = z.strictObject({
+	criteria: searchCriteriaSchema.optional(),
+	name: clientName.optional(),
+	phone: phoneSchema.nullable().optional(),
+	leadId: idSchema.nullable().optional(),
+	assignedMemberId: idSchema.nullable().optional(),
+	status: z.enum(CLIENT_SEARCH_STATUSES).optional(),
+	contactConsentAt: consentAt.optional()
+});
+export type ClientSearchUpdateData = z.output<typeof clientSearchUpdateSchema>;
+
+export interface ClientSearchView {
+	id: string;
+	organizationId: string;
+	criteria: SearchCriteria;
+	name: string;
+	phone: string | null;
+	leadId: string | null;
+	assignedMemberId: string | null;
+	status: ClientSearchStatus;
+	contactConsentAt: string | null;
+	createdBy: string;
+	createdAt: string;
+	updatedAt: string;
+}

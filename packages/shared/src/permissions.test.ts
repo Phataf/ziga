@@ -73,6 +73,8 @@ const expected: Record<OrganizationRole, Action[]> = {
 		'import.run',
 		'listing.publish',
 		'lead.manage',
+		'client_search.read',
+		'client_search.manage',
 		'visit.manage',
 		'photo.upload'
 	],
@@ -92,6 +94,8 @@ const expected: Record<OrganizationRole, Action[]> = {
 		'reminder.read',
 		'reminder.record_visit',
 		'lead.manage',
+		'client_search.read',
+		'client_search.manage',
 		'visit.manage',
 		'photo.upload',
 		'inspection.read',
@@ -115,6 +119,7 @@ const expected: Record<OrganizationRole, Action[]> = {
 		'statement.read',
 		'inspection.read',
 		'maintenance_request.read',
+		'client_search.read',
 		'export.csv'
 	]
 };
@@ -130,6 +135,13 @@ describe('matrice de permissions', () => {
 
 	it('lot 11 : import Excel d’un registre, direction et gestion seulement', () => {
 		for (const role of ORGANIZATION_ROLES) expect(can(role, 'import.run')).toBe(role === 'director' || role === 'manager');
+	});
+
+	it('lot 12 bis : recherches des clients, en lecture seule pour le profil lecture', () => {
+		for (const role of ORGANIZATION_ROLES) {
+			expect(can(role, 'client_search.read')).toBe(true);
+			expect(can(role, 'client_search.manage')).toBe(role !== 'viewer');
+		}
 	});
 
 	for (const role of ORGANIZATION_ROLES) {
@@ -197,6 +209,11 @@ describe('matrice des rôles plateforme (lot 04)', () => {
 
 	it('seul le super administrateur modifie les interrupteurs', () => {
 		expect(PLATFORM_ROLE_KEYS.filter((r) => platformCan(r, 'feature.manage'))).toEqual(['super_admin']);
+	});
+
+	it('lot 12 bis : réglages des alertes par l’administrateur général seul ; assistance des demandes par l’assistance', () => {
+		expect(PLATFORM_ROLE_KEYS.filter((r) => platformCan(r, 'search_alerts.settings'))).toEqual(['super_admin']);
+		expect(PLATFORM_ROLE_KEYS.filter((r) => platformCan(r, 'search_alerts.support'))).toEqual(['super_admin', 'support']);
 	});
 
 	it('assistance : consulter, valider, ouvrir un accès ; jamais suspendre ni toucher aux formules', () => {
