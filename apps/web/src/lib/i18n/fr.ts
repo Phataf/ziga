@@ -3193,12 +3193,12 @@ export const fr = {
 		phone: 'Votre numéro mobile',
 		phoneHint: 'Un numéro mobile du Burkina (+226). Vous recevrez un code par SMS.',
 		submit: 'Recevoir mon code',
-		closed: 'Les demandes de recherche sont momentanément fermées : revenez dans un instant.',
+		closed: 'Les demandes de recherche sont fermées pour le moment : revenez plus tard.',
 		errorInvalid: 'Vérifiez les champs signalés.',
 		errorExpired: 'Ce formulaire a expiré : rechargez la page, puis renvoyez votre demande.',
 		errorLimited: 'Trop d’envois depuis cette connexion : réessayez dans quelques minutes.',
 		errorSaturated: 'Trop de demandes en ce moment : réessayez dans une heure.',
-		errorLimit: 'Ce numéro a déjà 3 demandes en cours : arrêtez-en une pour en laisser une nouvelle.',
+		errorLimit: (n: number) => `Ce numéro a déjà ${n} demandes en cours : arrêtez-en une pour en laisser une nouvelle.`,
 		errorGeneric: 'L’envoi n’a pas abouti : réessayez dans un instant.',
 		codeTitle: 'Entrez le code reçu par SMS',
 		codeHint: 'Le code a 6 chiffres. Il est valable 10 minutes.',
@@ -3224,7 +3224,8 @@ export const fr = {
 		gone: 'Plus disponible',
 		interested: 'Ça m’intéresse',
 		dismiss: 'Pas pour moi',
-		interestedDone: 'C’est transmis : l’agence ou le propriétaire de cette annonce a reçu votre nom et votre numéro, et vous contactera.',
+		interestedDone:
+			'C’est transmis : l’agence ou le propriétaire de cette annonce a reçu votre nom, votre numéro et un résumé de votre recherche. Il pourra vous contacter.',
 		interestedUnavailable: 'Cette annonce ne reçoit pas de demandes en ligne : contactez directement l’agence ou le propriétaire.',
 		whatsapp: 'WhatsApp',
 		call: 'Appeler',
@@ -3236,7 +3237,7 @@ export const fr = {
 			n > 1 ? `${n} demandes arrêtées : vous ne recevrez plus aucun message.` : 'C’est fait : vous ne recevrez plus aucun message.',
 		reconfirmQuestion: 'Cherchez-vous toujours ?',
 		yes: 'Oui, je cherche toujours',
-		yesDone: 'Merci : votre recherche continue pour 90 jours.',
+		yesDone: (days: number) => `Merci : votre recherche continue pour ${days} jours.`,
 		revoked: 'Ce lien a été remplacé : utilisez le dernier lien reçu. Vous pouvez quand même arrêter vos messages ici.',
 		stoppedNotice: 'Cette demande est arrêtée : vous ne recevez plus de message.',
 		newRequest: 'Laisser une nouvelle demande',
@@ -3245,7 +3246,8 @@ export const fr = {
 		notificationsEnabled: 'Notifications activées sur cet appareil.',
 		notificationsDenied: 'Les notifications sont bloquées dans votre navigateur : vous recevrez des SMS.',
 		notificationsUnsupported: 'Ce navigateur ne permet pas les notifications : vous recevrez des SMS.',
-		notificationsIphone: 'Sur iPhone, ajoutez d’abord cette page à l’écran d’accueil, puis ouvrez-la depuis l’écran d’accueil.',
+		notificationsIphone:
+			'Sur iPhone, ajoutez d’abord cette page à l’écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), puis ouvrez-la depuis l’écran d’accueil. Sinon, vous recevrez vos messages par SMS.',
 		stopTitle: 'Arrêter mes messages',
 		stopText: 'Vous ne recevrez plus aucun message pour cette recherche.',
 		stopButton: 'Arrêter mes messages',
@@ -3258,7 +3260,8 @@ export const fr = {
 		findVerify: 'Voir mes demandes',
 		findResults: 'Vos demandes',
 		findNone: 'Aucune demande en cours pour ce numéro.',
-		findOldLinks: 'Les anciens liens ne marchent plus : utilisez ceux-ci.',
+		findOldLinks:
+			'Vos anciens liens ne montrent plus vos demandes : utilisez désormais ceux-ci. Ils permettent toujours d’arrêter vos messages.',
 		open: 'Ouvrir'
 	},
 	/**
@@ -3303,6 +3306,12 @@ export const fr = {
 					'Chaque message contient un lien « Stop » : la page qui s’ouvre a un seul bouton, « Arrêter mes messages », sans connexion ni code.',
 					'Depuis le lien de votre demande : « Je ne suis plus intéressé », ou « Arrêter tous mes messages » pour toutes les demandes de votre numéro.',
 					'Lien perdu : « Retrouver mes demandes », avec votre numéro et un code reçu par SMS.'
+				]
+			},
+			{
+				title: 'Vos droits',
+				items: [
+					'Vous pouvez demander à voir, corriger ou effacer vos informations, ou vous opposer à leur usage, en écrivant à confidentialite@ziga.com.'
 				]
 			}
 		],

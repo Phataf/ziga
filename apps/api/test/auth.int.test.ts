@@ -477,6 +477,7 @@ describe('garde global', () => {
 			// Lot 12 bis : demandes de recherche de la vitrine, sans compte (jeton du lien personnel dans l'adresse).
 			'GET /public/search-requests/form-token',
 			'GET /public/search-requests/push-key',
+			'GET /public/search-requests/limits',
 			'POST /public/search-requests',
 			'POST /public/search-requests/find',
 			'POST /public/search-requests/find/verify',

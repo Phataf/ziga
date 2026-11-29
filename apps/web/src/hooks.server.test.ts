@@ -34,10 +34,9 @@ describe('journal des erreurs du serveur web', () => {
 		vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => void logged.push(args.map(String).join(' ')));
 		const url = new URL(`http://localhost/d/${TOKEN}`);
 		await handleError({
+			kind: 'unknown',
 			error: new Error(`Échec de ${url.href}`),
-			event: { url, request: new Request(url) } as never,
-			status: 500,
-			message: 'Internal Error'
+			event: { url, request: new Request(url) } as never
 		});
 		expect(logged.join('\n')).toContain('/d/***');
 		expect(logged.join('\n')).not.toContain(TOKEN);

@@ -184,3 +184,13 @@ export function searchSummaryText(s: SearchSummaryInput): string {
 	const rooms = s.bedroomsMin ? `${s.bedroomsMin} chambre${s.bedroomsMin > 1 ? 's' : ''} au moins` : null;
 	return [s.operation === 'sale' ? 'Achat' : 'Location', place, rooms, `${formatFcfa(s.budgetMax)} max`].filter(Boolean).join(' · ');
 }
+
+// ---------------------------------------------------------------- journaux
+
+/**
+ * Le jeton du lien personnel est une clé d'accès : réécrit en `***` dans tout chemin journalisé, côté vitrine
+ * (`/d/<jeton>`) comme côté API (`/public/search-requests/t/<jeton>`).
+ */
+export function maskSearchTokens(text: string): string {
+	return text.replace(/(\/d\/|\/search-requests\/t\/)[A-Za-z0-9_-]{16}(?=$|[/?#\s"'])/g, '$1***');
+}

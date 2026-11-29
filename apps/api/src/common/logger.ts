@@ -4,6 +4,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { newId } from '@ziga/shared/ids';
+import { maskSearchTokens } from '@ziga/shared/search-messages';
 import type { DestinationStream } from 'pino';
 import type { Params } from 'nestjs-pino';
 import type { Options } from 'pino-http';
@@ -28,6 +29,7 @@ export function loggerParams(config: AppConfig, name: 'api' | 'worker', stream?:
 			paths: [
 				'req.headers.authorization',
 				'req.headers.cookie',
+				'req.headers["x-ziga-internal-key"]',
 				'res.headers["set-cookie"]',
 				'req.body',
 				'req.query.code',
@@ -36,6 +38,17 @@ export function loggerParams(config: AppConfig, name: 'api' | 'worker', stream?:
 			censor: '[masqué]'
 		},
 		autoLogging: { ignore: (req) => req.url?.startsWith('/health') ?? false },
+		// Lot 12 bis : le jeton du lien personnel d'une demande de recherche est une clé d'accès, jamais journalisée.
+		serializers: {
+			req: (req: { url?: string; params?: Record<string, unknown> }) => {
+				if (typeof req.url !== 'string') return req;
+				const masked = maskSearchTokens(req.url);
+				// Chemin qui portait un jeton : ses paramètres (jeton, ou chemin découpé `splat`) ne sont pas journalisés.
+				if (masked !== req.url) req.params = {};
+				req.url = masked;
+				return req;
+			}
+		},
 		...(config.LOG_PRETTY ? { transport: { target: 'pino-pretty', options: { singleLine: true } } } : {})
 	};
 	// Un flux explicite (tests) remplace la sortie standard : il permet de vérifier ce qui est journalisé.

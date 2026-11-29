@@ -55,7 +55,7 @@
 		{#if form?.done === 'stopAll'}<p class="rounded-lg bg-success-soft p-3" role="status" data-testid="demande-tout-arrete">
 				{t.stopAllDone(form.stopped ?? 1)}
 			</p>{/if}
-		{#if form?.done === 'resume'}<p class="rounded-lg bg-success-soft p-3" role="status">{t.yesDone}</p>{/if}
+		{#if form?.done === 'resume' && form.days}<p class="rounded-lg bg-success-soft p-3" role="status">{t.yesDone(form.days)}</p>{/if}
 
 		<section class="space-y-2 rounded-xl border p-4" data-testid="demande-resume">
 			<p class="text-lg font-semibold">{summary}</p>

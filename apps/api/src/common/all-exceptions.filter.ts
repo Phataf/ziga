@@ -3,6 +3,7 @@
  * Les erreurs inattendues (5xx) sont journalisées avec la pile et envoyées à Sentry s'il est actif ;
  * le client ne reçoit jamais la pile ni le message interne.
  */
+import { maskSearchTokens } from '@ziga/shared/search-messages';
 import { ArgumentsHost, Catch, HttpException, HttpStatus, type ExceptionFilter } from '@nestjs/common';
 import * as Sentry from '@sentry/nestjs';
 import type { Request, Response } from 'express';
@@ -76,7 +77,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 		const request = ctx.getRequest<Request>();
 		const { status, body } = toErrorResponse(error);
 		if (status >= 500) {
-			this.logger.error({ err: error, path: request.url }, 'Erreur inattendue');
+			this.logger.error({ err: error, path: maskSearchTokens(request.url) }, 'Erreur inattendue');
 			Sentry.captureException(error);
 		}
 		if (error instanceof AppError && error.headers) for (const [k, v] of Object.entries(error.headers)) response.setHeader(k, v);

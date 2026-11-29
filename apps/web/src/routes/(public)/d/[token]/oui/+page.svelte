@@ -17,7 +17,7 @@
 <main class="mx-auto max-w-md space-y-5 px-4 pt-6 pb-12 md:pt-10" data-testid="demande-oui">
 	<h1 class="font-display text-3xl">{t.reconfirmQuestion}</h1>
 	{#if form?.confirmed}
-		<p class="rounded-lg bg-success-soft p-3 font-medium" role="status" data-testid="demande-oui-fait">{t.yesDone}</p>
+		<p class="rounded-lg bg-success-soft p-3 font-medium" role="status" data-testid="demande-oui-fait">{t.yesDone(form.days)}</p>
 		<a class="inline-flex min-h-11 items-center text-base underline" href={resolve('/(public)/d/[token]', { token })}>{t.pageTitle}</a>
 	{:else}
 		{#if form?.error}<p class="rounded-lg bg-danger-soft p-3" role="alert">{form.error}</p>{/if}
