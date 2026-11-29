@@ -758,6 +758,24 @@ export const SYNCED_TABLES = {
 		created_at: 'text',
 		updated_at: 'text'
 	},
+	/**
+	 * Lot 12 bis : recherches des clients d'une organisation (direction, gestion, lecture ; agent de terrain : celles qui
+	 * lui sont affectées). Jamais une demande de la vitrine, qui appartient à la plateforme (D31).
+	 */
+	client_searches: {
+		organization_id: 'text',
+		criteria: 'text',
+		operation: 'text',
+		name: 'text',
+		phone: 'text',
+		lead_id: 'text',
+		assigned_member_id: 'text',
+		status: 'text',
+		contact_consent_at: 'text',
+		created_by: 'text',
+		created_at: 'text',
+		updated_at: 'text'
+	},
 	/** Lot 10 bis : congés (agent de terrain : ceux de ses baux, enregistrés, sans indemnité ni preuve). */
 	lease_notices: {
 		organization_id: 'text',
@@ -991,5 +1009,6 @@ export const ORGANIZATION_SCOPED_TABLES = [
 	'management_transfers',
 	'listings',
 	'listing_photos',
-	'leads'
+	'leads',
+	'client_searches'
 ] as const satisfies readonly SyncedTable[];

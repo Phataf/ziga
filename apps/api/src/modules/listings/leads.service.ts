@@ -6,7 +6,7 @@
  * vitrine en crée un (`ShowcaseService`).
  */
 import { Injectable } from '@nestjs/common';
-import { LEAD_DEDUP_HOURS, canTransitionLead, type LeadStatus, type ManualLeadData, type UpdateLeadData } from '@ziga/shared/listings';
+import { LEAD_DEDUP_HOURS, canTransitionLead, type LeadSource, type LeadStatus, type ManualLeadData, type UpdateLeadData } from '@ziga/shared/listings';
 import { newId } from '@ziga/shared/ids';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import { AppError } from '../../common/app-error.js';
@@ -19,7 +19,7 @@ import { AuditService, diff, type AuditActor } from '../audit/audit.service.js';
 export interface LeadView {
 	id: string;
 	listingId: string | null;
-	source: 'form' | 'whatsapp' | 'call';
+	source: LeadSource;
 	name: string;
 	phone: string;
 	message: string | null;

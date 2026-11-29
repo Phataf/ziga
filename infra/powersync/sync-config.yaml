@@ -267,6 +267,34 @@ streams:
           AND organizations.verification_status != 'suspended'
     query: SELECT id, organization_id, listing_id, source, name, phone, message, status, assigned_member_id, notes, created_by, last_contact_at, created_at, updated_at FROM leads WHERE id IN my_leads
 
+  # Lot 12 bis : recherches des clients d'une organisation (D31). Direction, gestion et profil lecture : toutes celles de
+  # l'organisation ; agent de terrain : celles qui lui sont affectées (stream assigned_client_searches). Jamais une
+  # demande de la vitrine : les demandes des visiteurs appartiennent à la plateforme et ne sont jamais publiées.
+  organization_client_searches:
+    auto_subscribe: true
+    with:
+      search_organizations: |
+        SELECT organizations.id FROM organizations
+          JOIN organization_members ON organization_members.organization_id = organizations.id
+        WHERE organization_members.user_id = auth.user_id()
+          AND organization_members.status = 'active'
+          AND organization_members.role != 'field_agent'
+          AND organizations.verification_status != 'suspended'
+    query: SELECT id, organization_id, criteria, operation, name, phone, lead_id, assigned_member_id, status, contact_consent_at, created_by, created_at, updated_at FROM client_searches WHERE organization_id IN search_organizations
+  assigned_client_searches:
+    auto_subscribe: true
+    with:
+      my_client_searches: |
+        SELECT client_searches.id FROM client_searches
+          JOIN organizations ON organizations.id = client_searches.organization_id
+          JOIN organization_members ON organization_members.organization_id = organizations.id
+        WHERE client_searches.assigned_member_id = auth.user_id()
+          AND organization_members.user_id = auth.user_id()
+          AND organization_members.status = 'active'
+          AND organization_members.role = 'field_agent'
+          AND organizations.verification_status != 'suspended'
+    query: SELECT id, organization_id, criteria, operation, name, phone, lead_id, assigned_member_id, status, contact_consent_at, created_by, created_at, updated_at FROM client_searches WHERE id IN my_client_searches
+
   # Représentant légal (pièce d'identité) : réservé au directeur, comme l'écran des paramètres.
   organization_representatives:
     auto_subscribe: true

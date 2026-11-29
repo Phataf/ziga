@@ -34,7 +34,8 @@ export const PLATFORM_ROLES = ['super_admin', 'support', 'sales', 'finance'] as 
 export type PlatformRole = (typeof PLATFORM_ROLES)[number];
 
 /** `link_record` (lot 10 ter) : code de liaison d'une fiche, envoyé au numéro de la fiche (celui du compte). */
-export const OTP_PURPOSES = ['verify_phone', 'reset_password', 'change_phone', 'link_record'] as const;
+/** Lot 12 bis : `search_request` confirme une demande de recherche, `find_requests` sert à « Retrouver mes demandes ». */
+export const OTP_PURPOSES = ['verify_phone', 'reset_password', 'change_phone', 'link_record', 'search_request', 'find_requests'] as const;
 export type OtpPurpose = (typeof OTP_PURPOSES)[number];
 
 /** Messages identiques quel que soit le cas, pour ne jamais révéler si un numéro existe. */

@@ -239,7 +239,7 @@ describe('catalogue (§4)', () => {
 
 	it('resolveAll donne l’état et la raison de chaque clé', () => {
 		const all = resolveAll(plan('discovery'), d);
-		expect(Object.keys(all)).toHaveLength(17);
+		expect(Object.keys(all)).toHaveLength(19);
 		expect(all['exports.csv']).toMatchObject({ enabled: false, reason: 'Non — formule Découverte' });
 		expect(all['payments.direct']).toMatchObject({ enabled: false, reason: 'Non — coupée pour tous' });
 		expect(PLAN_IDS).toContain('custom');

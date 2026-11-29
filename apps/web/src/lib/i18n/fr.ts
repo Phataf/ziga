@@ -3104,7 +3104,7 @@ export const fr = {
 			no_follow_up: 'Sans suite',
 			converted: 'Converti'
 		},
-		sources: { form: 'Formulaire de la vitrine', whatsapp: 'WhatsApp', call: 'Appel' },
+		sources: { form: 'Formulaire de la vitrine', whatsapp: 'WhatsApp', call: 'Appel', search_alert: 'Demande de recherche' },
 		received: (date: string) => `Reçu le ${date}`,
 		noListing: 'Sans annonce',
 		listing: 'Annonce',

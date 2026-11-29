@@ -76,6 +76,26 @@ describe('architecture', () => {
 		expect(readFileSync(join(src, 'db/schema/index.ts'), 'utf8')).not.toContain('listings');
 	});
 
+	it('seul le sous-domaine des demandes lit et écrit les tables de plateforme des demandes de recherche (lot 12 bis, D31)', () => {
+		const tables =
+			/\b(from|join|update|into)\s+(search_requests|search_request_tokens|search_alert_matches|search_alert_messages|search_push_subscriptions|search_alert_events|search_alert_settings)\b/i;
+		const offenders = all.filter(
+			(f) =>
+				!f.path.startsWith('modules/listings/search-requests/') &&
+				f.path !== 'db/schema/search-requests.ts' &&
+				(imports(f.code).some((i) => /schema\/search-requests(\.js)?$/.test(i)) || tables.test(f.code))
+		);
+		expect(offenders.map((f) => f.path)).toEqual([]);
+		expect(readFileSync(join(src, 'db/schema/index.ts'), 'utf8')).not.toContain('search-requests');
+	});
+
+	it('seul le module listings lit et écrit les recherches des clients (lot 12 bis)', () => {
+		const offenders = all.filter(
+			(f) => !f.path.startsWith('modules/listings/') && /\b(from|join|update|into)\s+client_searches\b/i.test(f.code)
+		);
+		expect(offenders.map((f) => f.path)).toEqual([]);
+	});
+
 	it('seul le module collections lit et écrit les relances, les dépenses, les relevés et les reversements (lot 10)', () => {
 		const tables =
 			/\b(from|join|update|into)\s+(reminders|reminder_settings|expenses|owner_statements|owner_statement_lines|owner_statement_tokens|owner_payouts)\b/i;

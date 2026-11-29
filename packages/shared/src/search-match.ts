@@ -246,6 +246,10 @@ export function reconfirmationDue(input: {
 	return now.getTime() >= due ? 'send' : 'none';
 }
 
+/** Recherche d'un client d'une organisation (lot 12 bis) : en cours, trouvée, abandonnée ; jamais supprimée. */
+export const CLIENT_SEARCH_STATUSES = ['active', 'found', 'abandoned'] as const;
+export type ClientSearchStatus = (typeof CLIENT_SEARCH_STATUSES)[number];
+
 export const SEARCH_REQUEST_STATUSES = ['pending_verification', 'active', 'paused', 'stopped', 'anonymized'] as const;
 export type SearchRequestStatus = (typeof SEARCH_REQUEST_STATUSES)[number];
 
