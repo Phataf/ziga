@@ -34,6 +34,7 @@ Durées indicatives pour un développement à temps partiel avec Claude Code, re
 
 - Créer la boîte confidentialite@ziga.com et désigner qui la lit (adresse de la politique de confidentialité provisoire, lot 12 bis).
 - Inscription et mot de passe oublié : limiter aux numéros autorisés ou plafonner par pays (fraude aux SMS ; lot 12 bis : seuls les codes des demandes de recherche sont plafonnés).
+- Questions pour le juriste : identité du responsable du traitement à afficher, autorité de protection des données compétente et formalités auprès d'elle (politique de confidentialité, lot 12 bis).
 
 ## Après le lot 14 (prompts à écrire après la porte 2)
 

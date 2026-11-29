@@ -9,7 +9,7 @@ import { PUBLIC_API_URL } from '$app/env/public';
 import { isUuid } from '@ziga/shared/ids';
 import type { SearchInterestResult, SearchRequestRevokedView, SearchRequestView } from '@ziga/shared/search-match';
 import { fr } from '#lib/i18n/fr.ts';
-import { isSearchToken, PRIVATE_NO_STORE, searchApi, searchErrorMessage } from '#lib/showcase/search.server.ts';
+import { isSearchToken, PRIVATE_NO_STORE, searchApi, searchErrorMessage, searchLimits } from '#lib/showcase/search.server.ts';
 
 export const csr = false;
 
@@ -38,7 +38,8 @@ export const load: PageServerLoad = async (event) => {
 
 async function act(event: RequestEvent, path: string, done: 'dismiss' | 'pause' | 'resume' | 'stopAll') {
 	const r = await searchApi<{ code?: string; stopped?: number }>(event, `/t/${token(event)}${path}`, { method: 'POST' });
-	if (r.status === 200) return { done, stopped: r.body?.stopped ?? null };
+	if (r.status === 200)
+		return { done, stopped: r.body?.stopped ?? null, days: done === 'resume' ? (await searchLimits(event)).reconfirmAfterDays : null };
 	return fail(r.status, { error: searchErrorMessage(r.status, r.body?.code) });
 }
 

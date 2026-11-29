@@ -6,7 +6,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { isUuid } from '@ziga/shared/ids';
 import { fr } from '#lib/i18n/fr.ts';
-import { PRIVATE_NO_STORE, searchApi, searchErrorMessage } from '#lib/showcase/search.server.ts';
+import { PRIVATE_NO_STORE, searchApi, searchErrorMessage, searchLimits } from '#lib/showcase/search.server.ts';
 
 export const csr = false;
 
@@ -25,7 +25,8 @@ export const actions: Actions = {
 		const r = await searchApi<{ token?: string; code?: string }>(event, `/${event.params.id}/verify`, { method: 'POST', body: { code } });
 		if (r.status === 200 && r.body.token) redirect(303, `/d/${r.body.token}?confirmee=1`);
 		if (r.status === 404) return fail(404, { error: fr.searchRequest.codeUnknown });
-		return fail(r.status, { error: searchErrorMessage(r.status, r.body?.code) });
+		const limits = r.body?.code === 'SEARCH_REQUEST_LIMIT' ? await searchLimits(event) : undefined;
+		return fail(r.status, { error: searchErrorMessage(r.status, r.body?.code, limits) });
 	},
 	resend: async (event) => {
 		if (!isUuid(event.params.id)) error(404, fr.searchRequest.codeUnknown);

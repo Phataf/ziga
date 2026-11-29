@@ -32,6 +32,13 @@ export class SearchRequestsController {
 		@Inject(APP_CONFIG) private readonly config: AppConfig
 	) {}
 
+	/** Limites tirées des réglages : les textes de la vitrine ne les écrivent jamais en dur. */
+	@Get('limits')
+	async limits() {
+		const s = await this.requests.settings();
+		return { maxRequestsPerPhone: s.maxRequestsPerPhone, reconfirmAfterDays: s.reconfirmAfterDays };
+	}
+
 	/** Jeton du formulaire (date d'émission signée) : champ piège et délai minimal, sans cookie. */
 	@Get('form-token')
 	async formToken() {

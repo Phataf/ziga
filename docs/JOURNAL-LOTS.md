@@ -2255,6 +2255,21 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
 - **Régression locale** : `vitrine.spec.ts` et `vitrine-maintenance.spec.ts` (14 tests), `showcase.int.test.ts`, tests unitaires du web (184), `lint` et `typecheck` passent.
 - **Écart** : « Mes demandes » dans « Mon compte » (l'espace personnel) n'est pas encore à l'écran ; la route de l'API existe depuis l'étape 3a. Il arrive à l'étape 4b avec les autres écrans connectés.
 
+### Retouches de l'étape 4a (relecture du porteur, après la fusion de la PR 89)
+- **Textes** :
+  - le nombre de demandes par numéro et la durée de la recherche viennent des réglages du back-office (route publique `GET /public/search-requests/limits`), plus de « 3 » ni de « 90 » écrits en dur ;
+  - « Ça m'intéresse », iPhone, anciens liens et demandes fermées : textes relus ;
+  - `/confidentialite` : section « Vos droits » (voir, corriger, effacer, s'opposer, à confidentialite@ziga.com).
+- **Jeton du lien personnel** :
+  - en-tête `Referrer-Policy: strict-origin` sur toutes les pages `/d/...` et `/demande/...` : l'origine seulement dans l'en-tête Referer, même vers notre site ; l'en-tête `Origin` des formulaires reste ;
+  - journaux de l'API : chemin réécrit en `/t/***`, paramètres d'un chemin qui portait un jeton non journalisés ; la clé interne du web (`x-ziga-internal-key`), écrite jusque-là dans les en-têtes journalisés, est masquée aussi ;
+  - le web n'a pas de journal pino des requêtes : seules ses erreurs inattendues s'écrivent, sur une ligne JSON, le jeton masqué (`/d/***`).
+- **Réponses du porteur** :
+  - statuts d'une recherche client : passages libres entre « en cours », « trouvée » et « abandonnée », réouverture comprise, chaque changement journalisé (déjà le cas) ;
+  - coût du SMS d'un lien renvoyé par l'assistance : hors du total du mois pour l'instant, inclus dans les scénarios de coût de l'étape 5.
+- **`docs/LOTS.md`**, lot 13 : questions pour le juriste (responsable du traitement, autorité de protection des données, formalités).
+- **Tests (écrits d'abord en rouge)** : `search-texts.test.ts` (textes tirés des réglages, textes relus, « Vos droits »), `hooks.server.test.ts` (en-tête, journal des erreurs sans jeton), `search-requests-privacy.int.test.ts` (limites tirées des réglages ; aucun jeton dans les journaux de l'API), `search-messages.test.ts` (masquage), `e2e/demande.spec.ts` (en-tête de la page personnelle).
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.

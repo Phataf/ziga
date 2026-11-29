@@ -89,7 +89,9 @@ test.describe('Demandes de recherche de la vitrine (lot 12 bis)', () => {
 		expect(alert.length).toBeLessThanOrEqual(160);
 		const token = /\/d\/([A-Za-z0-9_-]{16})/.exec(alert)![1]!;
 
-		await page.goto(`/d/${token}`);
+		// Le jeton est une clé d'accès : jamais dans l'en-tête Referer, même vers notre site (l'origine seulement).
+		const opened = await page.goto(`/d/${token}`);
+		expect(opened?.headers()['referrer-policy']).toBe('strict-origin');
 		const card = page.getByTestId('demande-annonce').filter({ has: page.locator(`[data-reference="${listing.reference}"]`) });
 		await expect(card).toBeVisible();
 		await card.getByTestId('demande-interesse').click();
