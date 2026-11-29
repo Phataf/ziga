@@ -40,6 +40,11 @@
 	</header>
 	{@render children()}
 	<footer class="border-t bg-white">
-		<p class="mx-auto max-w-7xl px-4 py-6 text-base text-muted-foreground md:px-6">{fr.showcase.footer}</p>
+		<div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-6 md:px-6">
+			<p class="text-base text-muted-foreground">{fr.showcase.footer}</p>
+			<a class="inline-flex min-h-11 items-center text-base underline" href={resolve('/(public)/confidentialite')}
+				>{fr.privacy.footerLink}</a
+			>
+		</div>
 	</footer>
 </div>

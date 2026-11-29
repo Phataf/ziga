@@ -293,7 +293,8 @@ describe('propriété : somme des imputations = montant du paiement', () => {
 	const SEED = 0x09_2026;
 	const RUNS = 1_500;
 
-	it(`${RUNS} scénarios aléatoires (paiements, échéances émises, annulations), à graine fixe`, () => {
+	// Même raison que le test de propriété de l'échéancier : calcul lourd (environ 0,9 s ici), délai à sa mesure en CI.
+	it(`${RUNS} scénarios aléatoires (paiements, échéances émises, annulations), à graine fixe`, { timeout: 60_000 }, () => {
 		const rand = mulberry32(SEED);
 		for (let run = 0; run < RUNS; run += 1) {
 			const violation = runScenario(rand, allocateRentPayment);

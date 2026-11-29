@@ -183,6 +183,14 @@
 		"./listings": {
 			"types": "./dist/listings.d.ts",
 			"default": "./dist/listings.js"
+		},
+		"./search-match": {
+			"types": "./dist/search-match.d.ts",
+			"default": "./dist/search-match.js"
+		},
+		"./search-messages": {
+			"types": "./dist/search-messages.d.ts",
+			"default": "./dist/search-messages.js"
 		}
 	},
 	"files": [

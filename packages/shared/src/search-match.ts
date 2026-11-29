@@ -1,0 +1,269 @@
+/**
+ * Demandes de recherche et rapprochement (lot 12 bis, D31) : règles pures, partagées par la vitrine, l'application
+ * (recherches des clients d'une organisation, comparées sur l'appareil) et l'API (demandes de la vitrine).
+ *
+ * - Critères d'une demande : opération, lieux (une commune vaut tous ses quartiers), types (d'unité pour une
+ *   location, de bien pour un achat, réponse 3), chambres minimum, budget maximum, meublé, date d'entrée.
+ * - `matchListing` : correspondance **exacte**, ou **similaire** avec un seul critère assoupli (autre quartier de la
+ *   même commune, budget dépassé de la tolérance au plus, une chambre de moins). L'opération, le type, le meublé et
+ *   la date ne sont jamais assouplis ; deux écarts : aucun rapprochement.
+ * - Calendrier des envois (heure de Ouagadougou = UTC) : heures de silence, un message par jour au plus, plafond
+ *   mensuel, reconfirmation tous les 90 jours, conservation.
+ * - Réglages par défaut, modifiables par l'administrateur général dans le back-office (chaque changement journalisé).
+ */
+import { z } from 'zod';
+import { isIsoDate } from './dates.js';
+import { idSchema } from './ids.js';
+import { LISTING_OPERATIONS, type ListingOperation } from './listings.js';
+import { fcfaSchema, formatFcfa, type Fcfa } from './money.js';
+import { communeIdSchema, PROPERTY_TYPES, UNIT_TYPES } from './properties.js';
+
+// ---------------------------------------------------------------- critères
+
+export const FURNISHED_PREFERENCES = ['any', 'yes', 'no'] as const;
+export type FurnishedPreference = (typeof FURNISHED_PREFERENCES)[number];
+
+export const MAX_SEARCH_PLACES = 10;
+export const MAX_BEDROOMS_MIN = 20;
+
+/** Un lieu retenu : un quartier, ou la commune entière (`neighborhoodId` vide : tous ses quartiers). */
+export const searchPlaceSchema = z.strictObject({ communeId: communeIdSchema, neighborhoodId: idSchema.nullable() });
+export type SearchPlace = z.output<typeof searchPlaceSchema>;
+
+const isoDate = z.string().refine(isIsoDate, { error: 'Date invalide.' });
+
+export const searchCriteriaSchema = z
+	.strictObject({
+		operation: z.enum(LISTING_OPERATIONS),
+		places: z
+			.array(searchPlaceSchema)
+			.min(1, { error: 'Choisissez au moins un quartier ou une commune.' })
+			.max(MAX_SEARCH_PLACES, { error: `${MAX_SEARCH_PLACES} lieux au plus.` })
+			.refine((places) => new Set(places.map((p) => `${p.communeId}:${p.neighborhoodId ?? ''}`)).size === places.length, {
+				error: 'Un lieu est choisi deux fois.'
+			}),
+		types: z.array(z.string()).max(20).default([]),
+		bedroomsMin: z.int().min(0).max(MAX_BEDROOMS_MIN).nullable().default(null),
+		budgetMax: fcfaSchema.min(1, { error: 'Indiquez votre budget maximum.' }),
+		furnished: z.enum(FURNISHED_PREFERENCES).default('any'),
+		moveInBy: isoDate.nullable().default(null)
+	})
+	.superRefine((c, ctx) => {
+		// Location : types d'unité ; achat : types de bien (réponse 3). Un achat n'a ni meublé ni date d'entrée.
+		const allowed: readonly string[] = c.operation === 'rent' ? UNIT_TYPES : PROPERTY_TYPES;
+		c.types.forEach((t, i) => {
+			if (!allowed.includes(t)) ctx.addIssue({ code: 'custom', path: ['types', i], message: 'Type de logement invalide.' });
+		});
+		if (new Set(c.types).size !== c.types.length)
+			ctx.addIssue({ code: 'custom', path: ['types'], message: 'Un type est choisi deux fois.' });
+		if (c.operation === 'sale' && c.furnished !== 'any')
+			ctx.addIssue({ code: 'custom', path: ['furnished'], message: 'Pas de choix « meublé » pour un achat.' });
+		if (c.operation === 'sale' && c.moveInBy !== null)
+			ctx.addIssue({ code: 'custom', path: ['moveInBy'], message: 'Pas de date d’entrée pour un achat.' });
+	});
+export type SearchCriteria = z.output<typeof searchCriteriaSchema>;
+export type SearchCriteriaInput = z.input<typeof searchCriteriaSchema>;
+
+// ---------------------------------------------------------------- réglages
+
+/** Réglages par défaut (D31 et réponses du porteur au lot 12 bis) ; la base en garde la valeur en vigueur. */
+export const SEARCH_ALERT_DEFAULTS = {
+	/** Budget dépassé de ce pourcentage au plus : annonce similaire. */
+	budgetTolerancePct: 15,
+	/** Chambres en moins acceptées : annonce similaire (jamais moins d'une chambre). */
+	bedroomsTolerance: 1,
+	/** Demandes actives ou en pause par numéro (réponse 6). */
+	maxRequestsPerPhone: 3,
+	/** Messages d'alerte par demande et par mois. */
+	monthlyCap: 8,
+	/** Heures de silence (heure de Ouagadougou = UTC) : aucun envoi de 21 h à 7 h. */
+	quietStartHour: 21,
+	quietEndHour: 7,
+	/** « Toujours en recherche ? » après 90 jours ; pause 7 jours sans réponse. */
+	reconfirmAfterDays: 90,
+	reconfirmGraceDays: 7,
+	/** Demande sans code confirmé : effacée au bout de 24 heures. */
+	pendingTtlHours: 24,
+	/** Nom, numéro et jetons effacés 6 mois après la pause, 30 jours après l'arrêt (en attente du juriste). */
+	retentionPausedDays: 180,
+	retentionStoppedDays: 30,
+	/** Prix estimé d'un SMS (hypothèse de travail, à confirmer au lot 13). */
+	smsPriceFcfa: 25,
+	/** Plafond global de codes `search_request` envoyés par heure sur la plateforme (réponse 1). */
+	searchCodesPerHour: 200
+} as const;
+
+const hour = z.int().min(0).max(23);
+export const searchAlertSettingsSchema = z.strictObject({
+	budgetTolerancePct: z.int().min(0).max(100),
+	bedroomsTolerance: z.int().min(0).max(5),
+	maxRequestsPerPhone: z.int().min(1).max(20),
+	monthlyCap: z.int().min(1).max(31),
+	quietStartHour: hour,
+	quietEndHour: hour,
+	reconfirmAfterDays: z.int().min(7).max(365),
+	reconfirmGraceDays: z.int().min(1).max(60),
+	pendingTtlHours: z.int().min(1).max(168),
+	retentionPausedDays: z.int().min(1).max(3650),
+	retentionStoppedDays: z.int().min(1).max(3650),
+	smsPriceFcfa: fcfaSchema,
+	searchCodesPerHour: z.int().min(1).max(100_000)
+});
+export type SearchAlertSettings = z.output<typeof searchAlertSettingsSchema>;
+
+// ---------------------------------------------------------------- rapprochement
+
+/**
+ * Logement comparé : une annonce de la vitrine (projection publique) ou une unité de l'organisation (recherches des
+ * clients). `typeKey` : type d'unité pour une location, type de bien pour une vente. `availableFrom` : date de
+ * libération d'une unité en préavis ; vide si libre maintenant (ou vente).
+ */
+export interface MatchCandidate {
+	operation: ListingOperation;
+	communeId: string;
+	neighborhoodId: string | null;
+	neighborhoodName: string | null;
+	typeKey: string;
+	bedrooms: number | null;
+	furnished: boolean | null;
+	price: Fcfa;
+	availableFrom: string | null;
+}
+
+export type RelaxedCriterion = 'neighborhood' | 'budget' | 'bedrooms';
+
+export type MatchResult = { kind: 'exact'; relaxed: null; detail: null } | { kind: 'similar'; relaxed: RelaxedCriterion; detail: string };
+
+type Settings = Pick<SearchAlertSettings, 'budgetTolerancePct' | 'bedroomsTolerance'>;
+
+/** Correspondance exacte, similaire (un seul critère assoupli), ou aucune (`null`). */
+export function matchListing(criteria: SearchCriteria, c: MatchCandidate, settings: Settings): MatchResult | null {
+	// Jamais assouplis : opération, type, meublé, date d'entrée.
+	if (c.operation !== criteria.operation) return null;
+	if (criteria.types.length && !criteria.types.includes(c.typeKey)) return null;
+	if (criteria.furnished === 'yes' && c.furnished !== true) return null;
+	if (criteria.furnished === 'no' && c.furnished !== false) return null;
+	if (criteria.moveInBy !== null && c.availableFrom !== null && c.availableFrom > criteria.moveInBy) return null;
+
+	const relaxed: RelaxedCriterion[] = [];
+
+	// Lieu : un lieu retenu (quartier, ou commune entière) ; sinon, un autre quartier d'une commune retenue.
+	const inPlace = criteria.places.some(
+		(p) => p.communeId === c.communeId && (p.neighborhoodId === null || p.neighborhoodId === c.neighborhoodId)
+	);
+	if (!inPlace) {
+		if (!criteria.places.some((p) => p.communeId === c.communeId)) return null;
+		relaxed.push('neighborhood');
+	}
+
+	// Budget : calcul entier, prix × 100 ≤ budget × (100 + tolérance).
+	if (c.price > criteria.budgetMax) {
+		if (c.price * 100 > criteria.budgetMax * (100 + settings.budgetTolerancePct)) return null;
+		relaxed.push('budget');
+	}
+
+	// Chambres : au moins le minimum ; similaire jusqu'à la tolérance, jamais moins d'une chambre.
+	const bedrooms = c.bedrooms ?? 0;
+	if (criteria.bedroomsMin !== null && bedrooms < criteria.bedroomsMin) {
+		if (settings.bedroomsTolerance === 0 || bedrooms < Math.max(1, criteria.bedroomsMin - settings.bedroomsTolerance)) return null;
+		relaxed.push('bedrooms');
+	}
+
+	if (relaxed.length === 0) return { kind: 'exact', relaxed: null, detail: null };
+	if (relaxed.length > 1) return null;
+	const r = relaxed[0]!;
+	return { kind: 'similar', relaxed: r, detail: similarDetail(r, criteria, c) };
+}
+
+/** Phrase affichée au visiteur (page personnelle) et à l'agent (recherches des clients). */
+function similarDetail(r: RelaxedCriterion, criteria: SearchCriteria, c: MatchCandidate): string {
+	if (r === 'budget') return `${formatFcfa(c.price - criteria.budgetMax)} au-dessus de votre budget`;
+	if (r === 'neighborhood')
+		return c.neighborhoodName ? `À ${c.neighborhoodName}, dans la même commune` : 'Dans la même commune, autre quartier';
+	const n = c.bedrooms ?? 0;
+	return `${n} chambre${n > 1 ? 's' : ''} au lieu de ${criteria.bedroomsMin}`;
+}
+
+// ---------------------------------------------------------------- calendrier des envois (UTC = Ouagadougou)
+
+type Calendar = Pick<SearchAlertSettings, 'quietStartHour' | 'quietEndHour' | 'monthlyCap'>;
+
+/** Aucun envoi de `quietStartHour` (inclus) à `quietEndHour` (exclu). */
+export function isQuietHour(at: Date, s: Pick<Calendar, 'quietStartHour' | 'quietEndHour'>): boolean {
+	const h = at.getUTCHours();
+	return s.quietStartHour > s.quietEndHour ? h >= s.quietStartHour || h < s.quietEndHour : h >= s.quietStartHour && h < s.quietEndHour;
+}
+
+const dayStart = (at: Date) => Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+const atHour = (dayMs: number, h: number) => new Date(dayMs + h * 3_600_000);
+const DAY_MS = 86_400_000;
+
+/** Prochain instant hors des heures de silence, à partir de `from`. */
+function firstAwake(from: Date, s: Pick<Calendar, 'quietStartHour' | 'quietEndHour'>): Date {
+	if (!isQuietHour(from, s)) return from;
+	const day = dayStart(from);
+	const end = atHour(day, s.quietEndHour);
+	return from < end ? end : atHour(day + DAY_MS, s.quietEndHour);
+}
+
+/**
+ * Quand envoyer le prochain message d'alerte d'une demande : tout de suite, ou plus tard (au plus un message par
+ * jour calendaire, jamais pendant les heures de silence, plafond mensuel).
+ */
+export function dispatchSlot(input: {
+	now: Date;
+	lastSentAt: Date | null;
+	sentThisMonth: number;
+	settings: Calendar;
+}): { kind: 'now' } | { kind: 'later'; at: Date } {
+	const { now, lastSentAt, settings: s } = input;
+	let earliest = now;
+	if (input.sentThisMonth >= s.monthlyCap) {
+		earliest = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+	} else if (lastSentAt && dayStart(lastSentAt) === dayStart(now)) {
+		earliest = new Date(dayStart(now) + DAY_MS);
+	}
+	const at = firstAwake(earliest, s);
+	return at.getTime() === now.getTime() ? { kind: 'now' } : { kind: 'later', at };
+}
+
+/**
+ * Reconfirmation « Toujours en recherche ? » : à envoyer 90 jours après la dernière confirmation ; mise en pause
+ * 7 jours après l'envoi sans réponse. Une confirmation postérieure à l'envoi (« Oui », « Ça m'intéresse »,
+ * modification) remet le compteur à zéro.
+ */
+export function reconfirmationDue(input: {
+	now: Date;
+	lastConfirmedAt: Date;
+	reconfirmSentAt: Date | null;
+	settings: Pick<SearchAlertSettings, 'reconfirmAfterDays' | 'reconfirmGraceDays'>;
+}): 'none' | 'send' | 'wait' | 'pause' {
+	const { now, lastConfirmedAt, reconfirmSentAt, settings: s } = input;
+	const due = lastConfirmedAt.getTime() + s.reconfirmAfterDays * DAY_MS;
+	if (reconfirmSentAt && reconfirmSentAt > lastConfirmedAt) {
+		return now.getTime() >= reconfirmSentAt.getTime() + s.reconfirmGraceDays * DAY_MS ? 'pause' : 'wait';
+	}
+	return now.getTime() >= due ? 'send' : 'none';
+}
+
+export const SEARCH_REQUEST_STATUSES = ['pending_verification', 'active', 'paused', 'stopped', 'anonymized'] as const;
+export type SearchRequestStatus = (typeof SEARCH_REQUEST_STATUSES)[number];
+
+/**
+ * Conservation (en attente du juriste) : une demande jamais confirmée est effacée au bout de 24 heures ; en pause
+ * depuis 6 mois ou arrêtée depuis 30 jours, elle perd son nom, son numéro et ses jetons (les critères restent,
+ * anonymes). `since` : date de création (en attente), de mise en pause ou d'arrêt.
+ */
+export function retentionDue(input: {
+	status: SearchRequestStatus;
+	since: Date;
+	now: Date;
+	settings: Pick<SearchAlertSettings, 'pendingTtlHours' | 'retentionPausedDays' | 'retentionStoppedDays'>;
+}): 'keep' | 'delete' | 'anonymize' {
+	const { status, since, now, settings: s } = input;
+	const elapsed = now.getTime() - since.getTime();
+	if (status === 'pending_verification') return elapsed >= s.pendingTtlHours * 3_600_000 ? 'delete' : 'keep';
+	if (status === 'paused') return elapsed >= s.retentionPausedDays * DAY_MS ? 'anonymize' : 'keep';
+	if (status === 'stopped') return elapsed >= s.retentionStoppedDays * DAY_MS ? 'anonymize' : 'keep';
+	return 'keep';
+}

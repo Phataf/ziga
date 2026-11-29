@@ -494,9 +494,13 @@ function randomLease(rand: () => number, billingMode: RentBillingMode): RentSche
 describe('test de propriété : échéancier juste sur 24 mois, trois modes', () => {
 	const SEED = 20_261_115;
 	const CASES = 700;
+	// Environ 0,6 s par mode sur un poste de développement, mais bien plus sur un exécuteur de CI à deux processeurs,
+	// quand les tests du web et de l'API tournent en même temps : le délai par défaut (5 s) a été dépassé (PR 84).
+	// Mêmes cas et mêmes vérifications, avec un délai à la mesure de ce calcul.
+	const PROPERTY_TIMEOUT_MS = 60_000;
 
 	for (const mode of RENT_BILLING_MODES) {
-		it(`${mode} : identique à l’oracle jour par jour, et invariants tenus (graine ${SEED})`, () => {
+		it(`${mode} : identique à l’oracle jour par jour, et invariants tenus (graine ${SEED})`, { timeout: PROPERTY_TIMEOUT_MS }, () => {
 			const rand = mulberry32(SEED + RENT_BILLING_MODES.indexOf(mode));
 			for (let i = 0; i < CASES; i++) {
 				const input = randomLease(rand, mode);
