@@ -98,7 +98,7 @@ Lot 12 terminé (annonces, vitrine, prospects). Ce lot réutilise :
   - sur la fiche d'une unité disponible : « 2 recherches de clients correspondent ».
 - Notification dans l'application quand une unité devient disponible et correspond à une recherche active.
 - **Pas d'envoi automatique par la plateforme** pour ces recherches : l'agent prévient son client lui-même.
-- **Permissions** : direction et gestionnaire (tout) ; agent de terrain (les recherches qui lui sont affectées) ; lecture et comptabilité (lecture seule).
+- **Permissions** : direction et gestionnaire (tout) ; agent de terrain (les recherches qui lui sont affectées) ; profil lecture (`viewer`, lecture seule ; aucun rôle « comptabilité » n'existe).
 
 ### 6. Back-office
 - Réglages listés au point 1, chaque changement journalisé.

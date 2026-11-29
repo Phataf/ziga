@@ -1732,7 +1732,7 @@ Questions ouvertes et dette :
 2. **Limite de temps de la CI** : job Playwright porté de 20 à 30 minutes (`.github/workflows/ci.yml`).
 - Le lot 12 sera fait dans une nouvelle session.
 
-## Lot 12 — Vitrine publique, annonces et prospects — en cours
+## Lot 12 — Vitrine publique, annonces et prospects — terminé
 
 Prompt : `prompts/lot-12-vitrine-annonces.md`.
 
@@ -1987,3 +1987,68 @@ Questions ouvertes :
 - Étape 4a : vitrine (accueil, résultats, annonce, agence, 410, maintenance, plan du site), Playwright sur trois appareils, données privées, Open Graph, poids, 3G, Lighthouse.
 - Étape 4b : écrans de l'application (Publier, aperçu, annonces, prospects, notification), Playwright.
 - Étape 5 : critères, journal, `.env.example`.
+
+## Lot 12 bis — Demandes de recherche et alertes — en cours
+
+Prompt : `prompts/lot-12bis-demandes-alertes.md`.
+
+### Étape 0
+- CI de `main` verte sur la fusion de la PR 82 (exécution 177, commit `7a6c0a9`).
+- Titre du lot 12 : « en cours » remplacé par « terminé » (lot 12 bis lancé par le porteur le 29/11/2026). Deux critères restent à confirmer en conditions réelles au lot 13 : affichage d'une annonce sur un vrai téléphone, aperçu réel dans WhatsApp sur un domaine public.
+- `docs/LOTS.md` : ajout au lot 13 de la limitation de l'inscription et du mot de passe oublié contre la fraude aux SMS (réponse 1).
+- Prompt du lot corrigé : le rôle de lecture est `viewer` (« lecture seule ») ; aucun rôle « comptabilité » n'existe ni n'est créé (réponse 7).
+- `docs/DECISIONS.md` : la question ouverte des demandes (D31) couvre aussi la politique de confidentialité provisoire.
+
+### Plan validé et réponses du porteur (29/11/2026)
+Points techniques validés :
+- **`web-push` 3.6.7** (MPL-2.0, utilisée sans modification, publiée le 16/01/2024) et **`@types/web-push` 3.6.4** (MIT) en développement. La 4.0.0 (06/11/2026, sans types publiés) est écartée pour l'instant ; passage à 4.x plus tard.
+- **Protection des tables de plateforme sans `organization_id`** :
+  - RLS activée et forcée, portée `app.platform_scope` fixée par le seul service des demandes, jamais dans un contexte d'organisation ;
+  - aucun droit pour `app_sync` ni pour `app_admin` ; le back-office passe par des fonctions dédiées, avec motif journalisé ;
+  - un test « canari » appelle toutes les routes GET d'une organisation et n'y trouve aucune demande.
+- **File durable `search_alert_events`** : écrite par la base dans la transaction de la vitrine, vidée par le worker.
+- **Calendrier BullMQ** du plan ; envoi « au plus une fois », sous verrou, statut relu juste avant l'envoi.
+
+Réponses aux questions :
+1. **Plafond global de codes** : seulement les codes `search_request`, 200 par heure par défaut, réglable dans le back-office, avec une alerte dans les journaux quand il est atteint. L'inscription et le mot de passe oublié restent hors de ce lot (ajouté au lot 13 dans `docs/LOTS.md`).
+2. **Numéros** : seuls les **mobiles du Burkina** (+226, séries 0, 5, 6 et 7) laissent une demande et reçoivent un code ou une alerte ; les fixes (série 2) sont refusés. Le préfixe 03 est un mobile (ARCEP, juillet 2022).
+3. **Types** : types de **bien** pour un achat, types d'**unité** pour une location.
+4. **Lien d'arrêt** :
+   - le lien « Stop » ouvre une page avec un seul bouton « Arrêter mes messages », qui marche sans JavaScript ;
+   - l'arrêt se fait seulement à l'envoi du formulaire, jamais à l'ouverture du lien (test : ouvrir le lien n'arrête rien, ce qui protège des aperçus de liens des messageries et des antivirus) ;
+   - le critère « un clic arrête tout » se lit : **un seul bouton, sans connexion ni code**. Sur la page personnelle, « Je ne suis plus intéressé » reste un seul bouton.
+5. **Jeton révoqué** (après « Retrouver mes demandes ») : il ne montre plus rien, mais permet encore d'arrêter.
+6. **Trois demandes par numéro** : les demandes actives et en pause comptent, les demandes arrêtées non.
+7. **`client_searches`** :
+   - lecture seule pour `viewer` ;
+   - une recherche d'achat se compare aux biens de l'organisation sous mandat de vente en vigueur, publiés ou non, occupés compris (rien n'est public ici) ;
+   - « Prévenir par WhatsApp » n'apparaît que si « Le client accepte d'être recontacté » est cochée.
+8. **Politique de confidentialité** : page `/confidentialite` provisoire, marquée « Version provisoire », qui couvre aussi le formulaire de contact du lot 12. Elle s'en tient aux faits : ce qui est collecté et pourquoi, qui le voit (une agence seulement après « Ça m'intéresse »), combien de temps c'est gardé, comment arrêter, comment nous écrire. Relue par le porteur, puis par le juriste au lot 13 ; ajoutée aux textes à relire.
+9. **Déclencheurs** : seules la publication et la remise en ligne à la main déclenchent un rapprochement, pas le retour de l'interrupteur `listings.publication`. Les autres déclencheurs restent ceux du plan : baisse de prix, retrait de la vitrine.
+
+Premières remarques sur les textes (version finale relue après l'étape 1) :
+- **Code** : « Votre code Ziga : 123456. Il confirme votre demande de recherche. Valable 10 minutes. Ne le communiquez à personne, Ziga ne vous le demandera jamais. » (« à » est dans l'alphabet GSM 7 bits).
+- **Lien renvoyé par l'assistance** : sans « arreter » non accentué, par exemple « Ziga : voici votre lien pour suivre vos demandes de logement : https://ziga.com/d/… » ; la page propose déjà l'arrêt.
+- **Consentement** : ajouter la durée de conservation (« Mon numéro est effacé 30 jours après l'arrêt de mes demandes »), alignée sur le réglage.
+- **Alertes et reconfirmation** : « Stop » et les tournures proposées conviennent.
+
+**Coût des SMS** : hypothèse de travail acceptée, à confirmer au lot 13 avec un vrai prix de fournisseur.
+- Prix : 25 FCFA par SMS.
+- Écart à signaler : le porteur a repris « environ 40 000 FCFA, 70 000 au pire » ; le plan présentait un scénario bas d'environ 28 000 FCFA (300 demandes) et un scénario haut d'environ 153 000 FCFA (1 000 demandes). Le chiffrage final est fait à l'étape 5.
+
+Questions du plan restées sans réponse (proposition par défaut, posée de nouveau au porteur à la fin de l'étape 1) :
+- **Budget** comparé au prix affiché (loyer seul), les charges restant visibles sur l'annonce.
+- **Achat** : chambres comptées comme le total du bien (somme des unités, comme sur la vitrine) ; ni meublé ni date d'entrée.
+- **Reconfirmation** hors du plafond mensuel de 8 messages, mais soumise au message unique du jour et aux heures de silence.
+- **Rattachement au compte** automatique dès qu'un compte a le même numéro vérifié, journalisé.
+
+### Découpage
+- Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
+- Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.
+- Étape 2 : migrations, protection des tables de plateforme, `client_searches`, tests SQL et PowerSync.
+- Étape 3a : API des demandes de la vitrine (codes, plafond global, prospect, compte).
+- Étape 3b : worker (file, rapprochement, envoi, reconfirmation, effacement, `web-push`).
+- Étape 3c : API de `client_searches`, synchronisation, API du back-office.
+- Étape 4a : pages de la vitrine et notifications du navigateur.
+- Étape 4b : « Recherches clients » et écrans du back-office.
+- Étape 5 : critères, coût des SMS, journal, `.env.example`.

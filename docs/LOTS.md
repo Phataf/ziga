@@ -30,6 +30,10 @@ Durées indicatives pour un développement à temps partiel avec Claude Code, re
 | — | **Porte 1 : 70 % des loyers saisis, 2 pilotes payants** | | | | |
 | 14 | Paiement direct Mobile Money (agrégateurs) | 3. Lancer | Porte 1 | 2 à 3 semaines | `prompts/lot-14-paiement-direct.md` |
 
+## À reprendre au lot 13 (décidé pendant les lots précédents)
+
+- Inscription et mot de passe oublié : limiter aux numéros autorisés ou plafonner par pays (fraude aux SMS ; lot 12 bis : seuls les codes des demandes de recherche sont plafonnés).
+
 ## Après le lot 14 (prompts à écrire après la porte 2)
 
 Ces lots ne sont pas détaillés volontairement : leur contenu dépendra du pilote.
