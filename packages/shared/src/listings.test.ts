@@ -465,7 +465,8 @@ describe('listingPublicPoint : jamais le point du bien, sauf choix de l’organi
 // ---------------------------------------------------------------- référence, adresses
 
 describe('référence et adresse de l’annonce', () => {
-	it('référence courte, sans caractère ambigu', () => {
+	// Test de propriété : délai explicite, la CI le ralentit (40 fichiers en parallèle).
+	it('référence courte, sans caractère ambigu', { timeout: 60_000 }, () => {
 		const seen = new Set<string>();
 		for (let i = 0; i < 500; i++) {
 			const ref = newListingReference();
