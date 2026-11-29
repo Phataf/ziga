@@ -60,8 +60,9 @@ test.describe('Recherches clients (lot 12 bis)', () => {
 		expect(r.status(), await r.text()).toBe(201);
 	});
 
-	test('téléphone : noter une recherche, logement rapproché, WhatsApp seulement avec l’accord du client, compteur de l’unité', async ({
-		page
+	test('téléphone : noter une recherche, logement rapproché, WhatsApp seulement avec l’accord du client, compteur de l’unité, alerte quand une unité correspond', async ({
+		page,
+		request
 	}) => {
 		test.setTimeout(120_000);
 		await page.setViewportSize({ width: 360, height: 800 });
@@ -75,7 +76,7 @@ test.describe('Recherches clients (lot 12 bis)', () => {
 		await line.locator('a').click();
 		const match = page.getByTestId('logement-correspondant');
 		await expect(match).toHaveCount(1);
-		await expect(match.getByText('Pas en ligne')).toBeVisible();
+		await expect(match.getByText('Non publiée')).toBeVisible();
 		const wa = match.getByTestId('prevenir-whatsapp');
 		await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/22676112233\?text=Bonjour%20Moussa%20Kabor/);
 		await expectNoHorizontalOverflow(page, 'fiche de recherche, téléphone');
@@ -95,6 +96,21 @@ test.describe('Recherches clients (lot 12 bis)', () => {
 
 		await page.goto(`/app/biens/${propertyId}`);
 		await expect(page.getByTestId('recherches-correspondantes')).toHaveText('1 recherche de client correspond');
+
+		// Une unité devient disponible et correspond à la recherche : alerte dans la coque, une seule fois sur cet appareil,
+		// et pastille « Recherches clients (N) ».
+		await page.goto('/app/recherches-clients');
+		await expect(page.getByTestId('recherches-clients-pastille')).toHaveText('Recherches clients (1)');
+		await availableUnit(request, agency);
+		const alert = page.getByTestId('recherche-client-notification');
+		await expect(alert).toBeVisible({ timeout: 20_000 });
+		await expect(alert).toContainText('Moussa Kaboré');
+		await page.keyboard.press('Escape');
+		await expect(alert).toHaveCount(0);
+		await page.reload();
+		await synced(page, 20_000);
+		await expect(page.getByTestId('recherches-clients-pastille')).toBeVisible();
+		await expect(page.getByTestId('recherche-client-notification')).toHaveCount(0);
 	});
 
 	test('profil lecture : consulte sans pouvoir noter', async ({ browser, request }) => {
@@ -135,6 +151,7 @@ test.describe('Recherches clients (lot 12 bis)', () => {
 			await signInWith(adminPage, accounts.admin, '/admin/demandes');
 			await expect(adminPage.getByTestId('admin-demandes-chiffres')).toBeVisible();
 			await expect(adminPage.getByTestId('admin-demandes-reglages').getByLabel('Alertes par demande et par mois')).toHaveValue('8');
+			await expect(adminPage.getByText('Ces réglages s’appliquent aux demandes de la vitrine.')).toBeVisible();
 			await expect(adminPage.getByTestId('admin-demandes-assistance')).toBeVisible();
 			await expectNoHorizontalOverflow(adminPage, `back-office des demandes, ${device.name}`);
 			await adminPage.goto('/espace/compte');
