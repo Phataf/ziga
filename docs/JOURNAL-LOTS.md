@@ -2207,6 +2207,33 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
   - **vrai worker** : une annonce publiée qui correspond part en quelques secondes (critère « moins de 5 minutes »).
 - **Régression locale** : `auth`, `search-requests`, `search-requests-db`, `showcase`, `listings`, `jobs`, `sync` (111 tests), tests unitaires de `shared` et de l'API, `lint` et `typecheck` passent. `contracts`, `contracts-render` et `storage-s3` demandent Gotenberg et SeaweedFS, absents de ce conteneur : vérifiés par la CI.
 
+### Étape 3c : recherches des clients (API, appareil) et back-office
+- **Permissions** (`packages/shared/permissions.ts`) :
+  - `client_search.read` : direction, gestion, agent de terrain, profil lecture ;
+  - `client_search.manage` : direction, gestion, agent de terrain (le profil lecture lit seulement, réponse du porteur) ;
+  - back-office : `search_alerts.settings` (administrateur général seul, comme le dit le prompt) et `search_alerts.support` (administrateur général et assistance).
+- **Recherches des clients** (`ClientSearchesService`, routes `/client-searches`, interrupteur `leads.client_searches` sur chaque route) :
+  - noter, lire, modifier ; aucune route ne supprime (trouvée ou abandonnée) ;
+  - numéro en E.164 (schéma partagé `phoneSchema`, comme les prospects) ;
+  - agent de terrain : la recherche qu'il note lui est affectée, il ne voit et ne modifie que les siennes, il n'affecte personne ;
+  - mention « Le client accepte d'être recontacté » datée par l'appareil (hors connexion), refusée si elle est dans le futur (5 minutes de tolérance d'horloge) ;
+  - prospect ou agent d'une autre organisation : refusé par les clés composites (404 `LEAD_NOT_FOUND` ou `MEMBER_NOT_FOUND`) ;
+  - journal `client_search.create` et `client_search.update` : statut, agent, prospect, mention, critères ; jamais le nom ni le numéro (« coordonnées modifiées » seulement).
+- **Depuis l'appareil** (`ClientSearchesSyncHandlers`) : PUT et PATCH avec la même permission, le même interrupteur, les mêmes schémas et le même service ; l'auteur et les dates sont ceux du serveur ; une recherche naît « en cours » ; jamais de DELETE.
+- **Statuts** : `active`, `found`, `abandoned`, sans ordre imposé (on rouvre une recherche trouvée ou abandonnée). Choix par défaut, à confirmer si le porteur veut des passages contrôlés comme pour les prospects.
+- **Back-office** (`/admin/search-alerts`, connexion `app_admin`, fonctions dédiées seulement) :
+  - réglages lus par tout le back-office, modifiés par l'administrateur général, motif exigé, journal avec avant et après (clés changées) ;
+  - chiffres du mois (`aaaa-mm`), sans aucune donnée personnelle ;
+  - assistance : demandes d'un numéro, arrêt, renvoi du lien (les anciens liens révoqués, SMS envoyé après la validation) ; motif exigé et journalisé, numéro masqué dans le journal (« +2267…33 »).
+- **Migration 0033** : `admin_search_alert_settings()` et `admin_update_search_alert_settings()`, `SECURITY DEFINER`, exécution réservée à `app_admin`. Le droit direct d'`app_admin` sur les réglages, validé à l'étape 2, reste ; les fonctions évitent que le module admin nomme une table des demandes (test d'architecture).
+- **Écart** : le SMS d'un lien renvoyé par l'assistance n'est pas compté dans `search_alert_messages` (`app_admin` n'y a aucun droit). Il est journalisé ; son coût entre dans les scénarios de l'étape 5, pas encore dans le total du mois affiché par le back-office.
+- **Tests (écrits d'abord en rouge)** :
+  - `client-searches-api.int.test.ts` (8 tests) : création et lecture, E.164, journal sans nom ni numéro ; mention dans le futur, statut inconnu, pas de suppression ; agent de terrain ; profil lecture ; accès croisé A/B ; interrupteur ; appareil (création affectée à l'agent, rejeu, modification, colonnes protégées, DELETE refusé, profil lecture et autre organisation refusés, interrupteur) ;
+  - `admin-search-alerts.int.test.ts` (5 tests) : réglages, fonctions refusées à `app_api`, chiffres, assistance (recherche par numéro, arrêt, renvoi du lien) ;
+  - `e2e/sync.spec.ts` : vrai PowerSync, A ne reçoit aucune recherche de B, l'agent de terrain les siennes seulement, le profil lecture toutes celles de A ; aucune table `search_*` ne descend jamais ;
+  - matrice des permissions et schémas partagés.
+- **Régression locale** : `features`, `super-admin`, `auth`, `sync`, `search-requests`, `search-alerts`, `client-searches-db`, `showcase`, `listings`, `audit`, `migration-0032` (190 tests), tests unitaires (850 dans `shared`, 122 dans l'API), `lint` et `typecheck` passent.
+
 ### Découpage
 - Étape 0 : ouverture du lot (ce journal, `docs/LOTS.md`, prompt, question ouverte).
 - Étape 1 : règles pures (`search-match.ts`, mobiles +226, textes GSM 7 bits, réglages par défaut, interrupteurs) et page `/confidentialite` provisoire ; arrêt pour la relecture des textes.

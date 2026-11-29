@@ -13,6 +13,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SearchRequestsService } from '../src/modules/listings/search-requests/search-requests.service.js';
 import { newPhone, signedUp, startApp, type Client, type TestApp } from './http.js';
+import { apiSql, sqlError } from './orgs.js';
 
 let t: TestApp;
 const owner = new pg.Client({ connectionString: process.env.DATABASE_MIGRATION_URL });
@@ -110,6 +111,20 @@ describe('réglages', () => {
 			before: { monthlyCap: 8, smsPriceFcfa: 25 },
 			after: { monthlyCap: 6, smsPriceFcfa: 30, reason: 'Prix des SMS confirmé par le prestataire' }
 		});
+	});
+});
+
+describe('fonctions dédiées (migration 0033)', () => {
+	it('l’API (app_api) ne lit ni ne modifie les réglages par les fonctions du back-office', async () => {
+		const api = await apiSql();
+		await api.query('BEGIN');
+		try {
+			expect((await sqlError(api, 'select * from admin_search_alert_settings()')).code).toBe('42501');
+			expect((await sqlError(api, `select admin_update_search_alert_settings('{}'::jsonb, null)`)).code).toBe('42501');
+		} finally {
+			await api.query('ROLLBACK');
+			await api.end();
+		}
 	});
 });
 

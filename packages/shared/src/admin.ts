@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { isIsoDate } from './dates.js';
 import { FEATURE_KEYS, GLOBAL_MODES, PLAN_IDS, type FeatureKey } from './features.js';
 import { idSchema } from './ids.js';
+import { phoneSchema } from './phone.js';
+import { searchAlertSettingsSchema } from './search-match.js';
 import { SUBSCRIPTION_PAYMENT_STATUSES } from './subscriptions.js';
 
 const reason = (min: number, message: string) =>
@@ -203,3 +205,24 @@ export interface SupportAccessRow {
 	closedAt: string | null;
 	active: boolean;
 }
+
+// ---------------------------------------------------------------- demandes de recherche (lot 12 bis)
+
+/** Réglages des alertes : l'ensemble, validé, avec le motif (journal avant et après). */
+export const searchAlertSettingsUpdateSchema = z.object({
+	settings: searchAlertSettingsSchema,
+	reason: reason(ADMIN_REASON_MIN, 'Indiquez le motif (5 caractères au moins).')
+});
+
+/** Assistance : demandes d'un numéro ; le motif est journalisé, jamais le numéro en entier. */
+export const searchLookupSchema = z.object({
+	phone: phoneSchema,
+	reason: reason(ADMIN_REASON_MIN, 'Indiquez le motif (5 caractères au moins).')
+});
+
+export const searchSupportActionSchema = z.object({
+	reason: reason(ADMIN_REASON_MIN, 'Indiquez le motif (5 caractères au moins).')
+});
+
+/** Mois des chiffres du back-office, `aaaa-mm`. */
+export const searchStatsMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: 'Mois invalide (aaaa-mm).' });
