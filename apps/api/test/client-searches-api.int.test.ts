@@ -145,7 +145,7 @@ describe('par l’API', () => {
 
 		const audit = (
 			await owner.query(
-				`select action, before, after from audit_log where object_id = $1 and object_type = 'client_search' order by created_at`,
+				`select action, before, after from audit_log where object_id = $1 and object_type = 'client_search' order by occurred_at, id`,
 				[input.id]
 			)
 		).rows;

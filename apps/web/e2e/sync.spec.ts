@@ -370,6 +370,68 @@ test.describe('Synchronisation des annonces et des prospects (lot 12)', () => {
 		// Aucune table de la vitrine ne descend jamais.
 		expect([...a, ...b, ...agent].some((r) => r.table === 'showcase_listings' || r.table === 'organization_public_slugs')).toBe(false);
 	});
+
+	test('recherches des clients (lot 12 bis) : A ne reçoit rien de B, l’agent de terrain les siennes, le profil lecture tout ; jamais une demande de la vitrine', async ({
+		request
+	}) => {
+		const directorToken = await loginAs(request, 'director');
+		const orgA = (await received(request, directorToken)).find((r) => r.table === 'organizations')!.data.id as string;
+		const headersA = { Authorization: `Bearer ${directorToken}`, 'X-Organization-Id': orgA };
+		const tokenB = await loginAs(request, 'directorB');
+		const orgB = (await received(request, tokenB)).find((r) => r.table === 'organizations')!.data.id as string;
+		const headersB = { Authorization: `Bearer ${tokenB}`, 'X-Organization-Id': orgB };
+		const agentToken = await loginAs(request, 'fieldAgent');
+		const agentId = (
+			(await (await request.get(`${API_URL}/me`, { headers: { Authorization: `Bearer ${agentToken}` } })).json()) as { id: string }
+		).id;
+		const criteria = {
+			operation: 'rent',
+			places: [{ communeId: 'ouagadougou', neighborhoodId: null }],
+			types: [],
+			bedroomsMin: 2,
+			budgetMax: 120_000,
+			furnished: 'any',
+			moveInBy: null
+		};
+		const create = async (
+			headers: Record<string, string>,
+			id: string,
+			name: string,
+			phone: string,
+			assignedMemberId: string | null = null
+		) =>
+			expect(
+				(await request.post(`${API_URL}/client-searches`, { headers, data: { id, criteria, name, phone, assignedMemberId } })).status()
+			).toBe(201);
+
+		const ofB = newId();
+		const forAgent = newId();
+		const forOffice = newId();
+		await create(headersB, ofB, 'Client de B', '+22676444444');
+		await create(headersA, forAgent, 'Client de l’agent', '+22676555555', agentId);
+		await create(headersA, forOffice, 'Client du bureau', '+22676666666');
+
+		const b = await receivedWhen(request, tokenB, (rows) => rows.some((r) => r.table === 'client_searches' && r.data.id === ofB));
+		expect(b.find((r) => r.table === 'client_searches' && r.data.id === ofB)!.data).toMatchObject({ organization_id: orgB });
+		const a = await receivedWhen(request, directorToken, (rows) =>
+			[forAgent, forOffice].every((id) => rows.some((r) => r.table === 'client_searches' && r.data.id === id))
+		);
+		const textA = JSON.stringify(a.filter((r) => r.table === 'client_searches'));
+		for (const v of [ofB, '+22676444444', 'Client de B']) expect(textA).not.toContain(v);
+
+		const viewer = await receivedWhen(request, await loginAs(request, 'viewer'), (rows) =>
+			[forAgent, forOffice].every((id) => rows.some((r) => r.table === 'client_searches' && r.data.id === id))
+		);
+		expect(JSON.stringify(viewer)).not.toContain(ofB);
+
+		const agent = await receivedWhen(request, agentToken, (rows) =>
+			rows.some((r) => r.table === 'client_searches' && r.data.id === forAgent)
+		);
+		expect(agent.filter((r) => r.table === 'client_searches').map((r) => r.data.id)).toEqual([forAgent]);
+		expect(JSON.stringify(agent)).not.toContain('+22676666666');
+		// Les demandes de la vitrine appartiennent à la plateforme : aucune de leurs tables ne descend jamais.
+		expect([...a, ...b, ...viewer, ...agent].some((r) => r.table.startsWith('search_'))).toBe(false);
+	});
 });
 
 test.describe('Synchronisation : la base locale du navigateur', () => {

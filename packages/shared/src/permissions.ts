@@ -115,6 +115,10 @@ export const PERMISSIONS = {
 	// Déclarées dès le lot 03 pour fixer le partage des rôles ; leurs endpoints viennent avec leur lot.
 	'listing.publish': [D, M],
 	'lead.manage': [D, M, F],
+	// Lot 12 bis : recherches des clients d'une organisation ; le profil lecture lit seulement (réponse du porteur),
+	// l'agent de terrain ne voit et ne modifie que celles qui lui sont affectées.
+	'client_search.read': [D, M, F, V],
+	'client_search.manage': [D, M, F],
 	'visit.manage': [D, M, F],
 	'photo.upload': [D, M, F],
 	// Sous l'interrupteur exports.csv (lot 04) en plus du rôle.

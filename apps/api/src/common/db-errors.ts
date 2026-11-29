@@ -329,7 +329,10 @@ const FOREIGN_KEYS: Record<string, { code: string; message: string }> = {
 	listings_unit_fk: { code: 'UNIT_NOT_FOUND', message: 'Unité introuvable.' },
 	listing_photos_media_fk: { code: 'MEDIA_NOT_FOUND', message: 'Photo introuvable.' },
 	leads_listing_fk: { code: 'LISTING_NOT_FOUND', message: 'Annonce introuvable.' },
-	leads_assigned_fk: { code: 'MEMBER_NOT_FOUND', message: 'Membre introuvable.' }
+	leads_assigned_fk: { code: 'MEMBER_NOT_FOUND', message: 'Membre introuvable.' },
+	client_searches_lead_fk: { code: 'LEAD_NOT_FOUND', message: 'Prospect introuvable.' },
+	client_searches_assigned_fk: { code: 'MEMBER_NOT_FOUND', message: 'Membre introuvable.' },
+	client_searches_author_fk: { code: 'MEMBER_NOT_FOUND', message: 'Membre introuvable.' }
 };
 
 interface PgLike {
