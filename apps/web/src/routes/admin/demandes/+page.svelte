@@ -135,16 +135,16 @@
 			<dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
 				{#each STAT_KEYS as k (k)}
 					<div class="rounded-xl border p-3">
-						<dt class="text-sm text-muted-foreground">{t.stats[k]}</dt>
+						<dt class="text-base text-muted-foreground">{t.stats[k]}</dt>
 						<dd class="text-xl font-semibold tabular-nums">{statValue(k)}</dd>
 					</div>
 				{/each}
 				<div class="rounded-xl border p-3">
-					<dt class="text-sm text-muted-foreground">{t.stats.costFcfa}</dt>
+					<dt class="text-base text-muted-foreground">{t.stats.costFcfa}</dt>
 					<dd class="text-xl font-semibold tabular-nums">{formatFcfa(statValue('costFcfa'))}</dd>
 				</div>
 			</dl>
-			<p class="text-sm text-muted-foreground">{t.statsNote}</p>
+			<p class="text-base text-muted-foreground">{t.statsNote}</p>
 		{/if}
 	</section>
 
@@ -161,7 +161,7 @@
 		</div>
 		{#if canSettings}
 			<label class="block font-medium"
-				>{t.reason}<Input bind:value={reason} required minlength={5} /><span class="block text-sm text-muted-foreground"
+				>{t.reason}<Input bind:value={reason} required minlength={5} /><span class="block text-base text-muted-foreground"
 					>{t.reasonHint}</span
 				></label
 			>
@@ -178,7 +178,7 @@
 			<form class="grid gap-3 md:grid-cols-2" onsubmit={lookup}>
 				<PhoneField id="assistance-numero" label={t.phone} bind:value={phone} bind:country />
 				<label class="block font-medium"
-					>{t.reason}<Input bind:value={supportReason} required minlength={5} /><span class="block text-sm text-muted-foreground"
+					>{t.reason}<Input bind:value={supportReason} required minlength={5} /><span class="block text-base text-muted-foreground"
 						>{t.reasonHint}</span
 					></label
 				>

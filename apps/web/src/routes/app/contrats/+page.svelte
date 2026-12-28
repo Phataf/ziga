@@ -5,7 +5,7 @@
 	 * tablette, tableau sur ordinateur. Direction et gestion seulement : les autres rôles ne reçoivent aucun contrat.
 	 */
 	import { onMount } from 'svelte';
-	import { FileCog } from '@lucide/svelte';
+	import { FileCog, FilePenLine } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
 	import { LEASE_STATUSES, type LeaseStatus } from '@ziga/shared/leases';
@@ -14,6 +14,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { contractTone, alertTone } from '#lib/contracts/tones.ts';
 	import {
@@ -120,9 +121,9 @@
 		</div>
 
 		{#if !items.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.empty}</p>
+			<EmptyState icon={FilePenLine}>{t.empty}</EmptyState>
 		{:else if !shown.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noResult}</p>
+			<EmptyState icon={FilePenLine}>{t.noResult}</EmptyState>
 		{:else if device.isDesktop}
 			<div class="relative overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">
@@ -144,7 +145,7 @@
 										href={i.contract ? resolve('/app/contrats/[id]', { id: i.contract.id }) : resolve('/app/baux/[id]', { id: i.leaseId })}
 										>{i.unitLabel}</a
 									>
-									<span class="block text-sm text-muted-foreground">{period(i.startsOn, i.endsOn)}</span>
+									<span class="block text-base text-muted-foreground">{period(i.startsOn, i.endsOn)}</span>
 								</td>
 								<td class="px-4 py-3">{i.tenantName}</td>
 								<td class="px-4 py-3"><Badge variant="secondary">{fr.leases.status[i.leaseStatus]}</Badge></td>
@@ -172,7 +173,7 @@
 								<Badge variant={contractTone(i.state)} data-testid="statut-contrat">{t.status[i.state]}</Badge>
 							</span>
 							<span class="block text-base break-words">{i.tenantName}</span>
-							<span class="block text-sm text-muted-foreground">{fr.leases.status[i.leaseStatus]} · {period(i.startsOn, i.endsOn)}</span>
+							<span class="block text-base text-muted-foreground">{fr.leases.status[i.leaseStatus]} · {period(i.startsOn, i.endsOn)}</span>
 							{#if i.alerts.length}
 								<span class="flex flex-wrap gap-1">
 									{#each i.alerts as a (a)}<Badge variant={alertTone(a)} data-testid="alerte">{t.alerts[a]}</Badge>{/each}

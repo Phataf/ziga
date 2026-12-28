@@ -80,7 +80,7 @@
 			{#each entries as e (e.id)}
 				<li class="space-y-1 p-4" data-testid="evenement" data-action={e.action}>
 					<p class="font-semibold">{label(e.action)}</p>
-					<p class="text-sm text-muted-foreground">{fr.journal.at(formatDate(e.occurredAt), time(e.occurredAt))}</p>
+					<p class="text-base text-muted-foreground">{fr.journal.at(formatDate(e.occurredAt), time(e.occurredAt))}</p>
 					<p class="text-base text-muted-foreground">
 						{actor(e)} · {e.organizationName ?? t.platform}{e.subjectName ? ` · ${e.subjectName}` : ''}
 					</p>
@@ -108,7 +108,7 @@
 							<td class="px-4 py-2 whitespace-nowrap tabular-nums">{formatDate(e.occurredAt)} {time(e.occurredAt)}</td>
 							<td class="px-4 py-2 font-medium">{label(e.action)}</td>
 							<td class="px-4 py-2"
-								>{actor(e)}{#if e.subjectName}<span class="block text-sm text-muted-foreground">{t.subject} : {e.subjectName}</span
+								>{actor(e)}{#if e.subjectName}<span class="block text-base text-muted-foreground">{t.subject} : {e.subjectName}</span
 									>{/if}</td
 							>
 							<td class="px-4 py-2">{e.organizationName ?? t.platform}</td>

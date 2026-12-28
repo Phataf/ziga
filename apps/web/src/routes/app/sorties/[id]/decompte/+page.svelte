@@ -412,7 +412,7 @@
 				<p class="text-base">{t.received} : <strong class="tabular-nums">{formatFcfa(account.balances.held)}</strong></p>
 				{#if canSettle}
 					<Button onclick={prepare} disabled={busy || !sync.online} data-testid="preparer-decompte">{t.prepare}</Button>
-					{#if !sync.online}<p class="text-sm text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
+					{#if !sync.online}<p class="text-base text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
 				{/if}
 			</section>
 		{:else}
@@ -521,13 +521,13 @@
 											>{ta.statuses[a.status]}</Badge
 										>
 									</p>
-									<p class="text-sm text-muted-foreground">
+									<p class="text-base text-muted-foreground">
 										{ta.proposedBy(ta.parties[a.proposedBy] ?? a.proposedBy, formatDate(a.proposedOn))}
 									</p>
 									{#if a.months.length}<p class="text-base">{ta.months} : {a.months.map((m) => formatDate(m)).join(', ')}</p>{/if}
 									{#if a.keptAmount > 0}<p class="text-base">{ta.keep} : {formatFcfa(a.keptAmount)}</p>{/if}
 									{#if a.description}<p class="text-base break-words">{a.description}</p>{/if}
-									{#if a.decidedOn && a.decidedByParty}<p class="text-sm text-muted-foreground">
+									{#if a.decidedOn && a.decidedByParty}<p class="text-base text-muted-foreground">
 											{ta.decided(ta.statuses[a.status]!, ta.parties[a.decidedByParty] ?? '', formatDate(a.decidedOn))}
 										</p>{/if}
 									{#if a.status === 'proposed' && can(role, 'agreement.decide')}
@@ -600,7 +600,7 @@
 							{#if settlement.status === 'accepted'}
 								<Button onclick={() => openRefund('close')} disabled={!sync.online} data-testid="clore-decompte">{t.close}</Button>
 							{/if}
-							{#if !sync.online}<p class="w-full text-sm text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
+							{#if !sync.online}<p class="w-full text-base text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
 						</section>
 					{/if}
 					{#if settlement.status === 'closed' && settlement.closedAt}
@@ -620,7 +620,7 @@
 							<h2 id="titre-justificatifs" class="flex items-center gap-2 text-lg font-semibold">
 								<FileText class="size-5" aria-hidden="true" />{t.proofPanel}
 							</h2>
-							<p class="text-sm text-muted-foreground">{t.proofPanelHint}</p>
+							<p class="text-base text-muted-foreground">{t.proofPanelHint}</p>
 							<ul class="space-y-3">
 								{#each shown as l (l.id)}
 									<li class="space-y-1 border-t pt-2 first:border-t-0 first:pt-0">
@@ -633,14 +633,14 @@
 					{/if}
 					<section class="space-y-2 rounded-xl border bg-card p-4" aria-labelledby="titre-mouvements" data-testid="mouvements-caution">
 						<h2 id="titre-mouvements" class="text-lg font-semibold">{t.movements}</h2>
-						<p class="text-sm text-muted-foreground">{t.movementsHint}</p>
+						<p class="text-base text-muted-foreground">{t.movementsHint}</p>
 						<ol class="space-y-2">
 							{#each accountMovements as m (m.id)}
 								<li class="rounded-lg bg-muted p-2 text-base" data-testid="mouvement">
 									<span class="font-medium">{fr.leases.movementTypes[m.type] ?? m.type}</span> ·
 									<span class="tabular-nums">{formatFcfa(m.amount)}</span>
 									· {formatDate(m.occurredOn)}
-									{#if m.reason}<span class="block text-sm break-words text-muted-foreground">{m.reason}</span>{/if}
+									{#if m.reason}<span class="block text-base break-words text-muted-foreground">{m.reason}</span>{/if}
 								</li>
 							{/each}
 						</ol>
@@ -725,7 +725,7 @@
 						{ta.uncovered(formatDate(m.periodStart), formatFcfa(m.uncovered))}
 					</p>{/each}
 			</div>
-			<p class="text-sm text-muted-foreground">{ta.beforeMonths}</p>
+			<p class="text-base text-muted-foreground">{ta.beforeMonths}</p>
 		{/if}
 		<div class="grid gap-3 sm:grid-cols-2">
 			<div class={field}>
@@ -826,7 +826,7 @@
 					class="tabular-nums"
 					data-testid="restitution-montant"
 				/>
-				<p class="text-sm text-muted-foreground">{t.undisputed(formatFcfa(refundRemaining))}</p>
+				<p class="text-base text-muted-foreground">{t.undisputed(formatFcfa(refundRemaining))}</p>
 			</div>
 		{:else if settlement?.status === 'disputed'}
 			<div class={field}>

@@ -7,7 +7,7 @@
 	 * consulté en ligne par URL signée (journalisée). Sans justificatif, aucune retenue sur caution (règle 14).
 	 */
 	import { onMount } from 'svelte';
-	import { FileText, Plus } from '@lucide/svelte';
+	import { FileText, Plus, Receipt } from '@lucide/svelte';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
 	import {
 		allowedExpenseCombinations,
@@ -28,6 +28,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import Sheet from '#lib/components/ui/sheet/Sheet.svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { assembleReceipt } from '#lib/collections/receipt.ts';
 	import { expenseReceiptQueue } from '#lib/collections/receipt-queue.svelte.ts';
@@ -246,16 +247,16 @@
 				<Button variant="outline" onclick={() => openReceipt(e.documentId!)} disabled={!sync.online} data-testid="voir-justificatif"
 					><FileText class="size-5" aria-hidden="true" />{r.view}</Button
 				>
-				{#if !sync.online}<p class="text-sm text-muted-foreground">{r.viewOnline}</p>{/if}
+				{#if !sync.online}<p class="text-base text-muted-foreground">{r.viewOnline}</p>{/if}
 			{:else}
-				<p class="text-sm">{r.attached}</p>
+				<p class="text-base">{r.attached}</p>
 			{/if}
 		{:else if queued}
 			{#if queued.error}
 				<FormAlert message={r.refused(queued.error)} />
 				<Button variant="outline" onclick={() => expenseReceiptQueue.remove(queued.id)}>{r.discard}</Button>
 			{:else}
-				<p class="text-sm text-muted-foreground" data-testid="justificatif-en-attente">
+				<p class="text-base text-muted-foreground" data-testid="justificatif-en-attente">
 					{expenseReceiptQueue.sending === queued.id ? r.sending : r.queued}
 				</p>
 			{/if}
@@ -264,7 +265,7 @@
 				><FileText class="size-5" aria-hidden="true" />{r.add}</Button
 			>
 		{:else}
-			<p class="text-sm text-muted-foreground">{r.missing}</p>
+			<p class="text-base text-muted-foreground">{r.missing}</p>
 		{/if}
 	</div>
 {/snippet}
@@ -282,9 +283,9 @@
 		<FormAlert message={fr.app.notFound} />
 	{:else}
 		<FormAlert {message} />
-		<FormAlert message={info} tone="info" />
+		<FormAlert message={info} tone="success" />
 		{#if loaded && !items.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.empty}</p>
+			<EmptyState icon={Receipt}>{t.empty}</EmptyState>
 		{:else if !device.isPhone}
 			<div class="overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">
@@ -305,10 +306,10 @@
 								<td class="px-4 py-3 whitespace-nowrap tabular-nums">{formatDate(e.spentOn)}</td>
 								<td class="px-4 py-3">{e.propertyName}{e.unitLabel ? ` · ${e.unitLabel}` : ''}</td>
 								<td class="px-4 py-3"
-									>{EXPENSE_CATEGORY_LABELS[e.category]}<span class="block text-sm text-muted-foreground">{e.description}</span></td
+									>{EXPENSE_CATEGORY_LABELS[e.category]}<span class="block text-base text-muted-foreground">{e.description}</span></td
 								>
 								<td class="px-4 py-3 text-right whitespace-nowrap tabular-nums">{formatFcfa(e.amount)}</td>
-								{#if device.isDesktop}<td class="px-4 py-3 text-sm">{e.effect ? t.effects[e.effect] : ''}</td>{/if}
+								{#if device.isDesktop}<td class="px-4 py-3 text-base">{e.effect ? t.effects[e.effect] : ''}</td>{/if}
 								<td class="px-4 py-3">{@render receipt(e)}</td>
 								<td class="px-4 py-3">
 									{#if e.status === 'cancelled'}<Badge variant="danger">{t.cancelled}</Badge>
@@ -331,11 +332,11 @@
 							<span class="font-semibold">{EXPENSE_CATEGORY_LABELS[e.category]}</span>
 							<span class="font-semibold tabular-nums">{formatFcfa(e.amount)}</span>
 						</p>
-						<p class="text-sm break-words text-muted-foreground">
+						<p class="text-base break-words text-muted-foreground">
 							{formatDate(e.spentOn)} · {e.propertyName}{e.unitLabel ? ` · ${e.unitLabel}` : ''}
 						</p>
 						<p class="text-base break-words">{e.description}</p>
-						{#if e.effect}<p class="text-sm text-muted-foreground">{t.effects[e.effect]}</p>{/if}
+						{#if e.effect}<p class="text-base text-muted-foreground">{t.effects[e.effect]}</p>{/if}
 						{@render receipt(e)}
 						{#if e.status === 'cancelled'}<Badge variant="danger">{t.cancelled}</Badge>{/if}
 					</li>
@@ -434,6 +435,6 @@
 			<Input id="annuler-motif" bind:value={reason} maxlength={500} />
 		</div>
 		<Button type="submit" variant="destructive" class="w-full" disabled={!sync.online}>{t.cancelConfirm}</Button>
-		{#if !sync.online}<p class="text-sm text-muted-foreground">{t.onlineOnly}</p>{/if}
+		{#if !sync.online}<p class="text-base text-muted-foreground">{t.onlineOnly}</p>{/if}
 	</form>
 </Sheet>

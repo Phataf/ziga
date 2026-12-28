@@ -49,7 +49,7 @@
 	<div class="space-y-1">
 		<label for="annonce-titre" class="block font-medium">{t.fieldTitle}</label>
 		<Input id="annonce-titre" bind:value={title} maxlength={100} aria-invalid={errors.title ? 'true' : undefined} />
-		<p class="text-sm text-muted-foreground">{t.fieldTitleHint}</p>
+		<p class="text-base text-muted-foreground">{t.fieldTitleHint}</p>
 		{#if errors.title}<p class="text-base text-destructive">{errors.title}</p>{/if}
 	</div>
 
@@ -61,7 +61,7 @@
 			rows="4"
 			maxlength="4000"
 			class="block w-full rounded-lg border-2 border-input bg-card px-3 py-2 text-base"></textarea>
-		<p class="text-sm text-muted-foreground">{t.fieldDescriptionHint}</p>
+		<p class="text-base text-muted-foreground">{t.fieldDescriptionHint}</p>
 	</div>
 
 	<div class="max-w-sm space-y-1">
@@ -90,12 +90,12 @@
 				{t.precision[p]}
 			</label>
 		{/each}
-		<p class="text-sm text-muted-foreground">{t.precisionHint}</p>
+		<p class="text-base text-muted-foreground">{t.precisionHint}</p>
 	</fieldset>
 
 	<fieldset class="space-y-2" data-testid="choix-photos">
 		<legend class="font-medium">{t.photos}</legend>
-		<p class="text-sm text-muted-foreground">{t.photosHint(MIN_LISTING_PHOTOS)}</p>
+		<p class="text-base text-muted-foreground">{t.photosHint(MIN_LISTING_PHOTOS)}</p>
 		{#if !media.length}
 			<p class="rounded-lg border p-3 text-base text-muted-foreground">{t.noPhotos}</p>
 		{:else}
@@ -117,7 +117,7 @@
 							{#if thumb(m)}<img src={thumb(m)} alt="" class="size-full object-cover" loading="lazy" />{/if}
 							{#if order >= 0}
 								<span
-									class="absolute top-1 left-1 inline-flex min-w-7 items-center justify-center gap-0.5 rounded-full bg-primary px-1.5 text-sm font-semibold text-primary-foreground"
+									class="absolute top-1 left-1 inline-flex min-w-7 items-center justify-center gap-0.5 rounded-full bg-primary px-1.5 text-base font-semibold text-primary-foreground"
 									><Check class="size-4" aria-hidden="true" />{order + 1}</span
 								>
 							{/if}

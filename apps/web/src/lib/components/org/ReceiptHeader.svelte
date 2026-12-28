@@ -29,11 +29,11 @@
 			<div class="min-w-0 flex-1">
 				<p class="text-lg font-bold break-words">{name}</p>
 				{#if organization.tradeName && organization.tradeName !== organization.legalName}
-					<p class="text-sm break-words">{organization.legalName}</p>
+					<p class="text-base break-words">{organization.legalName}</p>
 				{/if}
-				{#each lines as line (line)}<p class="text-sm break-words">{line}</p>{/each}
+				{#each lines as line (line)}<p class="text-base break-words">{line}</p>{/each}
 			</div>
 		</div>
-		<p class="pt-3 text-center text-sm font-semibold tracking-widest">{fr.settings.previewReceipt}</p>
+		<p class="pt-3 text-center text-base font-semibold tracking-widest">{fr.settings.previewReceipt}</p>
 	</div>
 </figure>

@@ -89,11 +89,11 @@
 					<p class="font-semibold break-words">{r.room} · {elementLabel(r.element)}</p>
 					<div class="grid gap-2 md:grid-cols-2">
 						<div class="rounded-lg bg-muted p-3">
-							<p class="text-sm text-muted-foreground">{t.entry}</p>
+							<p class="text-base text-muted-foreground">{t.entry}</p>
 							<p class="text-base break-words">{r.entry?.description ?? t.absent}</p>
 						</div>
 						<div class="rounded-lg bg-muted p-3">
-							<p class="text-sm text-muted-foreground">{t.exit}</p>
+							<p class="text-base text-muted-foreground">{t.exit}</p>
 							{#if r.exit}
 								{#if finding(r.exit.finding)}<Badge variant={r.exit.finding === 'tenant_damage' ? 'warning' : 'secondary'}
 										>{finding(r.exit.finding)}</Badge

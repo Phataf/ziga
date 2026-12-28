@@ -259,7 +259,7 @@
 
 <main class="page space-y-4 pt-3 pb-10" data-testid="fiche-bail" data-statut={lease?.status}>
 	<FormAlert {message} />
-	{#if saved}<FormAlert message={saved} tone="info" />{/if}
+	{#if saved}<FormAlert message={saved} tone="success" />{/if}
 	{#if loaded && !lease}
 		<FormAlert message={t.notFound} />
 	{:else if lease}
@@ -272,86 +272,90 @@
 					>
 				{/if}
 			</div>
-			{#if lease.alerts.includes('contract_unsigned')}<p class="text-sm text-muted-foreground">{t.contractUnsignedHint}</p>{/if}
+			{#if lease.alerts.includes('contract_unsigned')}<p class="text-base text-muted-foreground">{t.contractUnsignedHint}</p>{/if}
 			<dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.tenant}</dt>
+					<dt class="text-base text-muted-foreground">{t.tenant}</dt>
 					<dd class="text-base">
-						{#if tenant}<a class="underline" href={resolve('/app/locataires/[id]', { id: tenant.id })}>{tenant.fullName}</a>{/if}
+						{#if tenant}<a class="inline-flex min-h-11 items-center underline" href={resolve('/app/locataires/[id]', { id: tenant.id })}
+								>{tenant.fullName}</a
+							>{/if}
 					</dd>
 				</div>
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.unit}</dt>
+					<dt class="text-base text-muted-foreground">{t.unit}</dt>
 					<dd class="text-base">
-						{#if unit}<a class="underline" href={resolve('/app/biens/[id]', { id: unit.propertyId })}>{unit.label}</a>{/if}
+						{#if unit}<a class="inline-flex min-h-11 items-center underline" href={resolve('/app/biens/[id]', { id: unit.propertyId })}
+								>{unit.label}</a
+							>{/if}
 					</dd>
 				</div>
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.start}</dt>
+					<dt class="text-base text-muted-foreground">{t.start}</dt>
 					<dd class="text-base">{formatDate(lease.startsOn)}</dd>
 				</div>
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.end}</dt>
+					<dt class="text-base text-muted-foreground">{t.end}</dt>
 					<dd class="text-base">{lease.endsOn ? formatDate(lease.endsOn) : t.openEnded}</dd>
 				</div>
 				{#if lease.originalEndsOn}
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.originalEnd}</dt>
+						<dt class="text-base text-muted-foreground">{t.originalEnd}</dt>
 						<dd class="text-base" data-testid="fin-origine">{formatDate(lease.originalEndsOn)}</dd>
-						<dd class="text-sm text-muted-foreground">{t.originalEndHint}</dd>
+						<dd class="text-base text-muted-foreground">{t.originalEndHint}</dd>
 					</div>
 				{/if}
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.rent}</dt>
+					<dt class="text-base text-muted-foreground">{t.rent}</dt>
 					<dd class="text-base tabular-nums" data-testid="loyer">{formatFcfa(lease.rent)}</dd>
 				</div>
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.charges}</dt>
+					<dt class="text-base text-muted-foreground">{t.charges}</dt>
 					<dd class="text-base tabular-nums">{formatFcfa(lease.charges)}</dd>
 				</div>
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.dueDay}</dt>
+					<dt class="text-base text-muted-foreground">{t.dueDay}</dt>
 					<dd class="text-base">{lease.billingMode === 'anniversary' ? '—' : lease.dueDay}</dd>
 				</div>
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.billingMode}</dt>
+					<dt class="text-base text-muted-foreground">{t.billingMode}</dt>
 					<dd class="text-base">{t.billingModes[lease.billingMode]}</dd>
 				</div>
 				<div>
-					<dt class="text-sm text-muted-foreground">{t.lessor}</dt>
+					<dt class="text-base text-muted-foreground">{t.lessor}</dt>
 					<dd class="text-base">{t.lessors[lease.lessorType]}</dd>
 				</div>
 			</dl>
 			<details class="rounded-xl border p-3">
 				<summary class="min-h-11 cursor-pointer content-center font-medium">{t.parameters}</summary>
-				<p class="mt-2 text-sm text-muted-foreground">{t.parametersHint}</p>
+				<p class="mt-2 text-base text-muted-foreground">{t.parametersHint}</p>
 				<dl class="mt-2 grid gap-3 sm:grid-cols-2">
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.noticeTenantFixed}</dt>
+						<dt class="text-base text-muted-foreground">{t.noticeTenantFixed}</dt>
 						<dd class="text-base">{lease.noticeTenantFixedTermMonths}</dd>
 					</div>
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.noticeTenantOpen}</dt>
+						<dt class="text-base text-muted-foreground">{t.noticeTenantOpen}</dt>
 						<dd class="text-base">{lease.noticeTenantOpenEndedMonths}</dd>
 					</div>
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.noticeLessorFixed}</dt>
+						<dt class="text-base text-muted-foreground">{t.noticeLessorFixed}</dt>
 						<dd class="text-base">{lease.noticeLessorFixedTermMonths}</dd>
 					</div>
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.noticeLessorOpen}</dt>
+						<dt class="text-base text-muted-foreground">{t.noticeLessorOpen}</dt>
 						<dd class="text-base">{lease.noticeLessorOpenEndedMonths}</dd>
 					</div>
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.renewal}</dt>
+						<dt class="text-base text-muted-foreground">{t.renewal}</dt>
 						<dd class="text-base">{t.renewals[lease.renewalMode]}</dd>
 					</div>
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.refundDays}</dt>
+						<dt class="text-base text-muted-foreground">{t.refundDays}</dt>
 						<dd class="text-base">{lease.depositRefundDays}</dd>
 					</div>
 					<div>
-						<dt class="text-sm text-muted-foreground">{t.penalty}</dt>
+						<dt class="text-base text-muted-foreground">{t.penalty}</dt>
 						<dd class="text-base">
 							{lease.penaltyRateBp
 								? `${(lease.penaltyRateBp / 100).toLocaleString('fr-FR')} % · ${lease.penaltyGraceDays} j · ${t.beneficiaries[lease.penaltyBeneficiary ?? 'organization']}`
@@ -359,7 +363,7 @@
 						</dd>
 					</div>
 					{#if lease.paymentTerms}<div>
-							<dt class="text-sm text-muted-foreground">{t.paymentTerms}</dt>
+							<dt class="text-base text-muted-foreground">{t.paymentTerms}</dt>
 							<dd class="text-base break-words">{lease.paymentTerms}</dd>
 						</div>{/if}
 				</dl>
@@ -368,7 +372,7 @@
 			{#if (lease.status === 'active' && can(role, 'lease.notice')) || lease.status === 'notice' || lease.status === 'ended'}
 				<div class="flex flex-wrap gap-2">
 					{#if lease.status === 'active' && can(role, 'lease.notice')}
-						<Button onclick={() => (noticeOpen = true)} disabled={!sync.online} data-testid="preavis"
+						<Button variant="outline" onclick={() => (noticeOpen = true)} disabled={!sync.online} data-testid="preavis"
 							><LogOut aria-hidden="true" />{fr.exit.notice.action}</Button
 						>
 					{/if}
@@ -378,7 +382,7 @@
 						>
 					{/if}
 				</div>
-				{#if lease.status === 'active' && can(role, 'lease.notice') && !sync.online}<p class="text-sm text-muted-foreground">
+				{#if lease.status === 'active' && can(role, 'lease.notice') && !sync.online}<p class="text-base text-muted-foreground">
 						{fr.exit.onlineOnly}
 					</p>{/if}
 				<NoticeForm bind:open={noticeOpen} {lease} />
@@ -400,7 +404,7 @@
 						<Button variant="outline" onclick={() => open('cancel')}><Ban aria-hidden="true" />{t.cancel}</Button>
 					{/if}
 				</div>
-				{#if lease.status === 'draft'}<p class="text-sm text-muted-foreground">{t.validateHint}</p>{/if}
+				{#if lease.status === 'draft'}<p class="text-base text-muted-foreground">{t.validateHint}</p>{/if}
 				{#if panel === 'cancel'}
 					<form class="space-y-3 rounded-xl border p-4" onsubmit={cancel} novalidate>
 						<label for="motif-annulation" class="block font-medium">{t.cancelReason}</label>
@@ -409,7 +413,7 @@
 					</form>
 				{:else if panel === 'rent'}
 					<form class="space-y-3 rounded-xl border p-4" onsubmit={newRent} novalidate data-testid="formulaire-loyer">
-						<p class="text-sm text-muted-foreground">{t.changeRentHint}</p>
+						<p class="text-base text-muted-foreground">{t.changeRentHint}</p>
 						<div class="grid gap-3 sm:grid-cols-3">
 							<div class="space-y-1">
 								<label for="nouveau-loyer" class="block font-medium">{t.rent}</label><Input
@@ -479,7 +483,7 @@
 								>
 									<td class="px-4 py-2">
 										{#if d.opening}<span class="block font-medium" title={t.openingBalanceHint}>{t.openingBalance}</span>{/if}
-										<span class={d.opening ? 'text-sm whitespace-nowrap text-muted-foreground' : 'whitespace-nowrap'}
+										<span class={d.opening ? 'text-base whitespace-nowrap text-muted-foreground' : 'whitespace-nowrap'}
 											>{formatDate(d.start)} → {formatDate(d.end)}</span
 										>
 									</td>
@@ -507,7 +511,7 @@
 							data-preview={d.status === null ? '1' : undefined}
 							data-kind={d.opening ? 'opening_balance' : 'rent'}
 						>
-							{#if d.opening}<span class="block text-sm text-muted-foreground">{t.openingBalanceHint}</span>{/if}
+							{#if d.opening}<span class="block text-base text-muted-foreground">{t.openingBalanceHint}</span>{/if}
 							<span class="flex flex-wrap items-center justify-between gap-2">
 								<span class="font-medium"
 									>{#if d.opening}{t.openingBalance} :
@@ -515,7 +519,7 @@
 								>
 								<span class="tabular-nums">{formatFcfa(d.amount)}</span>
 							</span>
-							<span class="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+							<span class="flex flex-wrap items-center gap-1 text-base text-muted-foreground">
 								{t.dueOn}
 								{formatDate(d.dueOn)}
 								{#if d.status}<Badge variant={dueTone(d.status)}>{t.dueStatus[d.status]}</Badge>{/if}
@@ -541,19 +545,19 @@
 						{#if a.aboveLegalCap}<FormAlert message={t.aboveCap} tone="info" />{/if}
 						<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 							<div>
-								<dt class="text-sm text-muted-foreground">{t.agreed}</dt>
+								<dt class="text-base text-muted-foreground">{t.agreed}</dt>
 								<dd class="tabular-nums">{formatFcfa(a.agreedAmount)}</dd>
 							</div>
 							<div>
-								<dt class="text-sm text-muted-foreground">{t.received}</dt>
+								<dt class="text-base text-muted-foreground">{t.received}</dt>
 								<dd class="tabular-nums" data-testid="caution-recue">{formatFcfa(a.balances.received)}</dd>
 							</div>
 							<div>
-								<dt class="text-sm text-muted-foreground">{t.remaining}</dt>
+								<dt class="text-base text-muted-foreground">{t.remaining}</dt>
 								<dd class="tabular-nums" data-testid="caution-reste">{formatFcfa(a.balances.remainingDue)}</dd>
 							</div>
 							<div>
-								<dt class="text-sm text-muted-foreground">{t.holder}</dt>
+								<dt class="text-base text-muted-foreground">{t.holder}</dt>
 								<dd data-testid="detenteur">{t.holders[a.holder]}</dd>
 							</div>
 						</dl>

@@ -120,10 +120,10 @@
 <section class="space-y-3 rounded-2xl border bg-card p-4 md:p-6" data-testid="suivi-legalisation">
 	<div class="space-y-1">
 		<h2 class="text-lg font-semibold">{t.tracking}</h2>
-		<p class="text-sm text-muted-foreground">{t.trackingHint}</p>
+		<p class="text-base text-muted-foreground">{t.trackingHint}</p>
 	</div>
 	<FormAlert {message} />
-	{#if saved}<FormAlert message={saved} tone="info" />{/if}
+	{#if saved}<FormAlert message={saved} tone="success" />{/if}
 	<ul class="space-y-2 text-base">
 		<li data-testid="etat-legalisation">
 			{contract.legalizedOn ? t.legalized(formatDate(contract.legalizedOn), contract.legalizationCommune ?? '') : t.notLegalized}
@@ -134,7 +134,7 @@
 			{#if contract.registrationReference}<span class="text-muted-foreground"> · {contract.registrationReference}</span>{/if}
 		</li>
 		{#if !contract.legalizedOn}
-			<li class="text-sm text-muted-foreground">{t.reminder} : {contract.legalizationReminder ? t.reminderOn : t.reminderOff}</li>
+			<li class="text-base text-muted-foreground">{t.reminder} : {contract.legalizationReminder ? t.reminderOn : t.reminderOff}</li>
 		{/if}
 	</ul>
 	{#if canEdit}

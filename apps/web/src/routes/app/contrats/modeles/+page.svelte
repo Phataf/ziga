@@ -149,7 +149,7 @@
 			<section class="space-y-3 rounded-2xl border bg-card p-4 md:p-6">
 				<div class="space-y-1">
 					<h2 class="text-lg font-semibold">{t.upload}</h2>
-					<p class="text-sm text-muted-foreground">{t.uploadHint}</p>
+					<p class="text-base text-muted-foreground">{t.uploadHint}</p>
 				</div>
 				{#if !sync.online}
 					<FormAlert message={fr.contracts.online} tone="info" />
@@ -189,7 +189,7 @@
 					<summary class="min-h-11 cursor-pointer content-center font-medium">{t.fields}</summary>
 					<ul class="mt-2 space-y-1 text-base">
 						{#each fieldsForKind(kind) as f (f.tag)}
-							<li class="break-words"><code class="text-sm">{`{${f.tag}}`}</code> · {f.label}</li>
+							<li class="break-words"><code class="text-base">{`{${f.tag}}`}</code> · {f.label}</li>
 						{/each}
 					</ul>
 				</details>
@@ -213,7 +213,7 @@
 									>{t.status[tp.status]}</Badge
 								>
 							</div>
-							<p class="text-sm text-muted-foreground">{formatDate(tp.createdAt)}</p>
+							<p class="text-base text-muted-foreground">{formatDate(tp.createdAt)}</p>
 							{#if tp.inspectionError}
 								<FormAlert message={`${t.refused} : ${tp.inspectionError}`} />
 							{:else if !tp.inspectedAt}

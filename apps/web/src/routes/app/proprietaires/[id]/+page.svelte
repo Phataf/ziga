@@ -5,7 +5,7 @@
 	 * date de révocation et du statut (docs/SYNC.md §6). Un refus revient dans « Modifications non acceptées ».
 	 */
 	import { onMount } from 'svelte';
-	import { Archive, FilePlus, Pencil, Save } from '@lucide/svelte';
+	import { Archive, FilePlus, Pencil, Save, Users } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
 	import { newId } from '@ziga/shared/ids';
@@ -24,6 +24,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import Sheet from '#lib/components/ui/sheet/Sheet.svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { organizations } from '#lib/org/organizations.svelte.ts';
@@ -233,7 +234,7 @@
 		<FormAlert message={t.notFound} />
 	{:else if owner}
 		<FormAlert {message} />
-		<FormAlert message={info} tone="info" />
+		<FormAlert message={info} tone="success" />
 		<SamePhoneNotice kind="owner" record={{ id: owner.id, name: owner.name, phone: owner.phone, status: owner.status }} />
 
 		<section class="space-y-3 rounded-2xl border bg-card p-4 md:p-6" aria-labelledby="titre-coordonnees">
@@ -273,7 +274,7 @@
 				{/if}
 			</div>
 			{#if !mandates.length}
-				<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{tm.none}</p>
+				<EmptyState icon={Users}>{tm.none}</EmptyState>
 			{:else}
 				<div class="grid gap-3 lg:grid-cols-2">
 					{#each mandates as m (m.id)}
@@ -362,12 +363,12 @@
 				<li class="space-y-1 rounded-xl border p-3" data-testid="version">
 					<p class="flex flex-wrap items-center justify-between gap-2">
 						<span class="font-semibold">{tm.version(v.version)}</span>
-						<span class="text-sm text-muted-foreground">{v.recordedAt ? formatDate(v.recordedAt) : ''}</span>
+						<span class="text-base text-muted-foreground">{v.recordedAt ? formatDate(v.recordedAt) : ''}</span>
 					</p>
 					<p class="text-base">{tm.statuses[v.status]}</p>
 					<p class="text-base">{tm.period(formatDate(v.startsOn), v.endsOn ? formatDate(v.endsOn) : null)}</p>
 					<p class="text-base">{commissionOf(v)}</p>
-					<p class="text-sm text-muted-foreground">
+					<p class="text-base text-muted-foreground">
 						{[
 							v.canPublish && tm.authorization.canPublish,
 							v.canTakePhotos && tm.authorization.canTakePhotos,

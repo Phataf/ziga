@@ -95,8 +95,8 @@
 					class="uppercase"
 					data-testid="prefixe-recus"
 				/>
-				<p class="text-sm text-muted-foreground">{locked ? t.prefixLocked : t.prefixHint}</p>
-				{#if !settings.prefix && !locked}<p class="text-sm text-muted-foreground">{t.prefixProposed(settings.proposedPrefix)}</p>{/if}
+				<p class="text-base text-muted-foreground">{locked ? t.prefixLocked : t.prefixHint}</p>
+				{#if !settings.prefix && !locked}<p class="text-base text-muted-foreground">{t.prefixProposed(settings.proposedPrefix)}</p>{/if}
 			</div>
 			<div class="space-y-1">
 				<label for="premier-numero" class="text-base font-medium">{t.firstNumber}</label>
@@ -107,7 +107,7 @@
 					disabled={!editable || locked || settings.firstNumberSet}
 					data-testid="premier-numero"
 				/>
-				<p class="text-sm text-muted-foreground">{locked || settings.firstNumberSet ? t.firstNumberLocked : t.firstNumberHint}</p>
+				<p class="text-base text-muted-foreground">{locked || settings.firstNumberSet ? t.firstNumberLocked : t.firstNumberHint}</p>
 			</div>
 			<fieldset class="space-y-2">
 				<legend class="text-base font-medium">{t.ticketWidth}</legend>
@@ -138,5 +138,5 @@
 			{#if editable}<Button type="submit" disabled={busy}>{t.saveSettings}</Button>{/if}
 		</form>
 	{/if}
-	<FormAlert message={info} tone="info" />
+	<FormAlert message={info} tone="success" />
 </section>

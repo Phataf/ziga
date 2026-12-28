@@ -379,7 +379,7 @@
 		<div class="flex flex-wrap items-start justify-between gap-2">
 			<div class="min-w-0">
 				<h3 class="font-semibold">{elementLabel(c.element)}</h3>
-				<p class="text-sm break-words text-muted-foreground">{entry ? t.atEntry(entry.description) : t.noEntry}</p>
+				<p class="text-base break-words text-muted-foreground">{entry ? t.atEntry(entry.description) : t.noEntry}</p>
 			</div>
 			{#if c.saved && !blocker}<Badge variant="success"><CircleCheck class="size-4" aria-hidden="true" />{fr.exit.saved}</Badge>{/if}
 		</div>
@@ -414,7 +414,7 @@
 					oninput={(e) => setText(c, (e.currentTarget as HTMLTextAreaElement).value)}
 					onblur={() => persist({ ...c, description: description(c) })}
 					data-testid="description"></textarea>
-				<p class="text-sm text-muted-foreground">{t.descriptionHint}</p>
+				<p class="text-base text-muted-foreground">{t.descriptionHint}</p>
 			</div>
 			{#if blocker && description(c).trim()}
 				<p class="flex items-start gap-2 text-base text-destructive" role="alert" data-testid="refus-element">
@@ -423,9 +423,9 @@
 			{/if}
 			{#if c.finding === 'tenant_damage'}
 				{@const hints = tenantRepairHints(c.element)}
-				{#if hints.length}<p class="text-sm text-muted-foreground">{t.repairHints(hints.map((h) => h.label).join(', '))}</p>{/if}
+				{#if hints.length}<p class="text-base text-muted-foreground">{t.repairHints(hints.map((h) => h.label).join(', '))}</p>{/if}
 			{:else if c.finding}
-				<p class="text-sm text-muted-foreground">{t.findingHint}</p>
+				<p class="text-base text-muted-foreground">{t.findingHint}</p>
 			{/if}
 			<div class="flex flex-wrap items-center gap-2">
 				{#if c.saved}
@@ -450,7 +450,7 @@
 		{/if}
 		{#if queued.length || sent}
 			<div class="space-y-1" data-testid="photos-element">
-				<p class="text-sm text-muted-foreground">
+				<p class="text-base text-muted-foreground">
 					{t.photos} · {t.photoCount(queued.length + sent)}{sent ? ` · ${t.photoSent(sent)}` : ''}
 				</p>
 				<ul class="flex flex-wrap gap-2">
@@ -464,10 +464,10 @@
 								/>
 							{/if}
 							{#if q.error}
-								<p class="max-w-40 text-sm text-destructive">{t.photoRefused(q.error)}</p>
+								<p class="max-w-40 text-base text-destructive">{t.photoRefused(q.error)}</p>
 								<Button variant="ghost" onclick={() => inspectionPhotoQueue.remove(q.id)}>{t.photoDiscard}</Button>
 							{:else}
-								<p class="text-sm text-muted-foreground" data-testid="photo-en-attente">
+								<p class="text-base text-muted-foreground" data-testid="photo-en-attente">
 									{inspectionPhotoQueue.sending === q.id ? t.photoSending : t.photoQueued}
 								</p>
 							{/if}
@@ -477,7 +477,7 @@
 				<!-- Photos reçues par le serveur : prise sur l'appareil, reçue ; mention si reçue après la signature. -->
 				<ul class="space-y-1">
 					{#each serverPhotos(c.id) as p (p.id)}
-						<li class="text-sm" data-testid="photo-recue">
+						<li class="text-base" data-testid="photo-recue">
 							<span class="text-muted-foreground">{inspectionPhotoDatesLabel({ takenAt: p.takenAt, receivedAt: p.createdAt })}</span>
 							{#if p.receivedAfterSignature}
 								<span class="block font-medium text-warning-foreground" data-testid="photo-apres-signature"
@@ -644,7 +644,7 @@
 						maxlength={2000}
 						bind:value={observations}></textarea>
 					<Button type="submit" variant="outline" disabled={busy || !sync.online}>{t.disputeSubmit}</Button>
-					{#if !sync.online}<p class="text-sm text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
+					{#if !sync.online}<p class="text-base text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
 				</form>
 			</section>
 		{/if}
@@ -653,7 +653,7 @@
 			<section class="space-y-2 rounded-xl border bg-card p-4" aria-labelledby="titre-pdf-edl" data-testid="pdf-edl">
 				<h2 id="titre-pdf-edl" class="text-lg font-semibold">{t.report}</h2>
 				{#if report}
-					<p class="text-sm text-muted-foreground">{t.reportVersion(report.version)}</p>
+					<p class="text-base text-muted-foreground">{t.reportVersion(report.version)}</p>
 					{#if can(role, 'document.read')}
 						<Button
 							variant="outline"
@@ -663,7 +663,7 @@
 						>
 					{/if}
 				{:else}
-					<p class="text-sm text-muted-foreground">{t.reportPending}</p>
+					<p class="text-base text-muted-foreground">{t.reportPending}</p>
 				{/if}
 			</section>
 		{/if}

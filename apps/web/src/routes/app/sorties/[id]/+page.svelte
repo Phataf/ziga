@@ -198,15 +198,15 @@
 					{#if settlement}
 						<dl class="grid grid-cols-1 gap-2 sm:grid-cols-3">
 							<div class="rounded-lg bg-muted p-3">
-								<dt class="text-sm text-muted-foreground">{t.settlement.received}</dt>
+								<dt class="text-base text-muted-foreground">{t.settlement.received}</dt>
 								<dd class="text-lg font-semibold tabular-nums">{formatFcfa(settlement.received)}</dd>
 							</div>
 							<div class="rounded-lg bg-muted p-3">
-								<dt class="text-sm text-muted-foreground">{t.settlement.deductions}</dt>
+								<dt class="text-base text-muted-foreground">{t.settlement.deductions}</dt>
 								<dd class="text-lg font-semibold tabular-nums">{formatFcfa(settlement.deductions)}</dd>
 							</div>
 							<div class="rounded-lg bg-muted p-3">
-								<dt class="text-sm text-muted-foreground">{settlement.claim > 0 ? t.settlement.claim : t.settlement.refund}</dt>
+								<dt class="text-base text-muted-foreground">{settlement.claim > 0 ? t.settlement.claim : t.settlement.refund}</dt>
 								<dd class="text-lg font-semibold tabular-nums" data-testid="resume-restitution">
 									{formatFcfa(settlement.claim > 0 ? settlement.claim : settlement.refund)}
 								</dd>

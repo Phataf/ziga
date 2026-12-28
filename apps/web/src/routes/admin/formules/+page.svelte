@@ -297,7 +297,7 @@
 		<label class="block space-y-1">
 			<span class="font-medium">{fr.admin.reason}</span>
 			<Input bind:value={reason} data-testid="motif-formule" />
-			<span class="block text-sm text-muted-foreground">{fr.admin.reasonHint}</span>
+			<span class="block text-base text-muted-foreground">{fr.admin.reasonHint}</span>
 		</label>
 		<div class="grid grid-cols-2 gap-2">
 			<Button variant="outline" onclick={() => (editOpen = false)}>{fr.admin.cancel}</Button>

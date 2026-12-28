@@ -6,6 +6,6 @@
 	let { label, tone, prefix }: { label: string; tone: Tone; prefix?: string } = $props();
 </script>
 
-<Badge variant={tone} class="text-sm" data-testid="pastille"
+<Badge variant={tone} class="text-base" data-testid="pastille"
 	>{#if prefix}<span class="font-normal">{prefix} :&nbsp;</span>{/if}{label}</Badge
 >

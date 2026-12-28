@@ -65,7 +65,7 @@
 	<h2 id="titre-relances" class="text-lg font-semibold">{t.settingsTitle}</h2>
 	<p class="text-base text-muted-foreground">{t.settingsHint}</p>
 	<FormAlert {message} />
-	<FormAlert message={info} tone="info" />
+	<FormAlert message={info} tone="success" />
 	<form class="space-y-4" onsubmit={save} oninput={() => (dirty = true)}>
 		{#each REMINDER_LEVELS as level, i (level)}
 			<div class="space-y-2">
@@ -79,17 +79,17 @@
 					class="w-full rounded-lg border bg-background p-3 text-base"
 					data-testid="modele-relance"></textarea>
 				<div class="flex flex-wrap items-center gap-2">
-					<label for="seuil-{level}" class="text-sm text-muted-foreground">{t.offsets}</label>
+					<label for="seuil-{level}" class="text-base text-muted-foreground">{t.offsets}</label>
 					<Input id="seuil-{level}" inputmode="numeric" bind:value={offsets[i]} disabled={!canEdit} class="w-24 tabular-nums" />
-					<span class="text-sm text-muted-foreground">{t.offsetUnit}</span>
+					<span class="text-base text-muted-foreground">{t.offsetUnit}</span>
 				</div>
 			</div>
 		{/each}
 		{#if canEdit}
 			<Button type="submit" disabled={busy || !sync.online}>{t.saveSettings}</Button>
-			{#if !sync.online}<p class="text-sm text-muted-foreground">{fr.statements.onlineOnly}</p>{/if}
+			{#if !sync.online}<p class="text-base text-muted-foreground">{fr.statements.onlineOnly}</p>{/if}
 		{:else}
-			<p class="text-sm text-muted-foreground">{t.directorOnly}</p>
+			<p class="text-base text-muted-foreground">{t.directorOnly}</p>
 		{/if}
 	</form>
 </section>

@@ -137,9 +137,9 @@
 				<ul class="divide-y rounded-xl border bg-card" data-testid="exceptions">
 					{#each detail.overrides as o (o.id)}
 						<li class="flex flex-wrap items-center gap-2 px-4 py-3" data-testid="exception">
-							<span class="text-sm text-muted-foreground">{o.scope === 'organization' ? t.scopeOrganization : t.scopeUser}</span>
+							<span class="text-base text-muted-foreground">{o.scope === 'organization' ? t.scopeOrganization : t.scopeUser}</span>
 							<span class="font-medium">{o.targetName}</span>
-							<span class="rounded-full px-2.5 py-0.5 text-sm {o.value ? 'bg-success-soft' : 'border'}"
+							<span class="rounded-full px-2.5 py-0.5 text-base {o.value ? 'bg-success-soft' : 'border'}"
 								>{o.value ? t.forceYes : t.forceNo}</span
 							>
 							<span class="flex-1 text-base text-muted-foreground"

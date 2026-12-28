@@ -6,7 +6,7 @@
 	 * numérote). Un refus n'arrête pas les autres validations.
 	 */
 	import { onMount } from 'svelte';
-	import { CircleCheck } from '@lucide/svelte';
+	import { CircleCheck, Wallet } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { formatDate } from '@ziga/shared/dates';
 	import { formatFcfa } from '@ziga/shared/money';
@@ -15,6 +15,7 @@
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -113,7 +114,7 @@
 				<button
 					type="button"
 					class={cn(
-						'min-h-11 shrink-0 rounded-full border-2 px-4 text-base font-medium',
+						'min-h-11 shrink-0 press rounded-full border-2 px-4 text-base font-medium',
 						filter === value ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent'
 					)}
 					aria-pressed={filter === value}
@@ -134,14 +135,14 @@
 			<Button onclick={validateSelection} disabled={busy || !selected.length || !sync.online} data-testid="valider-selection"
 				><CircleCheck class="size-5" aria-hidden="true" />{t.validateSelection(selected.length)}</Button
 			>
-			{#if !sync.online}<span class="text-sm text-muted-foreground">{t.offlineOnly}</span>{/if}
+			{#if !sync.online}<span class="text-base text-muted-foreground">{t.offlineOnly}</span>{/if}
 		</div>
 	{/if}
 
 	{#if loaded && !items.length}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{awaitingOnly ? t.toValidateEmpty : t.empty}</p>
+		<EmptyState icon={Wallet}>{awaitingOnly ? t.toValidateEmpty : t.empty}</EmptyState>
 	{:else if loaded && !shown.length}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{awaitingOnly ? t.toValidateEmpty : t.emptyFilter}</p>
+		<EmptyState icon={Wallet}>{awaitingOnly ? t.toValidateEmpty : t.emptyFilter}</EmptyState>
 	{:else if !device.isPhone}
 		<div class="relative overflow-x-auto rounded-xl border bg-card">
 			<table class="w-full text-left text-base">
@@ -172,7 +173,7 @@
 								<a class="font-medium underline-offset-2 hover:underline" href={resolve('/app/encaissements/[id]', { id: p.id })}
 									>{p.tenantName}</a
 								>
-								<span class="block text-sm text-muted-foreground">{p.unitLabel}</span>
+								<span class="block text-base text-muted-foreground">{p.unitLabel}</span>
 							</td>
 							{#if device.isDesktop}<td class="px-4 py-3">{t.purposes[p.purpose]}</td>{/if}
 							<td class="px-4 py-3">{t.methods[p.method]}</td>
@@ -194,14 +195,14 @@
 						</label>
 					{/if}
 					<a
-						class="block min-w-0 flex-1 space-y-1 rounded-xl border bg-card p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+						class="block min-w-0 flex-1 press space-y-1 rounded-xl border bg-card p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 						href={resolve('/app/encaissements/[id]', { id: p.id })}
 					>
 						<span class="flex flex-wrap items-center justify-between gap-2">
 							<span class="font-semibold break-words">{p.tenantName}</span>
 							<span class="font-semibold tabular-nums">{formatFcfa(p.amount)}</span>
 						</span>
-						<span class="block text-sm text-muted-foreground"
+						<span class="block text-base text-muted-foreground"
 							>{p.paidOn ? formatDate(p.paidOn) : ''} · {t.purposes[p.purpose]} · {t.methods[p.method]}</span
 						>
 						<Badge variant={statusTone(p.status)}>{t.status[p.status]}</Badge>

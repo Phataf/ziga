@@ -101,7 +101,7 @@
 				aria-describedby="{prefix}-notes-aide"
 				class="w-full rounded-lg border-2 border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
 			></textarea>
-			<p id="{prefix}-notes-aide" class="text-sm text-muted-foreground">{t.notesHint}</p>
+			<p id="{prefix}-notes-aide" class="text-base text-muted-foreground">{t.notesHint}</p>
 		</div>
 	</div>
 </details>

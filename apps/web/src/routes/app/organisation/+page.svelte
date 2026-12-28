@@ -346,7 +346,7 @@
 				</fieldset>
 
 				{#if editable}
-					<FormAlert message={info} tone="info" />
+					<FormAlert message={info} tone="success" />
 					<Button type="submit" size="lg" class="w-full md:w-auto" disabled={busy}
 						><Save aria-hidden="true" />{busy ? fr.auth.submitting : t.save}</Button
 					>

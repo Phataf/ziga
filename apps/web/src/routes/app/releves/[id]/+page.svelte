@@ -277,7 +277,7 @@
 
 {#snippet actions()}
 	<section class="space-y-3 rounded-xl border bg-card p-4" data-testid="releve-actions">
-		{#if !sync.online}<p class="text-sm text-muted-foreground">{t.onlineOnly}</p>{/if}
+		{#if !sync.online}<p class="text-base text-muted-foreground">{t.onlineOnly}</p>{/if}
 		{#if !issued && can(role, 'statement.issue')}
 			<Button onclick={issue} disabled={!sync.online || busy} class="w-full" data-testid="emettre-releve">{t.issue}</Button>
 			<Button variant="outline" onclick={recompute} disabled={!sync.online || busy} class="w-full">{t.recompute}</Button>
@@ -288,7 +288,7 @@
 					><Download class="size-5" aria-hidden="true" />{t.pdf}</Button
 				>
 			{:else}
-				<p class="text-sm text-muted-foreground">{t.pdfPending}</p>
+				<p class="text-base text-muted-foreground">{t.pdfPending}</p>
 			{/if}
 			{#if can(role, 'statement.share')}
 				<Button variant="whatsapp" onclick={share} disabled={!sync.online || busy} class="w-full" data-testid="partager-releve"
@@ -305,7 +305,7 @@
 				<Button variant="outline" onclick={rectify} disabled={!sync.online || busy} class="w-full">{t.rectify}</Button>
 			{/if}
 		{/if}
-		{#if shared}<p class="text-sm break-all text-muted-foreground" data-testid="lien-releve">{shared.url}</p>{/if}
+		{#if shared}<p class="text-base break-all text-muted-foreground" data-testid="lien-releve">{shared.url}</p>{/if}
 	</section>
 
 	{#if issued}
@@ -318,7 +318,7 @@
 				<dd class="text-right font-semibold tabular-nums" data-testid="reste-a-reverser">{formatFcfa(remaining)}</dd>
 			</dl>
 			{#if !payoutRows.length}
-				<p class="text-sm text-muted-foreground">{t.payoutsEmpty}</p>
+				<p class="text-base text-muted-foreground">{t.payoutsEmpty}</p>
 			{:else}
 				<ul class="divide-y">
 					{#each payoutRows as p (p.id)}
@@ -327,8 +327,8 @@
 								<span>{formatDate(p.paidOn)} · {t.methods[p.method] ?? p.method}</span>
 								<span class="tabular-nums">{p.kind === 'reversal' ? '−' : ''}{formatFcfa(p.amount)}</span>
 							</p>
-							{#if p.reference}<p class="text-sm text-muted-foreground">{p.reference}</p>{/if}
-							{#if p.kind === 'reversal'}<p class="text-sm text-muted-foreground">{t.payoutCancelled} : {p.reason}</p>{/if}
+							{#if p.reference}<p class="text-base text-muted-foreground">{p.reference}</p>{/if}
+							{#if p.kind === 'reversal'}<p class="text-base text-muted-foreground">{t.payoutCancelled} : {p.reason}</p>{/if}
 							{#if p.kind === 'payout' && reversed.has(p.id)}<Badge variant="danger">{t.payoutCancelled}</Badge>
 							{:else if p.kind === 'payout' && can(role, 'payout.cancel')}
 								<Button
@@ -367,7 +367,7 @@
 				<div class="min-w-0 space-y-2">
 					<div class="flex flex-wrap items-center gap-2">
 						<Badge variant={issued ? 'success' : 'warning'}>{issued ? t.status.issued : t.status.draft}</Badge>
-						{#if statement.issuedOn}<span class="text-sm text-muted-foreground"
+						{#if statement.issuedOn}<span class="text-base text-muted-foreground"
 								>{fr.statementPublic.issuedOn(formatDate(statement.issuedOn))}</span
 							>{/if}
 					</div>

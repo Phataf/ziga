@@ -17,6 +17,8 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import { FileText } from '@lucide/svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { latestByOwner, ownersWithStatement, recentMonths, toStatement, type LocalStatement } from '#lib/collections/views.ts';
 	import { device } from '#lib/device.svelte.ts';
@@ -132,9 +134,9 @@
 				<section class="min-w-0 space-y-3">
 					<h2 class="text-lg font-semibold">{monthLabel(month)}</h2>
 					<FormAlert {message} />
-					{#if !sync.online && can(role, 'statement.issue')}<p class="text-sm text-muted-foreground">{t.onlineOnly}</p>{/if}
+					{#if !sync.online && can(role, 'statement.issue')}<p class="text-base text-muted-foreground">{t.onlineOnly}</p>{/if}
 					{#if !rows.length}
-						<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.empty}</p>
+						<EmptyState icon={FileText}>{t.empty}</EmptyState>
 					{:else if device.isDesktop}
 						<div class="overflow-x-auto rounded-xl border bg-card">
 							<table class="w-full text-left text-base">

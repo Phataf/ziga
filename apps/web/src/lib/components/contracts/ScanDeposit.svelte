@@ -88,7 +88,7 @@
 <form class="space-y-4 rounded-xl border p-4" onsubmit={submit} novalidate data-testid="formulaire-scan">
 	<div class="space-y-1">
 		<h3 class="font-semibold">{s.title}</h3>
-		<p class="text-sm text-muted-foreground">{s.hint}</p>
+		<p class="text-base text-muted-foreground">{s.hint}</p>
 	</div>
 	<FormAlert {message} />
 	<div class="flex flex-wrap gap-2">
@@ -113,7 +113,7 @@
 		</label>
 	</div>
 	{#if files.length}
-		<p class="text-sm text-muted-foreground" data-testid="nombre-pieces">{s.pageCount(files.length)}</p>
+		<p class="text-base text-muted-foreground" data-testid="nombre-pieces">{s.pageCount(files.length)}</p>
 		<ol class="divide-y rounded-lg border">
 			{#each files as f, i (i)}
 				<li class="flex flex-wrap items-center justify-between gap-2 p-2">
@@ -136,6 +136,6 @@
 			</div>
 		{/each}
 	</div>
-	<p class="text-sm text-muted-foreground">{s.labelNotice}</p>
+	<p class="text-base text-muted-foreground">{s.labelNotice}</p>
 	<Button type="submit" disabled={busy} data-testid="enregistrer-scan">{busy ? s.preparing : s.submit}</Button>
 </form>

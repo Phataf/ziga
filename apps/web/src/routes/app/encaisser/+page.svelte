@@ -9,7 +9,7 @@
 	 * formulaire côte à côte ; sur ordinateur, on tape un nom puis Entrée.
 	 */
 	import { onMount, tick } from 'svelte';
-	import { ArrowLeft, Banknote, Building, Check, Search, Smartphone } from '@lucide/svelte';
+	import { ArrowLeft, Banknote, Building, Check, Search, Smartphone, UserSearch } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -35,6 +35,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -217,7 +218,7 @@
 		busy = true;
 		try {
 			await recordPayments(sync.db ?? (await sync.start()), org, parsed.data.payments);
-			await goto(resolve('/app/encaissements/[id]', { id: parsed.data.payments.at(-1)!.id }));
+			await goto(resolve('/app/encaissements/[id]', { id: parsed.data.payments.at(-1)!.id }), { state: { recorded: true } });
 		} catch (error) {
 			message = messageOf(error);
 		} finally {
@@ -226,7 +227,7 @@
 	}
 
 	const option =
-		'flex min-h-14 items-center gap-3 rounded-xl border-2 bg-card px-4 text-left text-base font-medium has-checked:border-primary has-checked:bg-primary/5';
+		'flex min-h-14 items-center gap-3 rounded-xl border-2 bg-card px-4 py-2 text-left text-base font-medium has-checked:border-primary has-checked:bg-primary/5';
 	const methodIcon = { cash: Banknote, mobile_money_manual: Smartphone, bank_transfer: Building } as const;
 	const twoPane = $derived(device.isDesktop || device.twoPane);
 </script>
@@ -267,11 +268,9 @@
 							/>
 						</div>
 						{#if !targets.length}
-							<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">
-								{role === 'field_agent' ? t.noTargetsAgent : t.noTargets}
-							</p>
+							<EmptyState icon={UserSearch}>{role === 'field_agent' ? t.noTargetsAgent : t.noTargets}</EmptyState>
 						{:else if !shown.length}
-							<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noTarget}</p>
+							<EmptyState icon={UserSearch}>{t.noTarget}</EmptyState>
 						{:else}
 							<ul class="space-y-2" aria-label={t.searchLabel}>
 								{#each shown.slice(0, 50) as x (x.leaseId)}
@@ -279,15 +278,15 @@
 										<button
 											type="button"
 											class={cn(
-												'block w-full space-y-0.5 rounded-xl border-2 bg-card p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-												x.leaseId === leaseId ? 'border-primary' : 'border-transparent hover:border-input'
+												'block w-full press space-y-0.5 rounded-xl border-2 bg-card p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+												x.leaseId === leaseId ? 'border-primary' : 'border-border hover:border-input'
 											)}
 											aria-pressed={x.leaseId === leaseId}
 											onclick={() => choose(x.leaseId)}
 											data-testid="cible"
 										>
 											<span class="block font-semibold break-words">{x.tenantName}</span>
-											<span class="block text-sm break-words text-muted-foreground"
+											<span class="block text-base break-words text-muted-foreground"
 												>{x.propertyName} — {x.unitLabel}{x.tenantPhone ? ` · ${formatPhone(x.tenantPhone)}` : ''}</span
 											>
 										</button>
@@ -303,10 +302,10 @@
 						<div class="flex flex-wrap items-start justify-between gap-2 rounded-xl border bg-card p-4">
 							<div class="min-w-0">
 								<p class="font-semibold break-words" data-testid="locataire-choisi">{target.tenantName}</p>
-								<p class="text-sm break-words text-muted-foreground">{target.propertyName} — {target.unitLabel}</p>
+								<p class="text-base break-words text-muted-foreground">{target.propertyName} — {target.unitLabel}</p>
 								<p class="mt-1 text-base tabular-nums">
 									{t.due} : <strong>{formatFcfa(outstanding)}</strong>
-									{#if pending}<span class="text-sm text-muted-foreground"> ({t.pendingNote(formatFcfa(pending))})</span>{/if}
+									{#if pending}<span class="text-base text-muted-foreground"> ({t.pendingNote(formatFcfa(pending))})</span>{/if}
 								</p>
 							</div>
 							{#if !twoPane}<Button type="button" variant="outline" onclick={() => (leaseId = null)}>{t.change}</Button>{/if}
@@ -318,11 +317,11 @@
 								<div class="grid gap-2 sm:grid-cols-3">
 									{#each [['rent', t.rent], ['deposit', t.deposit], ['both', t.depositAndAdvance]] as const as [value, label] (value)}
 										<label class={option}>
-											<input type="radio" name="objet" {value} bind:group={purpose} class="size-5" />{label}
+											<input type="radio" name="objet" {value} bind:group={purpose} class="size-6 shrink-0" />{label}
 										</label>
 									{/each}
 								</div>
-								{#if purpose === 'both'}<p class="text-sm text-muted-foreground">{t.depositAndAdvanceHint}</p>{/if}
+								{#if purpose === 'both'}<p class="text-base text-muted-foreground">{t.depositAndAdvanceHint}</p>{/if}
 							</fieldset>
 						{/if}
 
@@ -336,10 +335,10 @@
 										inputmode="numeric"
 										bind:value={depositAmount}
 										oninput={() => (touched = true)}
-										class="text-xl font-semibold tabular-nums"
+										class="min-h-14 text-2xl font-semibold tabular-nums"
 										data-testid="montant-caution"
 									/>
-									{#if securityAccount}<p class="text-sm text-muted-foreground">
+									{#if securityAccount}<p class="text-base text-muted-foreground">
 											{t.depositRemaining(formatFcfa(securityAccount.remaining))}
 										</p>{/if}
 								</div>
@@ -352,10 +351,11 @@
 										inputmode="numeric"
 										bind:value={amount}
 										oninput={() => (touched = true)}
-										class="text-xl font-semibold tabular-nums"
+										class="min-h-14 text-2xl font-semibold tabular-nums"
 										data-testid="montant"
 									/>
-									<p class="text-sm text-muted-foreground">{t.amountHint}</p>
+									{#if rentValue}<p class="text-base font-medium" data-testid="montant-lu">{t.amountRead(formatFcfa(rentValue))}</p>{/if}
+									<p class="text-base text-muted-foreground">{t.amountHint}</p>
 								</div>
 							{/if}
 						</fieldset>
@@ -369,17 +369,17 @@
 									{#each methods as m (m)}
 										{@const Icon = methodIcon[m]}
 										<label class={option} data-testid={`moyen-${m}`}>
-											<input type="radio" name="moyen" value={m} bind:group={method} class="size-5" />
-											<Icon class="size-5 shrink-0" aria-hidden="true" />
+											<input type="radio" name="moyen" value={m} bind:group={method} class="size-6 shrink-0" />
+											<Icon class="size-6 shrink-0" aria-hidden="true" />
 											<span class="min-w-0"
-												><span class="block">{t.methods[m]}</span><span class="block text-sm font-normal text-muted-foreground"
+												><span class="block">{t.methods[m]}</span><span class="block text-base font-normal text-muted-foreground"
 													>{t.methodHints[m]}</span
 												></span
 											>
 										</label>
 									{/each}
 								</div>
-								{#if role === 'field_agent'}<p class="text-sm text-muted-foreground">{t.fieldAgentCashOnly}</p>{/if}
+								{#if role === 'field_agent'}<p class="text-base text-muted-foreground">{t.fieldAgentCashOnly}</p>{/if}
 							{/if}
 							{#if method === 'mobile_money_manual'}
 								<div class="space-y-3 pt-2">
@@ -388,7 +388,7 @@
 										<div class="flex flex-wrap gap-2">
 											{#each MOBILE_MONEY_OPERATORS as op (op)}
 												<label class="flex min-h-11 items-center gap-2 rounded-lg border-2 bg-card px-3 has-checked:border-primary">
-													<input type="radio" name="operateur" value={op} bind:group={operator} />{t.operators[op]}
+													<input type="radio" name="operateur" value={op} bind:group={operator} class="size-5" />{t.operators[op]}
 												</label>
 											{/each}
 										</div>
@@ -396,7 +396,7 @@
 									<div class="space-y-1">
 										<label for="reference" class="text-base font-medium">{t.reference}</label>
 										<Input id="reference" bind:value={reference} autocapitalize="characters" data-testid="reference" />
-										<p class="text-sm text-muted-foreground">{t.referenceHint}</p>
+										<p class="text-base text-muted-foreground">{t.referenceHint}</p>
 									</div>
 								</div>
 							{:else if method === 'bank_transfer'}
@@ -415,7 +415,13 @@
 							<Input id="date-paiement" type="date" bind:value={paidOn} max={today} class="mt-2" />
 						</details>
 
-						<div class={cn(!device.isDesktop && 'sticky bottom-24 z-10')}>
+						<!-- Barre pleine au-dessus des onglets : rien ne passe derrière le bouton. -->
+						<div
+							class={cn(
+								!device.isDesktop && 'sticky z-10 -mx-4 border-t bg-background px-4 py-3',
+								device.isPhone ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))]' : device.isTablet && 'bottom-0'
+							)}
+						>
 							<Button
 								type="submit"
 								size="lg"

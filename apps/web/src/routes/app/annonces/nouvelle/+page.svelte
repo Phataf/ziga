@@ -234,7 +234,7 @@
 							{/if}
 						</dl>
 					{/if}
-					<p class="text-sm text-muted-foreground">{t.moveInHint}</p>
+					<p class="text-base text-muted-foreground">{t.moveInHint}</p>
 				</section>
 
 				{#if landlord}
@@ -242,7 +242,7 @@
 						<input type="checkbox" class="mt-1 size-5 shrink-0" bind:checked={phoneVisible} />
 						<span>
 							<span class="block font-medium">{t.phoneConsent}</span>
-							<span class="block text-sm text-muted-foreground">{t.phoneConsentHint}</span>
+							<span class="block text-base text-muted-foreground">{t.phoneConsentHint}</span>
 						</span>
 					</label>
 				{/if}

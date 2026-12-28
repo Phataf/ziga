@@ -5,7 +5,7 @@
 	 * téléphone et tablette, tableau sur ordinateur. L'agent de terrain ne reçoit que les locataires de ses unités.
 	 */
 	import { onMount } from 'svelte';
-	import { Search } from '@lucide/svelte';
+	import { KeyRound, Search } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { toIsoDate } from '@ziga/shared/dates';
 	import { outstandingBalance, type TenantView } from '@ziga/shared/leases';
@@ -16,6 +16,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -84,9 +85,9 @@
 		</div>
 
 		{#if !tenants.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.empty}</p>
+			<EmptyState icon={KeyRound}>{t.empty}</EmptyState>
 		{:else if !shown.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noResult}</p>
+			<EmptyState icon={KeyRound}>{t.noResult}</EmptyState>
 		{:else if device.isDesktop}
 			<div class="relative overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">
@@ -131,7 +132,7 @@
 								{#if tn.status === 'archived'}<Badge variant="secondary">{t.archived}</Badge>{/if}
 							</span>
 							{#if tn.phone}<span class="block text-base tabular-nums">{formatPhone(tn.phone)}</span>{/if}
-							<span class="block text-sm text-muted-foreground"
+							<span class="block text-base {balance(tn.id) ? 'font-medium text-destructive' : 'text-muted-foreground'}"
 								>{t.outstanding} : {balance(tn.id) ? formatFcfa(balance(tn.id)) : t.nothingDue}</span
 							>
 						</a>

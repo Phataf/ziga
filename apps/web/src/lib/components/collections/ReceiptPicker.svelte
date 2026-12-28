@@ -35,7 +35,7 @@
 
 <fieldset class="space-y-2" data-testid={testid}>
 	<legend class="text-base font-medium">{title ?? t.title}</legend>
-	<p class="text-sm text-muted-foreground">{hint ?? t.hint}</p>
+	<p class="text-base text-muted-foreground">{hint ?? t.hint}</p>
 	<div class="flex flex-wrap gap-2">
 		<label class={label}>
 			<Camera class="size-5" aria-hidden="true" />{t.takePhoto}
@@ -54,7 +54,7 @@
 		</label>
 	</div>
 	{#if files.length}
-		<p class="text-sm text-muted-foreground" data-testid="justificatif-pieces">{t.pageCount(files.length)}</p>
+		<p class="text-base text-muted-foreground" data-testid="justificatif-pieces">{t.pageCount(files.length)}</p>
 		<ol class="divide-y rounded-lg border">
 			{#each files as f, i (i)}
 				<li class="flex flex-wrap items-center justify-between gap-2 p-2">

@@ -7,7 +7,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { MessageCircle } from '@lucide/svelte';
+	import { MessageCircle, UserSearch } from '@lucide/svelte';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
 	import { whatsappUrl } from '@ziga/shared/listings';
 	import { can } from '@ziga/shared/permissions';
@@ -20,6 +20,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import StatusBadge from '#lib/components/properties/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import {
@@ -204,7 +205,7 @@
 				<section class="space-y-3">
 					<h2 class="text-xl font-semibold">{t.matchesTitle}</h2>
 					{#if !matches.length}
-						<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="aucun-logement">{t.noMatches}</p>
+						<EmptyState icon={UserSearch} data-testid="aucun-logement">{t.noMatches}</EmptyState>
 					{:else}
 						<ul class="grid gap-3 md:grid-cols-2" data-testid="logements-correspondants">
 							{#each matches as m (m.item.offer.unitId ?? m.item.offer.propertyId)}
@@ -219,7 +220,7 @@
 								>
 									<p class="font-semibold break-words">{m.item.label}</p>
 									{#if m.item.place}<p class="text-base">{m.item.place}</p>{/if}
-									<p class="flex flex-wrap gap-2 text-sm">
+									<p class="flex flex-wrap gap-2 text-base">
 										{#if m.priceToConfirm}<StatusBadge label={t.priceToConfirm} tone="warning" />{/if}
 										{#if m.result.kind === 'similar'}<StatusBadge label={t.similar} tone="secondary" />{/if}
 										<StatusBadge label={m.item.listing ? t.published : t.notPublished} tone={m.item.listing ? 'success' : 'secondary'} />

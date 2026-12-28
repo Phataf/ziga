@@ -94,7 +94,9 @@
 				<div class="min-w-0 flex-1">
 					<p class="font-semibold">{f.label}</p>
 					<p class="text-base break-words text-muted-foreground">
-						<code class="text-sm">{f.key}</code> · {f.planBound ? t.planBound(f.plans.map((p) => fr.plans[p]).join(', ')) : t.notPlanBound}
+						<code class="text-base">{f.key}</code> · {f.planBound
+							? t.planBound(f.plans.map((p) => fr.plans[p]).join(', '))
+							: t.notPlanBound}
 						{#if f.requires.length}· {t.requires(f.requires.join(', '))}{/if} · {t.exceptions(f.activeOverrides)} · {t.updated(
 							formatDate(f.updatedAt)
 						)}
@@ -134,7 +136,7 @@
 			<div class="space-y-1 rounded-lg border-2 border-destructive bg-danger-soft p-3 text-destructive" role="alert" data-testid="impact">
 				<p class="flex items-center gap-2 font-semibold"><TriangleAlert class="size-5" aria-hidden="true" />{t.allOrganizations}</p>
 				<p class="text-base">
-					<code class="text-sm">{pending.row.key}</code> :
+					<code class="text-base">{pending.row.key}</code> :
 					{impact
 						? t.impact(
 								GLOBAL_MODE_LABELS[pending.row.globalMode].toLowerCase(),
@@ -150,7 +152,7 @@
 			<label class="block space-y-1">
 				<span class="font-medium">{fr.admin.reason}</span>
 				<Input bind:value={reason} data-testid="motif-interrupteur" />
-				<span class="block text-sm text-muted-foreground">{fr.admin.reasonHint}</span>
+				<span class="block text-base text-muted-foreground">{fr.admin.reasonHint}</span>
 			</label>
 			<div class="grid grid-cols-2 gap-2">
 				<Button variant="outline" onclick={() => (confirmOpen = false)}>{fr.admin.cancel}</Button>

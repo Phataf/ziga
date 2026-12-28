@@ -189,7 +189,7 @@
 				{#if job.status === 'cancelled' && job.cancelledAt}
 					<p class="text-base">{t.cancel.cancelledOn(formatDate(job.cancelledAt), job.cancellationReason ?? '')}</p>
 				{/if}
-				{#if job.fileDeletedAt}<p class="text-sm text-muted-foreground">{t.fileDeleted}</p>{/if}
+				{#if job.fileDeletedAt}<p class="text-base text-muted-foreground">{t.fileDeleted}</p>{/if}
 			</section>
 			{#if !sync.online}<FormAlert message={t.offline} tone="info" />{/if}
 			<FormAlert {message} />
@@ -247,7 +247,7 @@
 							{#each preview.sheets as s (s.key)}
 								<li class="space-y-1 rounded-xl border p-3" data-testid="onglet-apercu">
 									<p class="font-semibold">{s.name}</p>
-									<p class="text-sm text-muted-foreground">
+									<p class="text-base text-muted-foreground">
 										{t.preview.rows} : {s.rows} · {t.preview.planned} : {s.planned}
 									</p>
 									<p class="flex flex-wrap gap-1">
@@ -267,7 +267,7 @@
 						{#if preview.pending.depositsWithoutReceived.length}
 							<fieldset class="min-w-0 space-y-2" data-testid="choix-cautions">
 								<legend class="font-medium">{t.choices.deposits(preview.pending.depositsWithoutReceived.length)}</legend>
-								<p class="text-sm text-muted-foreground">{t.choices.depositsHelp}</p>
+								<p class="text-base text-muted-foreground">{t.choices.depositsHelp}</p>
 								<label class="flex min-h-11 items-center gap-3 text-base">
 									<input
 										type="radio"
@@ -293,7 +293,7 @@
 						{#if places.length}
 							<div class="space-y-2">
 								<h3 class="font-medium">{t.choices.places}</h3>
-								<p class="text-sm text-muted-foreground">{t.choices.placesHelp}</p>
+								<p class="text-base text-muted-foreground">{t.choices.placesHelp}</p>
 								<ul class="space-y-2">
 									{#each places as p (p.key)}
 										{@const suggested = new Set(p.suggestions.map((s) => s.id))}
@@ -304,7 +304,7 @@
 										>
 											<label for="lieu-{p.key}" class="min-w-0 space-y-0.5">
 												<span class="block font-medium break-words">« {p.neighborhood} »{p.commune ? ` (${p.commune})` : ''}</span>
-												<span class="block text-sm text-muted-foreground">{t.choices.placeRows(p.rows.length)}</span>
+												<span class="block text-base text-muted-foreground">{t.choices.placeRows(p.rows.length)}</span>
 											</label>
 											<select
 												id="lieu-{p.key}"
@@ -334,7 +334,7 @@
 						{#if preview.matches.length}
 							<div class="space-y-2">
 								<h3 class="font-medium">{t.choices.matches}</h3>
-								<p class="text-sm text-muted-foreground">{t.choices.matchesHelp}</p>
+								<p class="text-base text-muted-foreground">{t.choices.matchesHelp}</p>
 								<ul class="space-y-2">
 									{#each preview.matches as m (m.key)}
 										<li class="grid min-w-0 gap-2 rounded-xl border p-3 md:grid-cols-2 md:items-center" data-testid="rapprochement">
@@ -410,7 +410,7 @@
 										>{t.report.sheetStatus[s.status]}</Badge
 									>
 								</span>
-								{#if s.message}<p class="w-full text-sm break-words text-muted-foreground">{s.message}</p>{/if}
+								{#if s.message}<p class="w-full text-base break-words text-muted-foreground">{s.message}</p>{/if}
 							</li>
 						{/each}
 					</ul>

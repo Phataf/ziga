@@ -121,7 +121,7 @@
 <section class="space-y-3" data-testid={testid}>
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h3 class="font-semibold">
-			{label} <span class="text-sm font-normal text-muted-foreground">({t.count(gallery.length, MAX_PHOTOS_PER_OBJECT)})</span>
+			{label} <span class="text-base font-normal text-muted-foreground">({t.count(gallery.length, MAX_PHOTOS_PER_OBJECT)})</span>
 		</h3>
 		{#if canEdit}
 			<input
@@ -158,7 +158,7 @@
 							<ImageOff class="size-6 text-muted-foreground" aria-hidden="true" />
 						{/if}
 					</div>
-					{#if note}<p class="text-sm text-muted-foreground" data-testid="{testid}-etat">{note}</p>{/if}
+					{#if note}<p class="text-base text-muted-foreground" data-testid="{testid}-etat">{note}</p>{/if}
 					{#if canEdit}
 						<div class="flex flex-wrap gap-1">
 							<Button variant="ghost" class="px-2" disabled={i === 0} onclick={() => move(m.id, -1)}>

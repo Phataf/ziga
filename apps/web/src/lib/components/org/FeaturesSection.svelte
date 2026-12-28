@@ -54,7 +54,7 @@
 			<li class="flex flex-wrap items-center justify-between gap-3 p-3" data-testid="fonctionnalite" data-cle={r.key}>
 				<div class="min-w-0 flex-1">
 					<p class="font-medium break-words">{r.label}</p>
-					<p class="flex items-center gap-1 text-sm text-muted-foreground">
+					<p class="flex items-center gap-1 text-base text-muted-foreground">
 						{#if r.enabled}<CircleCheck class="size-4 text-primary" aria-hidden="true" />{t.featureOn}
 						{:else if r.disabledByOrganization}<CircleMinus class="size-4" aria-hidden="true" />{t.featureOff}
 						{:else}<Lock class="size-4" aria-hidden="true" />{t.featureClosed} · {r.reason.replace(/^Non — /u, '')}{/if}
