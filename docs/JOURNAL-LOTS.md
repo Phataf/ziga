@@ -2363,3 +2363,27 @@ Questions du plan restées sans réponse (proposition par défaut, posée de nou
 - Étape 4a : pages de la vitrine et notifications du navigateur.
 - Étape 4b : « Recherches clients » et écrans du back-office.
 - Étape 5 : critères, coût des SMS, journal, `.env.example`. Fait (toutes les étapes sont fusionnées, PR 84 à 93, plus cette PR).
+
+---
+
+## Hors lot — Simplicité et accessibilité des écrans — 28/12/2026
+
+Demande du porteur : rendre la plateforme utilisable sans formation, y compris par une personne qui lit peu. Interface seulement : ni API, ni base, ni permission, ni règle métier modifiée ; aucune dépendance ajoutée.
+
+### Fait
+- **Composants communs** décrits dans `docs/UX.md` §5 : tuiles, choix en images, état vide, filtres repliés, contact, écoute, installation, message de réussite.
+- **Locataire** : solde en grand (couleur, icône et mot), appel et WhatsApp, tuiles d'actions ; un problème se signale en touchant une image ; motifs de préavis tout faits.
+- **Propriétaire** : patrimoine en trois chiffres illustrés, contact direct du gestionnaire.
+- **Agence** : tableau de bord avec barre de progression et impayés en rouge ; bouton « Valider » sur une barre pleine au-dessus des onglets ; montant saisi relu avec ses séparateurs de milliers ; confirmation après l'encaissement ; écran « Plus » en tuiles par section ; filtres repliés sur téléphone.
+- **Vitrine** : « Louer » et « Acheter » en grandes tuiles, accès à « Mon espace », chambres et surface en icônes, quartiers repliés par commune dans la demande de recherche.
+- **Écoute** (« Écouter ») : voix française de l'appareil seulement, rien n'est envoyé.
+- **PWA** : raccourcis d'installation ; les deux variantes de SQLite avec chiffrement, jamais chargées, ne sont plus mises en cache à l'installation (2,9 Mo compressés sur 6,8).
+- **Accessibilité** : contenu à 16 px partout, galerie de photos défilable au clavier.
+
+### Écarts et dette
+- La voix dépend de l'appareil ; le navigateur des tests n'en a pas, elle y est simulée. À essayer sur de vrais téléphones d'entrée de gamme.
+- Les écrans du back-office n'ont reçu que les composants communs.
+
+### Questions ouvertes
+- Mooré, dioula et fulfuldé : aucune voix de synthèse connue sur les téléphones courants (à revérifier). La voie proposée est l'enregistrement de phrases par des locuteurs, à décider par le porteur.
+- Tester les écrans avec quelques locataires et agents qui lisent peu.
