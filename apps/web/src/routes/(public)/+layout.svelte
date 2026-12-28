@@ -3,7 +3,7 @@
 	import { resolvePath } from '#lib/nav.ts';
 	/** Vitrine publique : rendue côté serveur, sans menu d'application ; en-tête de site avec Louer et Acheter. */
 	import { page } from '$app/state';
-	import { Building2 } from '@lucide/svelte';
+	import { Building2, CircleUserRound } from '@lucide/svelte';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { profiles } from '#lib/profiles.ts';
 	import { cn } from '#lib/utils.ts';
@@ -18,7 +18,7 @@
 				<span class="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-hidden="true"
 					><Building2 class="size-5" /></span
 				>
-				<span class="sr-only sm:not-sr-only">{fr.app.name}</span>
+				<span class="max-[359px]:sr-only">{fr.app.name}</span>
 			</a>
 			<nav aria-label={fr.spaces.public} class="ml-auto flex gap-1" data-testid="entete-vitrine">
 				{#each profiles.visitor.nav as item (item.href)}
@@ -36,6 +36,11 @@
 					</a>
 				{/each}
 			</nav>
+			<a
+				href={resolve('espace')}
+				class="hidden min-h-11 items-center gap-2 rounded-lg px-3 font-medium hover:bg-accent md:flex"
+				data-testid="mon-espace-entete"><CircleUserRound class="size-5" aria-hidden="true" />{fr.showcase.mySpace}</a
+			>
 		</div>
 	</header>
 	{@render children()}

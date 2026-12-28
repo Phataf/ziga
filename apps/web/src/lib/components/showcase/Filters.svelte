@@ -31,7 +31,7 @@
 </script>
 
 <div class="rounded-xl border bg-card xl:sticky xl:top-24 xl:border-0 xl:bg-transparent" data-testid="filtres">
-	<input type="checkbox" id="filtres-ouverts" class="peer sr-only" />
+	<input type="checkbox" id="filtres-ouverts" class="peer sr-only xl:hidden" />
 	<label
 		for="filtres-ouverts"
 		class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 font-semibold peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 xl:hidden"
