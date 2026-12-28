@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { newId } from '@ziga/shared/ids';
+import { createMaintenanceRequestSchema } from '@ziga/shared/person-links';
+import { fr } from '../i18n/fr.ts';
 import {
 	appendPage,
 	canObserve,
 	contractGroups,
 	noticeCandidates,
 	placeLabel,
+	REQUEST_CATEGORIES,
 	receiptsOf,
+	requestDraft,
 	sortRequests,
 	type HistoryItem,
 	type TenantContract,
@@ -14,6 +19,28 @@ import {
 } from './tenant.ts';
 
 const org = { organizationId: 'A', organizationName: 'Agence A', organizationType: 'agency' as const, organizationPhone: '+22625300000' };
+
+describe('signalement illustré', () => {
+	const texts = fr.tenantSpace.requestCategories;
+
+	it('toucher une image suffit : le signalement est complet et accepté par le schéma', () => {
+		for (const category of REQUEST_CATEGORIES) {
+			const draft = requestDraft(category, { title: ' ', description: '' }, texts);
+			expect(createMaintenanceRequestSchema.safeParse({ id: newId(), leaseId: newId(), ...draft }).success).toBe(true);
+		}
+	});
+
+	it('ce que la personne écrit passe avant le texte de l’image', () => {
+		expect(requestDraft('water', { title: 'Fuite', description: '' }, texts)).toEqual({
+			title: 'Fuite',
+			description: texts.water.description
+		});
+	});
+
+	it('sans image ni texte, rien n’est inventé', () => {
+		expect(requestDraft(null, { title: '', description: '' }, texts)).toEqual({ title: '', description: '' });
+	});
+});
 
 describe('espace du locataire (lot 10 ter, étape 3c)', () => {
 	it('contrats : à signer, en vigueur, terminés ; groupes vides omis', () => {

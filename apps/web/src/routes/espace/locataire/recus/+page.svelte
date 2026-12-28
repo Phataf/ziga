@@ -5,13 +5,14 @@
 	 * Un reçu annulé reste visible avec la mention « ANNULÉ » (règle 3). Lu dans l'historique, par pages.
 	 */
 	import { onMount } from 'svelte';
-	import { Download } from '@lucide/svelte';
+	import { Download, Receipt } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import { formatFcfa } from '@ziga/shared/money';
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -61,7 +62,7 @@
 	{#if pages.loading && !pages.loaded}
 		<p class="text-base text-muted-foreground" role="status">{fr.ownerSpace.loading}</p>
 	{:else if !receipts.length && !pages.next}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="recus-vide">{t.noReceipt}</p>
+		<EmptyState icon={Receipt} data-testid="recus-vide">{t.noReceipt}</EmptyState>
 	{:else if device.isDesktop}
 		<div class="overflow-x-auto rounded-xl border bg-card">
 			<table class="w-full text-left text-base">

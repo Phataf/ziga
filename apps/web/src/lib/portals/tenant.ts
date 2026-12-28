@@ -156,3 +156,17 @@ export function sortRequests(requests: readonly TenantRequest[]): TenantRequest[
 	const rank = { received: 0, planned: 0, done: 1 } as const;
 	return [...requests].sort((a, b) => rank[a.status] - rank[b.status] || (a.createdAt < b.createdAt ? 1 : -1));
 }
+
+/** Sujets illustrés d'un signalement, pour le décrire sans écrire. */
+export const REQUEST_CATEGORIES = ['water', 'power', 'toilet', 'door', 'roof', 'gate'] as const;
+export type RequestCategory = (typeof REQUEST_CATEGORIES)[number];
+type CategoryTexts = Record<RequestCategory, { title: string; description: string }>;
+
+/** Signalement envoyé : ce que la personne a écrit d'abord ; sinon le texte du sujet touché. */
+export function requestDraft(category: RequestCategory | null, written: { title: string; description: string }, texts: CategoryTexts) {
+	const preset = category ? texts[category] : null;
+	return {
+		title: written.title.trim() || (preset?.title ?? ''),
+		description: written.description.trim() || (preset?.description ?? '')
+	};
+}

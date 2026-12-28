@@ -142,7 +142,7 @@
 			<Input id="nom-compte" bind:value={name} autocomplete="name" aria-invalid={nameError ? 'true' : undefined} />
 			{#if nameError}<p class="text-base text-destructive">{nameError}</p>{/if}
 		</div>
-		<FormAlert message={nameInfo} tone="info" />
+		<FormAlert message={nameInfo} tone="success" />
 		<Button type="submit"><Save aria-hidden="true" />{t.saveName}</Button>
 	</form>
 
@@ -158,7 +158,7 @@
 			autocomplete="new-password"
 			error={passwordErrors.newPassword}
 		/>
-		<FormAlert message={passwordInfo} tone="info" />
+		<FormAlert message={passwordInfo} tone="success" />
 		<Button type="submit" disabled={busy}>{t.changePassword}</Button>
 	</form>
 
@@ -166,7 +166,7 @@
 		<h2 id="titre-numero" class="flex items-center gap-2 text-lg font-semibold"><Phone class="size-5" aria-hidden="true" />{t.phone}</h2>
 		{#if auth.user?.phone}<p class="text-base text-muted-foreground tabular-nums">{t.currentPhone(formatPhone(auth.user.phone))}</p>{/if}
 		<FormAlert message={phoneMessage} />
-		<FormAlert message={phoneInfo} tone="info" />
+		<FormAlert message={phoneInfo} tone="success" />
 		{#if !pendingPhone}
 			<form class="space-y-4" onsubmit={askCode} novalidate>
 				<PhoneField bind:value={phone} bind:country error={phoneError} id="nouveau-numero" label={t.newPhone} />
@@ -196,7 +196,7 @@
 								budgetMax: r.criteria.budgetMax
 							})}
 						</p>
-						<p class="text-sm text-muted-foreground">{fr.searchRequest.statuses[r.status]} · {mr.matches(r.matches.length)}</p>
+						<p class="text-base text-muted-foreground">{fr.searchRequest.statuses[r.status]} · {mr.matches(r.matches.length)}</p>
 					</li>
 				{/each}
 			</ul>

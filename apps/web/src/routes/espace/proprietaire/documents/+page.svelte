@@ -5,12 +5,13 @@
 	 * par un lien signé de courte durée ; chaque téléchargement est journalisé dans l'organisation.
 	 */
 	import { onMount } from 'svelte';
-	import { FileText } from '@lucide/svelte';
+	import { FileText, FolderOpen } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RemoteState from '#lib/components/portals/RemoteState.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -63,7 +64,7 @@
 	<RemoteState {remote}>
 		<FormAlert {message} />
 		{#if !rows.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="documents-vide">{t.noDocument}</p>
+			<EmptyState icon={FolderOpen} data-testid="documents-vide">{t.noDocument}</EmptyState>
 		{:else if device.isDesktop}
 			<div class="overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">
@@ -80,7 +81,7 @@
 							<tr data-testid="document-proprietaire" data-type={d.type}>
 								<td class="px-4 py-3">
 									<span class="block font-medium">{types[d.type] ?? d.type}</span>
-									<span class="block text-sm break-all text-muted-foreground">{d.fileName}</span>
+									<span class="block text-base break-all text-muted-foreground">{d.fileName}</span>
 								</td>
 								<td class="px-4 py-3">{d.propertyId ? (names.get(d.propertyId) ?? '') : ''}</td>
 								<td class="px-4 py-3">{d.organizationName}</td>

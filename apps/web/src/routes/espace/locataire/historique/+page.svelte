@@ -4,7 +4,7 @@
 	 * confondues, chaque élément avec son organisation ; par pages (curseur du serveur, « Voir plus »).
 	 */
 	import { onMount } from 'svelte';
-	import { CalendarClock, KeyRound, Receipt, ShieldCheck } from '@lucide/svelte';
+	import { CalendarClock, History, KeyRound, Receipt, ShieldCheck } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import { formatFcfa } from '@ziga/shared/money';
 	import { monthLabel, type StatementMonth } from '@ziga/shared/statements';
@@ -12,6 +12,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { HistoryPages } from '#lib/portals/remote.svelte.ts';
 	import { placeLabel, type HistoryItem } from '#lib/portals/tenant.ts';
@@ -47,7 +48,7 @@
 	{:else}
 		<FormAlert message={pages.error} />
 		{#if pages.loaded && !pages.items.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="historique-vide">{t.noHistory}</p>
+			<EmptyState icon={History} data-testid="historique-vide">{t.noHistory}</EmptyState>
 		{:else}
 			<ol class="space-y-3">
 				{#each pages.items as i (i.organizationId + i.kind + i.id)}

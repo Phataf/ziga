@@ -10,6 +10,8 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RemoteState from '#lib/components/portals/RemoteState.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { HandCoins } from '@lucide/svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { payoutsOf, type OwnerStatement } from '#lib/portals/owner.ts';
@@ -27,7 +29,7 @@
 <main class="page space-y-4 pt-3 pb-10" data-testid="reversements">
 	<RemoteState {remote}>
 		{#if !rows.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="reversements-vide">{t.noPayout}</p>
+			<EmptyState icon={HandCoins} data-testid="reversements-vide">{t.noPayout}</EmptyState>
 		{:else if device.isDesktop}
 			<div class="overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">

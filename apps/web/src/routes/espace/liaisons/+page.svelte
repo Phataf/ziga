@@ -23,6 +23,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import Sheet from '#lib/components/ui/sheet/Sheet.svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { auth } from '#lib/auth/auth.svelte.ts';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -138,12 +139,12 @@
 
 <main class="page-narrow space-y-6 pt-3 pb-10" data-testid="mes-liaisons">
 	<FormAlert {message} />
-	{#if notice}<p role="status" class="text-base font-medium" data-testid="liaison-message">{notice}</p>{/if}
+	<FormAlert message={notice} tone="success" testid="liaison-message" />
 
 	<section class="space-y-3" aria-labelledby="titre-liens">
 		<h2 id="titre-liens" class="text-lg font-semibold">{t.title}</h2>
 		{#if loaded && !links.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="liaisons-vide">{t.none}</p>
+			<EmptyState icon={Link2} data-testid="liaisons-vide">{t.none}</EmptyState>
 		{/if}
 		<ul class="space-y-3">
 			{#each links as l (l.id)}
