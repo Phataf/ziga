@@ -10,7 +10,12 @@ import { self } from '$app/service-worker';
 
 const CACHE = `ziga-${version}`;
 // Fichiers de Vite (chemins relatifs à la base) et fichiers de static/ (par asset()), en chemins absolus.
-const PRECACHE = [...immutable.map((f) => f.path), ...assets.map((f) => asset(f.path))].map((p) => new URL(p, self.location.href).pathname);
+// SQLite avec chiffrement (« mc-wa-sqlite ») : PowerSync ne le charge qu'avec une clé de chiffrement, que Ziga n'emploie pas.
+// L'écarter épargne près de la moitié du téléchargement de l'installation (2,9 Mo compressés sur 6,8).
+const UNUSED = /\/mc-wa-sqlite/;
+const PRECACHE = [...immutable.map((f) => f.path).filter((path) => !UNUSED.test(path)), ...assets.map((f) => asset(f.path))].map(
+	(p) => new URL(p, self.location.href).pathname
+);
 // Les pages de l'application sont rendues côté client : une seule coquille suffit hors ligne.
 const SHELL = '/app';
 
