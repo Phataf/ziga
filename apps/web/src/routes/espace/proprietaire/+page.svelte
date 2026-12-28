@@ -6,14 +6,15 @@
 	 * Téléphone et tablette : cartes ; ordinateur : un tableau par gestionnaire.
 	 */
 	import { onMount } from 'svelte';
-	import { Building2, Phone } from '@lucide/svelte';
+	import { Building2, DoorClosed, KeyRound } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import { formatFcfa } from '@ziga/shared/money';
-	import { formatPhone } from '@ziga/shared/phone';
+	import ContactButtons from '#lib/components/ContactButtons.svelte';
+	import ListenButton from '#lib/components/ListenButton.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RemoteState from '#lib/components/portals/RemoteState.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { assetTotals, unitSituation, type OwnerAssetsOrganization, type OwnerUnit, type UnitSituation } from '#lib/portals/owner.ts';
@@ -25,6 +26,11 @@
 
 	const orgs = $derived(remote.data?.organizations ?? []);
 	const totals = $derived(assetTotals(orgs));
+	const figures = $derived([
+		{ icon: Building2, label: t.figures.properties, value: totals.properties },
+		{ icon: DoorClosed, label: t.figures.units, value: totals.units },
+		{ icon: KeyRound, label: t.figures.rented, value: totals.let }
+	]);
 	const variants: Record<UnitSituation, 'success' | 'info' | 'warning' | 'secondary' | 'outline'> = {
 		available: 'success',
 		occupied: 'info',
@@ -50,9 +56,21 @@
 <main class="page space-y-6 pt-3 pb-10" data-testid="patrimoine">
 	<RemoteState {remote}>
 		{#if !orgs.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="patrimoine-vide">{t.noAsset}</p>
+			<EmptyState icon={Building2} data-testid="patrimoine-vide">{t.noAsset}</EmptyState>
 		{:else}
-			<p class="text-base font-medium" data-testid="patrimoine-totaux">{t.totals(totals.properties, totals.units, totals.let)}</p>
+			<section class="space-y-3 rounded-xl border bg-card p-4">
+				<p class="sr-only" data-testid="patrimoine-totaux">{t.totals(totals.properties, totals.units, totals.let)}</p>
+				<ul class="grid grid-cols-3 gap-2 text-center" aria-hidden="true">
+					{#each figures as f (f.label)}
+						<li class="space-y-1">
+							<f.icon class="mx-auto size-7 text-primary" />
+							<span class="block text-3xl leading-tight font-bold tabular-nums">{f.value}</span>
+							<span class="block text-base text-muted-foreground">{f.label}</span>
+						</li>
+					{/each}
+				</ul>
+				<ListenButton class="w-full sm:w-auto" text={t.speech(totals.properties, totals.units, totals.let)} />
+			</section>
 			{#each orgs as org (org.organizationId)}
 				<section
 					class="space-y-3"
@@ -66,9 +84,13 @@
 							{org.managedBy === 'self' ? t.managedBySelf(org.organizationName) : t.managedByAgency(org.organizationName)}
 						</h2>
 						{#if org.managedBy === 'agency' && org.organizationPhone}
-							<Button variant="outline" href="tel:{org.organizationPhone}" aria-label="{t.contact} ({formatPhone(org.organizationPhone)})">
-								<Phone class="size-5" aria-hidden="true" />{t.contact}
-							</Button>
+							<div class="w-full sm:w-auto">
+								<ContactButtons
+									phone={org.organizationPhone}
+									name={org.organizationName}
+									message={t.whatsappMessage(org.organizationName)}
+								/>
+							</div>
 						{/if}
 					</div>
 					{#each org.properties as p (p.id)}

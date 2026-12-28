@@ -114,13 +114,13 @@
 				<p>{t.preview(terms.months, formatDate(terms.noticeEndsOn))}</p>
 				<p>{t.rentUntil(formatDate(terms.rentEndsOn))}</p>
 				{#if terms.earlyTerminationIndemnity > 0}<p>{t.indemnity(formatFcfa(terms.earlyTerminationIndemnity))}</p>{/if}
-				<p class="text-sm text-muted-foreground">{t.jurist}</p>
+				<p class="text-base text-muted-foreground">{t.jurist}</p>
 			</div>
 		{/if}
 		{#if blocker}<FormAlert message={t.blockers[blocker] ?? null} />{/if}
 		<ReceiptPicker bind:files title={t.proof} hint={t.proofHint} testid="preuve-conge" />
 		<DocumentVisibilityNotice type="notice_proof" />
 		<Button type="submit" class="w-full" disabled={busy || !sync.online || !!blocker} data-testid="enregistrer-conge">{t.submit}</Button>
-		{#if !sync.online}<p class="text-sm text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
+		{#if !sync.online}<p class="text-base text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
 	</form>
 </Sheet>

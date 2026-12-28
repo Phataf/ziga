@@ -104,7 +104,23 @@ Conteneurs : `page` (32 rem sur téléphone, pleine largeur sur tablette, 80 rem
 - **Formats** : `75 000 FCFA` (espace fine insécable), `+226 70 12 34 56`, `jj/mm/aaaa`, chiffres tabulaires dans les colonnes de montants.
 - **États** : chaque liste a son état vide rédigé (« Aucun impayé. »). Sur l'application hors ligne, une action s'affiche tout de suite avec « en attente d'envoi ».
 - **Formulaires** : une question par bloc, réponses en grosses options plutôt qu'en listes déroulantes sur téléphone ; clavier numérique pour les montants ; bouton de validation qui répète l'effet (« Valider 85 000 FCFA »).
+- **Lire peu, toucher juste** : chaque écran se comprend par ses icônes, ses couleurs et ses chiffres ; le texte confirme. Un choix fréquent se fait en touchant une image ou une réponse toute faite, jamais seulement en écrivant.
+- **Confirmation visible** : une action réussie affiche une coche verte et une phrase ; une erreur dit quoi faire.
+- **Mouvement** : seulement pour confirmer un appui ou l'arrivée d'un panneau, moins de 200 ms, supprimé si l'appareil demande moins d'animations.
 - **Performance** : écran de l'application ouvert en moins de 100 ms (lecture locale) ; page de vitrine en moins de 2,5 s en 3G ; JavaScript d'une page de vitrine < 100 Ko compressés.
+
+**Composants communs** (`apps/web/src/lib/components`), à employer avant d'en créer un autre :
+
+| Composant | Emploi |
+| --- | --- |
+| `ui/tile/ActionTile` | Entrée de menu en grande tuile (icône et mot), écran « Plus » et accueil du locataire |
+| `ui/tile/ChoiceTiles` | Un choix parmi quelques images (sujet d'un signalement) |
+| `ui/empty/EmptyState` | Liste vide : icône, phrase, action éventuelle |
+| `ui/FilterPanel` | Filtres repliés derrière un bouton sur téléphone, avec leur nombre ; affichés sur tablette et ordinateur |
+| `auth/FormAlert` | Message d'erreur, d'information ou de réussite (`tone`) |
+| `ContactButtons` | Appeler et WhatsApp, côte à côte |
+| `ListenButton` | « Écouter » : lit une phrase simple avec une voix française **installée sur l'appareil**. Une voix distante enverrait un solde à un service extérieur : elle n'est jamais employée, et le bouton disparaît |
+| `InstallButton` | Propose d'installer l'application quand le navigateur le permet |
 
 ---
 

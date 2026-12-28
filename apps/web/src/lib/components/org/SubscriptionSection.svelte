@@ -17,7 +17,7 @@
 	{#if s}
 		<p class="flex flex-wrap items-center gap-2 text-base">
 			<span class="font-semibold">{t.plan(s.planLabel)}</span>
-			<span class="rounded-full bg-secondary px-3 py-0.5 text-sm text-secondary-foreground">{fr.stages[s.stage]}</span>
+			<span class="rounded-full bg-secondary px-3 py-0.5 text-base text-secondary-foreground">{fr.stages[s.stage]}</span>
 		</p>
 		{#if s.stage === 'free'}<p class="text-base text-muted-foreground">{t.free}</p>{/if}
 		{#if s.paidUntil}<p class="text-base">{t.paidUntil(formatDate(s.paidUntil))}</p>{/if}

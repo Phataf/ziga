@@ -55,7 +55,7 @@
 							>{o.name}</a
 						>
 					{/if}
-					<span class="block text-sm">{o.sameName ? t.sameName : t.otherName}</span>
+					<span class="block text-base">{o.sameName ? t.sameName : t.otherName}</span>
 				</li>
 			{/each}
 		</ul>

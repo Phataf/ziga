@@ -6,7 +6,7 @@
 	 * ni relancée. `round` : « Ma tournée » de l'agent de terrain (échéances du jour comprises, visite ou appel).
 	 */
 	import { onMount } from 'svelte';
-	import { Banknote, MessageCircle, NotebookPen, Phone } from '@lucide/svelte';
+	import { Banknote, CircleCheck, Clock, MessageCircle, NotebookPen, Phone } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { ARREARS_BUCKETS, canRemind, type ArrearsBucket, type ArrearsGroup } from '@ziga/shared/collections';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
@@ -17,6 +17,8 @@
 	import FeatureGate from '#lib/components/FeatureGate.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
+	import FilterPanel from '#lib/components/ui/FilterPanel.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { localArrears, reminderSettingsOf } from '#lib/collections/views.ts';
 	import { device } from '#lib/device.svelte.ts';
@@ -120,33 +122,35 @@
 
 <div class="space-y-4" data-testid={round ? 'tournee' : 'impayes'}>
 	<FormAlert {message} />
-	<FormAlert message={info} tone="info" />
+	<FormAlert message={info} tone="success" />
 
 	{#if !round}
-		<div class="flex flex-wrap gap-2" role="group" aria-label={t.filtersLabel}>
-			<label class="sr-only" for="filtre-tranche">{t.bucket}</label>
-			<select id="filtre-tranche" class={select} bind:value={bucket} data-testid="filtre-tranche">
-				<option value="">{t.buckets.all}</option>
-				{#each ARREARS_BUCKETS as b (b)}<option value={b}>{t.buckets[b]}</option>{/each}
-			</select>
-			<label class="sr-only" for="filtre-quartier">{t.neighborhood}</label>
-			<select id="filtre-quartier" class={select} bind:value={neighborhoodId}>
-				<option value="">{t.allNeighborhoods}</option>
-				{#each neighborhoods.filter((n) => usedNeighborhoods.has(String(n.id))) as n (n.id)}<option value={n.id}>{n.name}</option>{/each}
-			</select>
-			<label class="sr-only" for="filtre-proprietaire">{t.owner}</label>
-			<select id="filtre-proprietaire" class={select} bind:value={ownerId}>
-				<option value="">{t.allOwners}</option>
-				{#each owners as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
-			</select>
-			{#if agents.length}
-				<label class="sr-only" for="filtre-agent">{t.agent}</label>
-				<select id="filtre-agent" class={select} bind:value={agentId}>
-					<option value="">{t.allAgents}</option>
-					{#each agents as a (a.user_id)}<option value={a.user_id}>{a.display_name}</option>{/each}
+		<FilterPanel active={[bucket, neighborhoodId, ownerId, agentId].filter(Boolean).length}>
+			<div class="flex flex-wrap gap-2" role="group" aria-label={t.filtersLabel}>
+				<label class="sr-only" for="filtre-tranche">{t.bucket}</label>
+				<select id="filtre-tranche" class={select} bind:value={bucket} data-testid="filtre-tranche">
+					<option value="">{t.buckets.all}</option>
+					{#each ARREARS_BUCKETS as b (b)}<option value={b}>{t.buckets[b]}</option>{/each}
 				</select>
-			{/if}
-		</div>
+				<label class="sr-only" for="filtre-quartier">{t.neighborhood}</label>
+				<select id="filtre-quartier" class={select} bind:value={neighborhoodId}>
+					<option value="">{t.allNeighborhoods}</option>
+					{#each neighborhoods.filter((n) => usedNeighborhoods.has(String(n.id))) as n (n.id)}<option value={n.id}>{n.name}</option>{/each}
+				</select>
+				<label class="sr-only" for="filtre-proprietaire">{t.owner}</label>
+				<select id="filtre-proprietaire" class={select} bind:value={ownerId}>
+					<option value="">{t.allOwners}</option>
+					{#each owners as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
+				</select>
+				{#if agents.length}
+					<label class="sr-only" for="filtre-agent">{t.agent}</label>
+					<select id="filtre-agent" class={select} bind:value={agentId}>
+						<option value="">{t.allAgents}</option>
+						{#each agents as a (a.user_id)}<option value={a.user_id}>{a.display_name}</option>{/each}
+					</select>
+				{/if}
+			</div>
+		</FilterPanel>
 	{/if}
 
 	{#if multi && groups.length}
@@ -167,9 +171,9 @@
 	{/if}
 
 	{#if loaded && !groups.length}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">
-			{round ? fr.dashboard.roundEmpty : neighborhoodId || ownerId || agentId || bucket ? t.emptyFilter : t.empty}
-		</p>
+		<EmptyState icon={CircleCheck}
+			>{round ? fr.dashboard.roundEmpty : neighborhoodId || ownerId || agentId || bucket ? t.emptyFilter : t.empty}</EmptyState
+		>
 	{:else if !device.isPhone}
 		<div class="relative overflow-x-auto rounded-xl border bg-card">
 			<table class="w-full text-left text-base">
@@ -199,16 +203,16 @@
 							{/if}
 							<td class="px-4 py-3">
 								<span class="font-medium break-words">{g.tenantName}</span>
-								<span class="block text-sm text-muted-foreground">{unitOf(g)} · {t.periods(g.items.length)}</span>
+								<span class="block text-base text-muted-foreground">{unitOf(g)} · {t.periods(g.items.length)}</span>
 								{#if g.awaitingValidation}<Badge variant="secondary">{t.awaiting}</Badge>{/if}
 							</td>
-							<td class="px-4 py-3 text-right whitespace-nowrap tabular-nums">{formatFcfa(g.total)}</td>
+							<td class="px-4 py-3 text-right font-semibold whitespace-nowrap text-destructive tabular-nums">{formatFcfa(g.total)}</td>
 							<td class="px-4 py-3">
 								{t.daysLate(g.daysLate)}
-								{#if g.suggestion}<span class="block text-sm text-muted-foreground">{t.suggested(g.suggestion.level)}</span>{/if}
+								{#if g.suggestion}<span class="block text-base text-muted-foreground">{t.suggested(g.suggestion.level)}</span>{/if}
 							</td>
 							{#if device.isDesktop}
-								<td class="px-4 py-3 text-sm">
+								<td class="px-4 py-3 text-base">
 									{g.lastReminder ? `${fr.reminders.channels[g.lastReminder.channel]} · ${formatDate(g.lastReminder.sentAt)}` : t.never}
 								</td>
 							{/if}
@@ -242,21 +246,22 @@
 					<div class="flex flex-wrap items-start justify-between gap-2">
 						<div class="min-w-0">
 							<p class="font-semibold break-words">{g.tenantName}</p>
-							<p class="text-sm break-words text-muted-foreground">{unitOf(g)}</p>
-							{#if g.phone}<p class="text-sm text-muted-foreground">{formatPhone(g.phone)}</p>{/if}
+							<p class="text-base break-words text-muted-foreground">{unitOf(g)}</p>
+							{#if g.phone}<p class="text-base text-muted-foreground">{formatPhone(g.phone)}</p>{/if}
 						</div>
-						<p class="font-semibold tabular-nums">{formatFcfa(g.total)}</p>
+						<p class="text-xl font-bold text-destructive tabular-nums">{formatFcfa(g.total)}</p>
 					</div>
 					<p class="text-base">
-						{t.daysLate(g.daysLate)} · {t.periods(g.items.length)}
-						{#if g.suggestion}<span class="block text-sm text-muted-foreground">{t.suggested(g.suggestion.level)}</span>{/if}
+						<Badge variant={g.daysLate > 30 ? 'danger' : 'warning'}><Clock aria-hidden="true" />{t.daysLate(g.daysLate)}</Badge>
+						<span class="ml-1">{t.periods(g.items.length)}</span>
+						{#if g.suggestion}<span class="block text-base text-muted-foreground">{t.suggested(g.suggestion.level)}</span>{/if}
 					</p>
-					<p class="text-sm text-muted-foreground">
+					<p class="text-base text-muted-foreground">
 						{t.lastReminder} : {g.lastReminder
 							? `${fr.reminders.channels[g.lastReminder.channel]} · ${formatDate(g.lastReminder.sentAt)}`
 							: t.never}
 					</p>
-					{#if g.awaitingValidation}<p class="text-sm text-muted-foreground">{t.awaitingHint}</p>{/if}
+					{#if g.awaitingValidation}<p class="text-base text-muted-foreground">{t.awaitingHint}</p>{/if}
 					<div class="grid grid-cols-2 gap-2">
 						{#if canSend && !round}
 							<Button onclick={() => remindOne(g)} disabled={!canRemind(g)} data-testid="relancer"

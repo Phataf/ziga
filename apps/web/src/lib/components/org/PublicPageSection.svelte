@@ -74,7 +74,7 @@
 	<h2 id="titre-page-publique" class="text-lg font-semibold">{agency ? t.title : t.phone}</h2>
 	<p class="text-base text-muted-foreground">{agency ? t.hint : t.phoneHint}</p>
 	<FormAlert {message} />
-	{#if info}<FormAlert message={info} tone="info" />{/if}
+	{#if info}<FormAlert message={info} tone="success" />{/if}
 	{#if !sync.online}
 		<FormAlert message={t.onlineOnly} tone="info" />
 	{:else if view}
@@ -94,7 +94,7 @@
 							data-testid="adresse-page"
 						/>
 					</div>
-					<p class="text-sm text-muted-foreground">{t.slugHint}</p>
+					<p class="text-base text-muted-foreground">{t.slugHint}</p>
 				</div>
 				<div class="space-y-1">
 					<label for="presentation-page" class="text-base font-medium">{t.presentation}</label>

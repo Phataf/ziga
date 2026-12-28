@@ -6,11 +6,12 @@
 	 * « J'ai compris » retire un refus de la liste (lot 06, étape 0) : sur téléphone, on ne se déconnecte presque jamais.
 	 */
 	import { onMount } from 'svelte';
-	import { Check } from '@lucide/svelte';
+	import { Check, CircleCheck } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -53,7 +54,7 @@
 <main class="page space-y-4 pt-3 pb-10">
 	<FormAlert {message} />
 	{#if !rows.length}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="refus-vide">{t.empty}</p>
+		<EmptyState icon={CircleCheck} data-testid="refus-vide">{t.empty}</EmptyState>
 	{:else if device.isDesktop}
 		<div class="relative overflow-x-auto rounded-xl border bg-card">
 			<table class="w-full text-left text-base" data-testid="refus-liste">
@@ -89,7 +90,7 @@
 			{#each rows as r (r.id)}
 				<li class="space-y-2 rounded-xl border bg-card p-4" data-testid="refus" data-code={r.code}>
 					<p class="font-semibold">{what(r)}</p>
-					<p class="text-sm text-muted-foreground">{t.at(formatDate(r.rejected_at), time(r.rejected_at))}</p>
+					<p class="text-base text-muted-foreground">{t.at(formatDate(r.rejected_at), time(r.rejected_at))}</p>
 					{#each fields(r) as f (f.label)}
 						<p class="text-base break-words"><span class="font-medium">{f.label} :</span> {f.value}</p>
 					{/each}

@@ -127,7 +127,7 @@
 					>
 					{#if series}<Button variant="outline" onclick={next}>{t.skip}</Button>{/if}
 				</div>
-				{#if !link}<p class="text-sm text-muted-foreground">{fr.arrears.noPhone}</p>{/if}
+				{#if !link}<p class="text-base text-muted-foreground">{fr.arrears.noPhone}</p>{/if}
 			{:else}
 				<div class="space-y-3" data-testid="relance-retour">
 					<p class="text-lg font-semibold">{t.sentQuestion}</p>

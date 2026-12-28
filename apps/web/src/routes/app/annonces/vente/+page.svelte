@@ -227,7 +227,7 @@
 						{:else}
 							<p class="text-base text-muted-foreground">{s.documentsNone}</p>
 						{/if}
-						<p class="text-sm text-muted-foreground">{s.documentsHint}</p>
+						<p class="text-base text-muted-foreground">{s.documentsHint}</p>
 						<a class="inline-flex min-h-11 items-center text-base underline" href={resolve('/app/biens/[id]', { id: property.id })}
 							>{s.editDocuments}</a
 						>

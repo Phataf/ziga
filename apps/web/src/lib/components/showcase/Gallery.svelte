@@ -12,8 +12,11 @@
 	const t = fr.showcase;
 </script>
 
+<!-- Le carrousel du téléphone défile aussi au clavier : la liste reçoit le focus (WCAG 2.1.1). -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <ul
-	class="flex snap-x snap-mandatory gap-0 overflow-x-auto md:grid md:snap-none md:grid-cols-4 md:gap-2 md:overflow-visible md:rounded-2xl"
+	tabindex="0"
+	class="flex snap-x snap-mandatory gap-0 overflow-x-auto focus-visible:ring-[3px] focus-visible:ring-ring/50 md:grid md:snap-none md:grid-cols-4 md:gap-2 md:overflow-visible md:rounded-2xl"
 	aria-label={t.photos}
 	data-testid="photos"
 >

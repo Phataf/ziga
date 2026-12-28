@@ -67,7 +67,7 @@
 		<Button variant="outline" onclick={load}>{fr.auth.retry}</Button>
 	{/if}
 	<FormAlert {message} />
-	<FormAlert message={info} tone="info" />
+	<FormAlert message={info} tone="success" />
 
 	{#if current}
 		<section class="space-y-2" aria-labelledby="titre-cet-appareil">

@@ -15,5 +15,10 @@
 		{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
 		{ "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
 		{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+	],
+	"shortcuts": [
+		{ "name": "Encaisser un paiement", "short_name": "Encaisser", "url": "/app/encaisser" },
+		{ "name": "Mon logement", "url": "/espace/locataire" },
+		{ "name": "Mes biens de propriétaire", "short_name": "Mon patrimoine", "url": "/espace/proprietaire" }
 	]
 }

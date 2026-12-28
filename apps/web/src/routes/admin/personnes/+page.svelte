@@ -174,7 +174,7 @@
 					<ul class="space-y-1">
 						{#each person.overrides as o (o.id)}
 							<li class="text-base">
-								<code class="text-sm">{o.featureKey}</code> : {o.value ? fr.admin.features.forceYes : fr.admin.features.forceNo} · « {o.reason}
+								<code class="text-base">{o.featureKey}</code> : {o.value ? fr.admin.features.forceYes : fr.admin.features.forceNo} · « {o.reason}
 								»{o.endsAt ? ` · ${fr.admin.features.until(formatDate(o.endsAt))}` : ''}
 							</li>
 						{/each}

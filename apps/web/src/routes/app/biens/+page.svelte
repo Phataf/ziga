@@ -16,6 +16,8 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import StatusBadge from '#lib/components/properties/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
+	import FilterPanel from '#lib/components/ui/FilterPanel.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -59,6 +61,7 @@
 		return () => stops.forEach((stop) => stop());
 	});
 
+	const activeFilters = $derived((Object.keys(NO_FILTERS) as (keyof PropertyFilters)[]).filter((k) => filters[k] !== NO_FILTERS[k]).length);
 	const shown = $derived(filterProperties(properties, units, filters));
 	const unitsOf = (p: PropertyView) => units.filter((u) => u.propertyId === p.id);
 	const usedNeighborhoods = $derived([...new Set(properties.map((p) => p.neighborhoodId).filter((n): n is string => !!n))]);
@@ -89,46 +92,48 @@
 		{/if}
 
 		{#if properties.length}
-			<fieldset class="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="filtres">
-				<legend class="px-1 font-semibold">{t.filters}</legend>
-				<div class="space-y-1">
-					<label for="filtre-quartier" class="block font-medium">{t.filterNeighborhood}</label>
-					<select id="filtre-quartier" bind:value={filters.neighborhoodId} class={select}>
-						<option value="">{t.all}</option>
-						{#each usedNeighborhoods as n (n)}<option value={n}>{neighborhoods[n] ?? ''}</option>{/each}
-					</select>
-				</div>
-				<div class="space-y-1">
-					<label for="filtre-disponibilite" class="block font-medium">{t.filterAvailability}</label>
-					<select id="filtre-disponibilite" bind:value={filters.availability} class={select}>
-						<option value="all">{t.all}</option>
-						<option value="available">{t.availableOnly}</option>
-						<option value="unavailable">{t.unavailableOnly}</option>
-					</select>
-				</div>
-				<div class="space-y-1">
-					<label for="filtre-technique" class="block font-medium">{t.filterTechnical}</label>
-					<select id="filtre-technique" bind:value={filters.technical} class={select}>
-						<option value="all">{t.all}</option>
-						{#each TECHNICAL_STATUSES as s (s)}<option value={s}>{t.technical[s]}</option>{/each}
-					</select>
-				</div>
-				{#if !landlord && !agent}
+			<FilterPanel active={activeFilters}>
+				<fieldset class="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="filtres">
+					<legend class="px-1 font-semibold">{t.filters}</legend>
 					<div class="space-y-1">
-						<label for="filtre-proprietaire" class="block font-medium">{t.filterOwner}</label>
-						<select id="filtre-proprietaire" bind:value={filters.ownerId} class={select}>
+						<label for="filtre-quartier" class="block font-medium">{t.filterNeighborhood}</label>
+						<select id="filtre-quartier" bind:value={filters.neighborhoodId} class={select}>
 							<option value="">{t.all}</option>
-							{#each owners as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
+							{#each usedNeighborhoods as n (n)}<option value={n}>{neighborhoods[n] ?? ''}</option>{/each}
 						</select>
 					</div>
-				{/if}
-			</fieldset>
+					<div class="space-y-1">
+						<label for="filtre-disponibilite" class="block font-medium">{t.filterAvailability}</label>
+						<select id="filtre-disponibilite" bind:value={filters.availability} class={select}>
+							<option value="all">{t.all}</option>
+							<option value="available">{t.availableOnly}</option>
+							<option value="unavailable">{t.unavailableOnly}</option>
+						</select>
+					</div>
+					<div class="space-y-1">
+						<label for="filtre-technique" class="block font-medium">{t.filterTechnical}</label>
+						<select id="filtre-technique" bind:value={filters.technical} class={select}>
+							<option value="all">{t.all}</option>
+							{#each TECHNICAL_STATUSES as s (s)}<option value={s}>{t.technical[s]}</option>{/each}
+						</select>
+					</div>
+					{#if !landlord && !agent}
+						<div class="space-y-1">
+							<label for="filtre-proprietaire" class="block font-medium">{t.filterOwner}</label>
+							<select id="filtre-proprietaire" bind:value={filters.ownerId} class={select}>
+								<option value="">{t.all}</option>
+								{#each owners as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
+							</select>
+						</div>
+					{/if}
+				</fieldset>
+			</FilterPanel>
 		{/if}
 
 		{#if !properties.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{agent ? t.emptyAgent : t.empty}</p>
+			<EmptyState icon={Building2}>{agent ? t.emptyAgent : t.empty}</EmptyState>
 		{:else if !shown.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noResult}</p>
+			<EmptyState icon={Building2}>{t.noResult}</EmptyState>
 		{:else if device.isDesktop}
 			<div class="relative overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">
@@ -147,7 +152,7 @@
 							<tr data-testid="bien">
 								<td class="px-4 py-3">
 									<a class="font-medium underline-offset-2 hover:underline" href={resolve('/app/biens/[id]', { id: p.id })}>{p.name}</a>
-									<span class="block text-sm text-muted-foreground">{t.types[p.type]} · {t.recordStatus[p.recordStatus]}</span>
+									<span class="block text-base text-muted-foreground">{t.types[p.type]} · {t.recordStatus[p.recordStatus]}</span>
 								</td>
 								<td class="px-4 py-3">{p.neighborhoodId ? (neighborhoods[p.neighborhoodId] ?? '') : ''}</td>
 								{#if !landlord && !agent}<td class="px-4 py-3">{ownerName(p.ownerId)}</td>{/if}
@@ -169,14 +174,14 @@
 					{@const list = unitsOf(p)}
 					<li data-testid="bien">
 						<a
-							class="block space-y-2 rounded-xl border bg-card p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+							class="block press space-y-2 rounded-xl border bg-card p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 							href={resolve('/app/biens/[id]', { id: p.id })}
 						>
 							<span class="flex items-start gap-3">
 								<Building2 class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
 								<span class="min-w-0">
 									<span class="block font-semibold break-words">{p.name}</span>
-									<span class="block text-sm text-muted-foreground"
+									<span class="block text-base text-muted-foreground"
 										>{t.types[p.type]}{p.neighborhoodId ? ` · ${neighborhoods[p.neighborhoodId] ?? ''}` : ''} · {t.recordStatus[
 											p.recordStatus
 										]}</span

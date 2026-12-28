@@ -100,6 +100,7 @@ test.describe('Agent de terrain, hors ligne (téléphone)', () => {
 		await expect(page).toHaveURL(/\/app\/encaissements\/[0-9a-f-]{36}$/);
 		await expect(page.getByTestId('recu')).toBeVisible();
 		expect(Date.now() - started, 'encaissement hors ligne en moins de 20 s').toBeLessThan(20_000);
+		await expect(page.getByTestId('encaissement-enregistre')).toContainText(formatFcfa(amount));
 
 		await expect(page.getByTestId('titre-recu')).toHaveText('Reçu provisoire');
 		await expect(page.getByTestId('numero-recu')).toHaveText(/^N° PROV-[0-9A-F]{6}$/);

@@ -278,8 +278,21 @@
 	{#if loaded && !payment}
 		<FormAlert message={t.notFound} />
 	{:else if payment}
+		{#if page.state.recorded && payment.status !== 'cancelled'}
+			<div
+				role="status"
+				class="mb-4 flex items-center gap-4 rounded-xl bg-success-soft p-4 text-secondary-foreground print:hidden"
+				data-testid="encaissement-enregistre"
+			>
+				<CircleCheck class="size-12 shrink-0 text-primary" aria-hidden="true" />
+				<div class="min-w-0">
+					<p class="text-lg font-semibold">{sync.online ? t.recorded : t.recordedOffline}</p>
+					<p class="text-base break-words">{formatFcfa(payment.amount)}{tenant ? ` · ${tenant.fullName}` : ''}</p>
+				</div>
+			</div>
+		{/if}
 		<FormAlert {message} />
-		<FormAlert message={info} tone="info" />
+		<FormAlert message={info} tone="success" />
 		<div class={cn('gap-6', side ? 'grid grid-cols-[minmax(0,3fr)_minmax(15rem,2fr)] items-start' : 'space-y-4')}>
 			<div class="space-y-3">
 				<div class="flex flex-wrap items-center gap-2">
@@ -299,7 +312,7 @@
 
 			<aside class={cn('space-y-2', side && device.isDesktop && 'sticky top-20')} aria-label={t.receipt}>
 				{#if receipt && !draft}
-					<p class="text-sm text-muted-foreground">{t.shareNeedsDevice}</p>
+					<p class="text-base text-muted-foreground">{t.shareNeedsDevice}</p>
 					<Button class={action} variant="outline" onclick={newTokens} disabled={busy || !sync.online} data-testid="creer-jetons"
 						><QrIcon class="size-5" aria-hidden="true" />{t.newTokens}</Button
 					>
@@ -309,14 +322,14 @@
 						<Button class={action} onclick={share} data-testid="partager"><Share2 class="size-5" aria-hidden="true" />{t.share}</Button>
 						<Button
 							class={action}
-							variant="outline"
+							variant="whatsapp"
 							href={whatsappLink(tenant?.phone ?? null, shareText(doc ?? { title: '', number: '' }, organization?.name ?? '', link))}
 							target="_blank"
 							rel="noopener"
 							data-testid="partager-whatsapp"><MessageCircle class="size-5" aria-hidden="true" />{t.shareWhatsapp}</Button
 						>
 						<Button class={action} variant="outline" onclick={copy}><Copy class="size-5" aria-hidden="true" />{t.copyLink}</Button>
-						<p class="text-sm break-all text-muted-foreground" data-testid="lien-recu">{link}</p>
+						<p class="text-base break-all text-muted-foreground" data-testid="lien-recu">{link}</p>
 					{:else if receipt && draft}
 						<Button class={action} variant="outline" onclick={newLink} disabled={busy || !sync.online}
 							><Link2 class="size-5" aria-hidden="true" />{t.newLink}</Button
@@ -345,11 +358,17 @@
 					<Button class={action} variant="ghost" onclick={revoke} disabled={busy}>{t.revokeLinks}</Button>
 				{/if}
 				{#if canCancel}
-					<Button class={action} variant="destructive" onclick={() => (cancelOpen = true)} disabled={!sync.online} data-testid="annuler"
-						><Ban class="size-5" aria-hidden="true" />{t.cancel}</Button
+					<Button
+						class="mt-4 w-full justify-start text-destructive"
+						variant="ghost"
+						onclick={() => (cancelOpen = true)}
+						disabled={!sync.online}
+						data-testid="annuler"><Ban class="size-5" aria-hidden="true" />{t.cancel}</Button
 					>
 				{/if}
-				{#if !sync.online && (canValidate || canCancel || receipt?.number)}<p class="text-sm text-muted-foreground">{t.offlineOnly}</p>{/if}
+				{#if !sync.online && (canValidate || canCancel || receipt?.number)}<p class="text-base text-muted-foreground">
+						{t.offlineOnly}
+					</p>{/if}
 			</aside>
 		</div>
 

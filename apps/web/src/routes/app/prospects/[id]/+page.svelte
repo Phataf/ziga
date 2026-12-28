@@ -173,7 +173,7 @@
 							rows="4"
 							maxlength="2000"
 							class="block w-full rounded-lg border-2 border-input bg-card px-3 py-2 text-base"></textarea>
-						<p class="text-sm text-muted-foreground">{t.notesHint}</p>
+						<p class="text-base text-muted-foreground">{t.notesHint}</p>
 					</div>
 					<Button type="submit" data-testid="prospect-enregistrer">{t.save}</Button>
 				</form>

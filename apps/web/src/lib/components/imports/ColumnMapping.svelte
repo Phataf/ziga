@@ -109,11 +109,11 @@
 		ondrop={device.isDesktop ? (e) => drop(e, x.id) : undefined}
 	>
 		<p class="font-medium break-words">
-			{x.field.header}{#if x.required}<span class="text-sm text-muted-foreground"> · {t.required}</span>{/if}
+			{x.field.header}{#if x.required}<span class="text-base text-muted-foreground"> · {t.required}</span>{/if}
 		</p>
 		<div class="grid min-w-0 gap-2 sm:grid-cols-2">
 			<label class="min-w-0 space-y-1">
-				<span class="block text-sm text-muted-foreground">{device.isDesktop ? t.columnOrDrop : t.column}</span>
+				<span class="block text-base text-muted-foreground">{device.isDesktop ? t.columnOrDrop : t.column}</span>
 				<select
 					class={field}
 					value={col === undefined ? '' : String(col)}
@@ -126,7 +126,7 @@
 			</label>
 			{#if x.constantAllowed}
 				<label class="min-w-0 space-y-1">
-					<span class="block text-sm text-muted-foreground">{t.constant}</span>
+					<span class="block text-base text-muted-foreground">{t.constant}</span>
 					{#if choices}
 						<select
 							class={field}
@@ -151,7 +151,7 @@
 			{/if}
 		</div>
 		{#if col !== undefined}
-			<p class="flex flex-wrap items-center gap-2 text-sm">
+			<p class="flex flex-wrap items-center gap-2 text-base">
 				<span class="break-words">{t.linked(columnName(col))}</span>
 				<Button variant="ghost" onclick={() => (mapping = withColumn(mapping, x.id, null))}><X aria-hidden="true" />{t.unlink}</Button>
 			</p>
@@ -184,7 +184,8 @@
 						{#if device.isDesktop}<GripVertical class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{/if}
 						<span class="min-w-0">
 							<span class="block font-medium break-words">{header || t.columnN(i + 1)}</span>
-							{#if file.samples[0]?.[i]}<span class="block text-sm break-words text-muted-foreground">{t.example(file.samples[0][i]!)}</span
+							{#if file.samples[0]?.[i]}<span class="block text-base break-words text-muted-foreground"
+									>{t.example(file.samples[0][i]!)}</span
 								>{/if}
 						</span>
 					</li>

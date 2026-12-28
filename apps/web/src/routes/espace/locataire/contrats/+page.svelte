@@ -5,7 +5,7 @@
 	 * la prochaine échéance, et ses documents permis par la matrice (D22), ouverts par un lien signé journalisé.
 	 */
 	import { onMount } from 'svelte';
-	import { FileText } from '@lucide/svelte';
+	import { FilePenLine, FileText } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import { formatFcfa } from '@ziga/shared/money';
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
@@ -13,6 +13,7 @@
 	import RemoteState from '#lib/components/portals/RemoteState.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { openSigned, Remote } from '#lib/portals/remote.svelte.ts';
@@ -75,7 +76,7 @@
 	<FormAlert {message} />
 	<RemoteState remote={contracts}>
 		{#if !groups.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="contrats-vide">{t.noContract}</p>
+			<EmptyState icon={FilePenLine} data-testid="contrats-vide">{t.noContract}</EmptyState>
 		{/if}
 		{#each groups as g (g.group)}
 			<section class="space-y-3" aria-labelledby="groupe-{g.group}" data-testid="groupe-contrats" data-groupe={g.group}>

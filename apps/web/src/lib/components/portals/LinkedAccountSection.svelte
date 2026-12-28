@@ -118,7 +118,7 @@
 		</h2>
 		<p class="text-base text-muted-foreground">{t.intro[recordType]}</p>
 		<FormAlert {message} />
-		{#if notice}<p role="status" class="text-base font-medium" data-testid="compte-lie-message">{notice}</p>{/if}
+		<FormAlert message={notice} tone="success" testid="compte-lie-message" />
 		{#if !sync.online}
 			<p class="text-base text-muted-foreground">{t.online}</p>
 		{:else if loaded}

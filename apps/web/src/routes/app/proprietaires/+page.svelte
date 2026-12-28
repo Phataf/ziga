@@ -5,7 +5,7 @@
 	 * Cartes sur téléphone et tablette, tableau sur ordinateur. Le bailleur particulier ne gère pas de propriétaires.
 	 */
 	import { onMount } from 'svelte';
-	import { CircleAlert, Search, UserPlus } from '@lucide/svelte';
+	import { CircleAlert, Search, UserPlus, Users } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { formatDate, toIsoDate } from '@ziga/shared/dates';
 	import { formatRateBp, type MandateView, type OwnerView } from '@ziga/shared/owners';
@@ -16,6 +16,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -113,9 +114,9 @@
 		</div>
 
 		{#if !owners.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.empty}</p>
+			<EmptyState icon={Users}>{t.empty}</EmptyState>
 		{:else if !shown.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noResult}</p>
+			<EmptyState icon={Users}>{t.noResult}</EmptyState>
 		{:else if device.isDesktop}
 			<div class="relative overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">
@@ -134,7 +135,7 @@
 									<a class="font-medium underline-offset-2 hover:underline" href={resolve('/app/proprietaires/[id]', { id: o.id })}
 										>{o.name}</a
 									>
-									<span class="block text-sm text-muted-foreground">{t.types[o.type]}</span>
+									<span class="block text-base text-muted-foreground">{t.types[o.type]}</span>
 								</td>
 								<td class="px-4 py-3 whitespace-nowrap tabular-nums">{formatPhone(o.phone)}</td>
 								<td class="px-4 py-3">{summary(o)}</td>
@@ -159,7 +160,7 @@
 								{#if o.status === 'archived'}<Badge variant="secondary">{t.archived}</Badge>{/if}
 							</span>
 							<span class="block text-base tabular-nums">{formatPhone(o.phone)}</span>
-							<span class="block text-sm text-muted-foreground">{summary(o)}</span>
+							<span class="block text-base text-muted-foreground">{summary(o)}</span>
 						</a>
 					</li>
 				{/each}

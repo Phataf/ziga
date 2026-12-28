@@ -49,7 +49,7 @@
 	<div class="flex flex-wrap items-start justify-between gap-2">
 		<div class="min-w-0">
 			<h3 class="font-semibold">{t.types[mandate.type]}</h3>
-			<p class="text-sm text-muted-foreground">{t.version(mandate.version)}</p>
+			<p class="text-base text-muted-foreground">{t.version(mandate.version)}</p>
 		</div>
 		<Badge {variant} data-testid="statut-mandat">{t.statuses[status]}</Badge>
 	</div>

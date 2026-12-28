@@ -10,6 +10,8 @@
 	import { monthLabel } from '@ziga/shared/statements';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RemoteState from '#lib/components/portals/RemoteState.svelte';
+	import { TrendingUp } from '@lucide/svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { formatYield, incomeByMonth, propertiesByYield, propertyNames, type OwnerAssetsOrganization } from '#lib/portals/owner.ts';
@@ -31,7 +33,7 @@
 <main class="page space-y-6 pt-3 pb-10" data-testid="revenus">
 	<RemoteState remote={income}>
 		{#if !months.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="revenus-vide">{t.noIncome}</p>
+			<EmptyState icon={TrendingUp} data-testid="revenus-vide">{t.noIncome}</EmptyState>
 		{:else}
 			<section class="space-y-3" aria-labelledby="revenus-mois">
 				<h2 id="revenus-mois" class="text-lg font-semibold">{t.byMonth}</h2>

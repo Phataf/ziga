@@ -48,6 +48,8 @@
 	/* Latérite : accent de la vitrine seulement. */
 	--laterite: oklch(0.52 0.13 40);
 	--laterite-soft: oklch(0.95 0.03 50);
+	/* Mouvements courts (docs/UX.md §9) : départ vif, arrivée douce. */
+	--ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
@@ -92,6 +94,12 @@
 		/* Texte ≥ 16 px partout (CLAUDE.md §6). */
 		font-size: 16px;
 		-webkit-tap-highlight-color: transparent;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		/* Cases et boutons radio du navigateur aux couleurs de Ziga, sans composant de plus. */
+		accent-color: var(--color-primary);
+		/* Un champ atteint au clavier ne se cache ni sous l'en-tête collant, ni sous la barre d'onglets. */
+		scroll-padding-block: 5rem 11rem;
 	}
 	body {
 		background: var(--color-background);
@@ -109,6 +117,55 @@
 	button,
 	a {
 		touch-action: manipulation;
+	}
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}
+
+/* Retour visuel d'un appui (boutons, tuiles) : l'élément s'enfonce à peine. */
+@utility press {
+	transition:
+		transform 140ms var(--ease-out-strong),
+		background-color 140ms ease,
+		color 140ms ease,
+		border-color 140ms ease;
+	&:active {
+		transform: scale(0.97);
+	}
+}
+
+/* Ouverture d'un panneau : la feuille monte du bas (téléphone), la boîte se pose (tablette et ordinateur). */
+@utility sheet-backdrop {
+	transition: background-color 160ms ease;
+	@starting-style {
+		background-color: transparent;
+	}
+}
+@utility sheet-panel {
+	transition:
+		transform 190ms var(--ease-out-strong),
+		opacity 190ms ease;
+	@starting-style {
+		transform: translateY(2.5rem);
+		opacity: 0;
+	}
+	@media (width >= 48rem) {
+		@starting-style {
+			transform: scale(0.97);
+			opacity: 0;
+		}
 	}
 }
 

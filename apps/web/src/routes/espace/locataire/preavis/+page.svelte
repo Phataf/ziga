@@ -12,6 +12,8 @@
 	import RemoteState from '#lib/components/portals/RemoteState.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import { LogOut } from '@lucide/svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { auth } from '#lib/auth/auth.svelte.ts';
 	import { fieldErrors, messageOf } from '#lib/auth/forms.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -60,11 +62,11 @@
 	<p class="text-base text-muted-foreground">{t.noticeNotRecorded}</p>
 	<RemoteState remote={home}>
 		{#if !candidates.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="preavis-impossible">{t.noLeaseForNotice}</p>
+			<EmptyState icon={LogOut} data-testid="preavis-impossible">{t.noLeaseForNotice}</EmptyState>
 		{:else}
 			<form class="space-y-4 rounded-xl border bg-card p-4 md:p-6" onsubmit={submit} novalidate data-testid="formulaire-preavis">
 				<FormAlert {message} />
-				{#if notice}<p role="status" class="text-base font-medium" data-testid="preavis-message">{notice}</p>{/if}
+				<FormAlert message={notice} tone="success" testid="preavis-message" />
 				<label class="block space-y-1">
 					<span class="text-base font-medium">{t.housing}</span>
 					<select
@@ -88,11 +90,26 @@
 					/>
 				</label>
 				{#if errors.plannedExitOn}<p class="text-base text-destructive">{errors.plannedExitOn}</p>{/if}
+				<div class="space-y-2" role="group" aria-label={t.reason}>
+					<p class="text-base font-medium">{t.reasonChoices}</p>
+					<div class="flex flex-wrap gap-2">
+						{#each t.reasons as r (r)}
+							<button
+								type="button"
+								class="min-h-11 press rounded-full border-2 px-4 py-1.5 text-left text-base {reason === r
+									? 'border-primary bg-secondary font-medium text-secondary-foreground'
+									: 'border-input bg-card hover:bg-accent'}"
+								aria-pressed={reason === r}
+								onclick={() => (reason = r)}>{r}</button
+							>
+						{/each}
+					</div>
+				</div>
 				<label class="block space-y-1">
 					<span class="text-base font-medium">{t.reason}</span>
 					<textarea
 						bind:value={reason}
-						rows="4"
+						rows="3"
 						aria-invalid={!!errors.reason}
 						class="w-full rounded-lg border-2 border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30"
 						data-testid="preavis-motif"></textarea>

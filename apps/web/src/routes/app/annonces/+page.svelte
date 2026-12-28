@@ -13,6 +13,8 @@
 	import FormAlert from '#lib/components/auth/FormAlert.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import StatusBadge from '#lib/components/properties/StatusBadge.svelte';
+	import { Megaphone } from '@lucide/svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { features } from '#lib/features/features.svelte.ts';
@@ -61,9 +63,9 @@
 <main class="page space-y-4 pt-3 pb-10" data-testid="annonces">
 	<FormAlert {message} />
 	{#if !can(role, 'listing.publish')}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.readOnly}</p>
+		<EmptyState icon={Megaphone}>{t.readOnly}</EmptyState>
 	{:else if !features.isEnabled('listings.publication')}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="publication-fermee">{t.disabled}</p>
+		<EmptyState icon={Megaphone} data-testid="publication-fermee">{t.disabled}</EmptyState>
 	{/if}
 
 	<div class="max-w-xs space-y-1">
@@ -75,9 +77,9 @@
 	</div>
 
 	{#if !items.length}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="aucune-annonce">{t.empty}</p>
+		<EmptyState icon={Megaphone} data-testid="aucune-annonce">{t.empty}</EmptyState>
 	{:else if !shown.length}
-		<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noResult}</p>
+		<EmptyState icon={Megaphone}>{t.noResult}</EmptyState>
 	{:else if device.isDesktop}
 		<div class="relative overflow-x-auto rounded-xl border bg-card">
 			<table class="w-full text-left text-base">
@@ -95,13 +97,13 @@
 						<tr data-testid="ligne-annonce" data-reference={l.reference} data-etat={l.visibility}>
 							<td class="px-4 py-3">
 								<a class="font-medium underline-offset-2 hover:underline" href={resolve('/app/annonces/[id]', { id: l.id })}>{l.title}</a>
-								<span class="block text-sm text-muted-foreground">{t.reference(l.reference)}</span>
+								<span class="block text-base text-muted-foreground">{t.reference(l.reference)}</span>
 							</td>
 							<td class="px-4 py-3">{l.place}</td>
 							<td class="px-4 py-3 tabular-nums">{price(l)}</td>
 							<td class="px-4 py-3">
 								<StatusBadge label={listingStateLabel(l)} tone={listingTone(l.visibility)} />
-								{#if since(l)}<span class="mt-1 block text-sm text-muted-foreground">{since(l)}</span>{/if}
+								{#if since(l)}<span class="mt-1 block text-base text-muted-foreground">{since(l)}</span>{/if}
 							</td>
 							<td class="px-4 py-3">{t.leadsCount(l.leadCount)}</td>
 						</tr>
@@ -121,8 +123,8 @@
 						<span class="block text-base break-words text-muted-foreground">{l.place}</span>
 						<span class="block text-base font-medium tabular-nums">{price(l)}</span>
 						<StatusBadge label={listingStateLabel(l)} tone={listingTone(l.visibility)} />
-						{#if since(l)}<span class="block text-sm text-muted-foreground">{since(l)}</span>{/if}
-						<span class="block text-sm text-muted-foreground">{t.reference(l.reference)} · {t.leadsCount(l.leadCount)}</span>
+						{#if since(l)}<span class="block text-base text-muted-foreground">{since(l)}</span>{/if}
+						<span class="block text-base text-muted-foreground">{t.reference(l.reference)} · {t.leadsCount(l.leadCount)}</span>
 					</a>
 				</li>
 			{/each}

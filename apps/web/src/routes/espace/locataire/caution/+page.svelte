@@ -6,7 +6,7 @@
 	 * passe « contesté » (une demande à traiter, jamais une écriture au registre).
 	 */
 	import { onMount } from 'svelte';
-	import { FileText, MessageSquareWarning } from '@lucide/svelte';
+	import { FileText, MessageSquareWarning, ShieldCheck } from '@lucide/svelte';
 	import { formatDate } from '@ziga/shared/dates';
 	import { formatFcfa } from '@ziga/shared/money';
 	import { settlementObservationSchema } from '@ziga/shared/portals';
@@ -16,6 +16,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import Sheet from '#lib/components/ui/sheet/Sheet.svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { auth } from '#lib/auth/auth.svelte.ts';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -80,10 +81,10 @@
 
 <main class="page space-y-4 pt-3 pb-10" data-testid="caution-locataire">
 	<FormAlert {message} />
-	{#if notice}<p role="status" class="text-base font-medium" data-testid="caution-message">{notice}</p>{/if}
+	<FormAlert message={notice} tone="success" testid="caution-message" />
 	<RemoteState {remote}>
 		{#if !deposits.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="caution-vide">{t.noDeposit}</p>
+			<EmptyState icon={ShieldCheck} data-testid="caution-vide">{t.noDeposit}</EmptyState>
 		{/if}
 		{#each deposits as d (d.organizationId + d.id)}
 			{@const s = d.settlement}

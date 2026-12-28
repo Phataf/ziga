@@ -143,7 +143,7 @@
 				<li class="flex flex-wrap items-center justify-between gap-2 p-3" data-testid="document">
 					<span class="min-w-0 space-y-1">
 						<span class="block font-medium break-words">{t.types[d.type]} · {d.fileName}</span>
-						<span class="block text-sm text-muted-foreground">{t.version(d.version)} · {d.createdAt ? formatDate(d.createdAt) : ''}</span>
+						<span class="block text-base text-muted-foreground">{t.version(d.version)} · {d.createdAt ? formatDate(d.createdAt) : ''}</span>
 					</span>
 					<span class="flex flex-wrap items-center gap-2">
 						<Badge variant={d.status === 'active' ? 'success' : 'secondary'}>{t.status[d.status]}</Badge>

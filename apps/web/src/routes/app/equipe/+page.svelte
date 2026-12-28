@@ -206,7 +206,7 @@
 		<FormAlert message={fr.app.notFound} />
 	{:else}
 		<FormAlert {message} />
-		<FormAlert message={info} tone="info" />
+		<FormAlert message={info} tone="success" />
 		{#if landlord}<FormAlert message={t.landlordAlone} tone="info" />{:else if !manage}<FormAlert message={t.readOnly} tone="info" />{/if}
 		{#if manage && !landlord && device.isPhone}
 			<Button size="lg" class="w-full" onclick={openInvite}><UserPlus aria-hidden="true" />{t.invite}</Button>
@@ -223,7 +223,7 @@
 								</p>
 								<p class="text-base text-muted-foreground tabular-nums" data-testid="telephone-membre">{phoneOfMember(m)}</p>
 							</div>
-							<span class="rounded-full bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground">{ROLE_LABELS[m.role]}</span>
+							<span class="rounded-full bg-secondary px-3 py-1 text-base font-medium text-secondary-foreground">{ROLE_LABELS[m.role]}</span>
 						</div>
 						<p class="text-base text-muted-foreground">{t.since(formatDate(m.joinedAt))}</p>
 						{#if manage && !landlord}
@@ -310,7 +310,7 @@
 	{:else}
 		<div class="mt-4 space-y-4" data-testid="lien-invitation">
 			<p class="text-base">{t.linkReady}</p>
-			<p class="rounded-lg bg-muted p-3 text-sm break-all" data-testid="lien">{link}</p>
+			<p class="rounded-lg bg-muted p-3 text-base break-all" data-testid="lien">{link}</p>
 			<!-- Lien externe vers WhatsApp (wa.me) : le bouton générique reçoit l'adresse telle quelle. -->
 			<Button href={whatsappHref} target="_blank" rel="noopener" variant="whatsapp" size="lg" class="w-full" data-testid="whatsapp">
 				<MessageCircle class="size-5" aria-hidden="true" />{t.whatsapp}

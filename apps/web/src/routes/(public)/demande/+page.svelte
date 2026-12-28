@@ -5,6 +5,7 @@
 	 * Consentement à cocher, texte versionné (`SEARCH_CONSENT_VERSION`) ; lien vers la politique de confidentialité.
 	 */
 	import { resolve } from '$app/paths';
+	import { ChevronDown, MapPin } from '@lucide/svelte';
 	import { SEARCH_ALERT_DEFAULTS } from '@ziga/shared/search-match';
 	import { PROPERTY_TYPES, UNIT_TYPES } from '@ziga/shared/properties';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -22,6 +23,8 @@
 			: PROPERTY_TYPES.map((k) => ({ key: k, label: fr.properties.types[k as keyof typeof fr.properties.types] ?? k }))
 	);
 	const field = 'mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base';
+	const chip =
+		'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-3 text-base has-checked:border-primary has-checked:bg-secondary';
 	const box = 'flex min-h-11 items-center gap-3 rounded-lg border px-3 text-base';
 </script>
 
@@ -51,6 +54,7 @@
 				<p class="text-base text-muted-foreground">{t.placesHint}</p>
 				{#if issue('places')}<p class="text-danger text-base" role="alert">{issue('places')}</p>{/if}
 				{#each data.places.communes as commune (commune.id)}
+					{@const list = data.places.neighborhoods.filter((n) => n.communeId === commune.id)}
 					<div class="space-y-2">
 						<label class="{box} font-medium"
 							><input
@@ -61,28 +65,37 @@
 								class="size-5"
 							/>{t.wholeCommune(commune.name)}</label
 						>
-						<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-							{#each data.places.neighborhoods.filter((n) => n.communeId === commune.id) as n (n.id)}
-								<label class={box}
-									><input
-										type="checkbox"
-										name="place"
-										value={placeValue(commune.id, n.id)}
-										checked={checked(values?.places, placeValue(commune.id, n.id))}
-										class="size-5"
-									/>{n.name}</label
-								>
-							{/each}
-						</div>
+						{#if list.length}
+							<!-- Replié : une cinquantaine de quartiers ne se fait pas défiler ; ouvert si l'un d'eux est déjà coché. -->
+							<details class="group rounded-lg border" open={list.some((n) => checked(values?.places, placeValue(commune.id, n.id)))}>
+								<summary class="flex min-h-12 cursor-pointer items-center gap-2 px-3 font-medium [&::-webkit-details-marker]:hidden">
+									<MapPin class="size-5 shrink-0 text-primary" aria-hidden="true" />{t.chooseNeighborhoods(commune.name)}
+									<ChevronDown class="ml-auto size-5 shrink-0 group-open:rotate-180" aria-hidden="true" />
+								</summary>
+								<div class="flex flex-wrap gap-2 p-3 pt-1">
+									{#each list as n (n.id)}
+										<label class={chip}
+											><input
+												type="checkbox"
+												name="place"
+												value={placeValue(commune.id, n.id)}
+												checked={checked(values?.places, placeValue(commune.id, n.id))}
+												class="size-5"
+											/>{n.name}</label
+										>
+									{/each}
+								</div>
+							</details>
+						{/if}
 					</div>
 				{/each}
 			</fieldset>
 
 			<fieldset class="space-y-2">
 				<legend class="font-semibold">{rent ? t.typesRent : t.typesSale}</legend>
-				<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+				<div class="flex flex-wrap gap-2">
 					{#each types as type (type.key)}
-						<label class={box}
+						<label class={chip}
 							><input
 								type="checkbox"
 								name="type"
@@ -150,7 +163,7 @@
 			<label class="flex items-start gap-3 text-base" data-testid="demande-consentement"
 				><input type="checkbox" name="consent" required class="mt-1 size-5 shrink-0" /><span
 					>{t.consent(SEARCH_ALERT_DEFAULTS.retentionStoppedDays)}
-					<a class="underline" href={resolve('/(public)/confidentialite')}>{t.privacyLink}</a></span
+					<a class="inline-flex min-h-11 items-center underline" href={resolve('/(public)/confidentialite')}>{t.privacyLink}</a></span
 				></label
 			>
 

@@ -15,6 +15,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import type { ExitStage } from '#lib/exit/views.ts';
@@ -92,7 +93,7 @@
 	<section class="space-y-2" aria-labelledby="titre-en-cours">
 		<h2 id="titre-en-cours" class="text-lg font-semibold">{t.list.inProgress}</h2>
 		{#if loaded && !open.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.list.empty}</p>
+			<EmptyState icon={LogOut}>{t.list.empty}</EmptyState>
 		{:else if device.isDesktop}
 			<div class="overflow-x-auto rounded-xl border bg-card">
 				<table class="w-full text-left text-base">
@@ -149,7 +150,7 @@
 		</h2>
 		<p class="text-base text-muted-foreground">{t.refurbish.hint}</p>
 		{#if !units.length}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.refurbish.empty}</p>
+			<EmptyState icon={LogOut}>{t.refurbish.empty}</EmptyState>
 		{:else}
 			<ul class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
 				{#each units as u (u.id)}
@@ -159,7 +160,7 @@
 							<Badge variant="warning">{fr.properties.technical[String(u.technical_status) as 'to_refurbish']}</Badge>
 							<Badge variant="secondary"><CircleAlert class="size-4" aria-hidden="true" />{t.refurbish.notAvailable}</Badge>
 						</p>
-						{#if u.technical_reason}<p class="text-sm break-words text-muted-foreground">{u.technical_reason}</p>{/if}
+						{#if u.technical_reason}<p class="text-base break-words text-muted-foreground">{u.technical_reason}</p>{/if}
 						{#if can(role, 'unit.status')}
 							<div class="flex flex-wrap gap-2">
 								{#if u.technical_status === 'to_refurbish'}

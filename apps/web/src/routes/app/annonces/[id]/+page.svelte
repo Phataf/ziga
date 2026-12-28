@@ -224,7 +224,7 @@
 
 <main class="page space-y-4 pt-3 pb-10" data-testid="fiche-annonce">
 	<FormAlert {message} />
-	{#if info}<FormAlert message={info} tone="info" />{/if}
+	{#if info}<FormAlert message={info} tone="success" />{/if}
 	{#if loaded && !listing}
 		<FormAlert message={t.notFound} />
 	{:else if listing}
@@ -312,7 +312,7 @@
 		<div class="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
 			<section class="space-y-2" aria-labelledby="titre-apercu">
 				<h2 id="titre-apercu" class="text-lg font-semibold">{t.preview}</h2>
-				<p class="text-sm text-muted-foreground">{t.previewHint}</p>
+				<p class="text-base text-muted-foreground">{t.previewHint}</p>
 				<div class="overflow-hidden rounded-xl border bg-card" data-testid="apercu">
 					<div class="aspect-[3/2] bg-muted">
 						{#if cover}<img src={cover} alt={listing.title} class="size-full object-cover" />{/if}
@@ -368,7 +368,7 @@
 							{:else}
 								<p class="text-base text-muted-foreground">{t.sale.documentsNone}</p>
 							{/if}
-							<p class="text-sm text-muted-foreground">{t.sale.documentsHint}</p>
+							<p class="text-base text-muted-foreground">{t.sale.documentsHint}</p>
 						</div>
 					{/if}
 				</section>

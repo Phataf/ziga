@@ -114,7 +114,7 @@
 								<div class="min-w-0 space-y-0.5">
 									<p class="font-semibold break-words" data-testid="unite-a-deposer">{l.unitLabel}</p>
 									<p class="text-base break-words">{l.tenantName}</p>
-									<p class="text-sm text-muted-foreground">{t.since(formatDate(l.startsOn))}</p>
+									<p class="text-base text-muted-foreground">{t.since(formatDate(l.startsOn))}</p>
 								</div>
 								<Badge variant={l.status === 'signed' ? 'info' : 'warning'}>{fr.leases.status[l.status]}</Badge>
 							</div>

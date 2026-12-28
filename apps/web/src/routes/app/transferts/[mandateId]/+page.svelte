@@ -164,7 +164,7 @@
 		<ol class="flex flex-wrap gap-2" aria-label={t.title}>
 			{#each steps as s, i (s)}
 				<li
-					class="rounded-full border-2 px-3 py-1 text-sm font-medium {i === step
+					class="rounded-full border-2 px-3 py-1 text-base font-medium {i === step
 						? 'border-primary bg-primary text-primary-foreground'
 						: 'border-input'}"
 					aria-current={i === step ? 'step' : undefined}
@@ -240,21 +240,21 @@
 			{:else}
 				<dl class="grid gap-2 text-base sm:grid-cols-2" data-testid="transfert-recapitulatif">
 					<div class="rounded-lg bg-muted p-3">
-						<dt class="text-sm text-muted-foreground">{t.property}</dt>
+						<dt class="text-base text-muted-foreground">{t.property}</dt>
 						<dd class="font-semibold">
 							{propertyName(propertyId)}{unitId ? ` · ${String(units.find((u) => u.id === unitId)?.label ?? '')}` : ''}
 						</dd>
 					</div>
 					<div class="rounded-lg bg-muted p-3">
-						<dt class="text-sm text-muted-foreground">{t.newManager}</dt>
+						<dt class="text-base text-muted-foreground">{t.newManager}</dt>
 						<dd class="font-semibold">{newManagerName}</dd>
 					</div>
 					<div class="rounded-lg bg-muted p-3">
-						<dt class="text-sm text-muted-foreground">{t.transferOn}</dt>
+						<dt class="text-base text-muted-foreground">{t.transferOn}</dt>
 						<dd class="font-semibold">{formatDate(transferOn)}</dd>
 					</div>
 					<div class="rounded-lg bg-muted p-3">
-						<dt class="text-sm text-muted-foreground">{t.items}</dt>
+						<dt class="text-base text-muted-foreground">{t.items}</dt>
 						<dd class="font-semibold">{handedOverItems.filter(Boolean).join(', ')}</dd>
 					</div>
 				</dl>
@@ -271,7 +271,7 @@
 					<Button onclick={submit} disabled={busy || !!blocker || !sync.online} data-testid="enregistrer-transfert">{t.submit}</Button>
 				{/if}
 			</div>
-			{#if !sync.online}<p class="text-sm text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
+			{#if !sync.online}<p class="text-base text-muted-foreground">{fr.exit.onlineOnly}</p>{/if}
 		</section>
 		{#if transfers.length}
 			<section class="space-y-2 rounded-xl border bg-card p-4">

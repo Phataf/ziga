@@ -24,6 +24,6 @@
 			error && 'border-destructive'
 		)}
 	/>
-	<p id="{id}-aide" class="text-sm text-muted-foreground">{fr.auth.codeHint}</p>
+	<p id="{id}-aide" class="text-base text-muted-foreground">{fr.auth.codeHint}</p>
 	{#if error}<p id="{id}-erreur" class="text-base text-destructive">{error}</p>{/if}
 </div>

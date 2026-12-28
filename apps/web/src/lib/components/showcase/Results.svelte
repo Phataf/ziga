@@ -1,6 +1,8 @@
 <script lang="ts">
 	import SearchRequestCta from './SearchRequestCta.svelte';
 	import { resolve } from '$app/paths';
+	import { SearchX } from '@lucide/svelte';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	/**
 	 * Résultats de la vitrine (Louer, Acheter) : filtres à gauche sur ordinateur, repliés sur téléphone et tablette ;
 	 * cartes en une colonne, deux sur tablette, trois sur ordinateur ; page suivante par curseur (lien, sans JavaScript).
@@ -43,7 +45,6 @@
 
 <main class="mx-auto max-w-7xl px-4 pt-4 pb-10 md:px-6 md:pt-8" data-testid="resultats">
 	<h1 class="font-display text-3xl md:text-4xl">{title}</h1>
-	{#if places.searchAlerts}<SearchRequestCta {operation} />{/if}
 	<p class="mt-1 text-base text-muted-foreground" aria-live="polite">{t.results(results.items.length, !!results.next)}</p>
 	<div class="mt-4 space-y-4 xl:grid xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-8 xl:space-y-0">
 		<Filters {operation} {filters} {places} />
@@ -79,8 +80,10 @@
 					>
 				</div>
 			{:else}
-				<p class="rounded-xl border p-4 text-muted-foreground" data-testid="aucun-resultat">{t.empty}</p>
+				<EmptyState icon={SearchX} data-testid="aucun-resultat">{t.empty}</EmptyState>
 			{/if}
+			<!-- Après les annonces : utile à qui n'a pas trouvé, sans retarder les autres. -->
+			{#if places.searchAlerts}<div class="mt-8"><SearchRequestCta {operation} /></div>{/if}
 		</div>
 	</div>
 </main>

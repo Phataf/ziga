@@ -19,7 +19,7 @@
 		<li class="space-y-1 p-4" data-testid="evenement" data-action={e.action}>
 			<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
 				<p class="font-semibold">{fr.actions[e.action] ?? e.action}</p>
-				<p class="text-sm text-muted-foreground">{fr.journal.at(formatDate(e.occurredAt), time(e.occurredAt))}</p>
+				<p class="text-base text-muted-foreground">{fr.journal.at(formatDate(e.occurredAt), time(e.occurredAt))}</p>
 			</div>
 			<p class="text-base text-muted-foreground">
 				{e.actorName ?? fr.journal.system}{#if e.actorRole && e.actorRole in ROLE_LABELS}

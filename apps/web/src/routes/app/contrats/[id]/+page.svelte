@@ -24,6 +24,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { scanQueue } from '#lib/contracts/scan-queue.svelte.ts';
 	import { alertTone, contractTone } from '#lib/contracts/tones.ts';
@@ -268,7 +269,7 @@
 {#snippet preview()}
 	{#if contract?.origin === 'generated' && current}
 		{#if !sync.online}
-			<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.online}</p>
+			<EmptyState icon={FilePenLine}>{t.online}</EmptyState>
 		{:else if previewUrl && previewFor === current.number}
 			<iframe title={t.preview} src={previewUrl} class="h-full min-h-[70vh] w-full rounded-xl border bg-white" data-testid="apercu-pdf"
 			></iframe>
@@ -322,10 +323,10 @@
 								<ul class="list-inside list-disc text-base">
 									{#each current.blankFields as f (f)}<li>{fieldLabel(f)}</li>{/each}
 								</ul>
-								<p class="text-sm text-muted-foreground">{t.blanksHint}</p>
+								<p class="text-base text-muted-foreground">{t.blanksHint}</p>
 							</div>
 						{:else}
-							<p class="text-sm text-muted-foreground" data-testid="aucun-champ-vide">{t.noBlanks}</p>
+							<p class="text-base text-muted-foreground" data-testid="aucun-champ-vide">{t.noBlanks}</p>
 						{/if}
 						{#each current.warnings as w (w)}<FormAlert message={t.warnings[w] ?? w} tone="info" />{/each}
 						{#if !device.isDesktop && sync.online && !pending}
@@ -335,8 +336,8 @@
 						{/if}
 					{/if}
 					{#if !sync.online}<FormAlert message={t.onlineHint} tone="info" />{/if}
-					{#if contract.status === 'in_review'}<p class="text-sm text-muted-foreground">{t.freezeHint}</p>{/if}
-					{#if contract.status === 'ready_to_sign'}<p class="text-sm text-muted-foreground">{t.modifyHint}</p>{/if}
+					{#if contract.status === 'in_review'}<p class="text-base text-muted-foreground">{t.freezeHint}</p>{/if}
+					{#if contract.status === 'ready_to_sign'}<p class="text-base text-muted-foreground">{t.modifyHint}</p>{/if}
 					{#if device.isDesktop}<div class="flex flex-wrap gap-2">{@render actions()}</div>{/if}
 				</section>
 
@@ -404,7 +405,7 @@
 											</span>
 										{/if}
 									</span>
-									<span class="block text-sm break-all text-muted-foreground">{t.fingerprint} : {v.pdfSha256}</span>
+									<span class="block text-base break-all text-muted-foreground">{t.fingerprint} : {v.pdfSha256}</span>
 								</li>
 							{/each}
 						</ul>

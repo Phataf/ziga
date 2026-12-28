@@ -176,7 +176,7 @@
 
 <main class="page space-y-4 pt-3 pb-10" data-testid="fiche-locataire">
 	<FormAlert {message} />
-	{#if saved}<FormAlert message={saved} tone="info" />{/if}
+	{#if saved}<FormAlert message={saved} tone="success" />{/if}
 	{#if loaded && !tenant}
 		<FormAlert message={t.notFound} />
 	{:else if tenant}
@@ -216,7 +216,7 @@
 				{#if canIdentity}
 					<fieldset class="space-y-3 rounded-xl border p-4">
 						<legend class="px-1 font-semibold">{t.identity}</legend>
-						<p class="text-sm text-muted-foreground">{t.identityHint}</p>
+						<p class="text-base text-muted-foreground">{t.identityHint}</p>
 						<div class="grid gap-4 sm:grid-cols-2">
 							<div class="space-y-1">
 								<label for="f-birthDate" class="block font-medium">{t.birthDate}</label>
@@ -270,7 +270,7 @@
 					{#each [[t.name, `${tenant.civility ? `${t.civilities[tenant.civility]} ` : ''}${tenant.fullName}`], [t.phone, tenant.phone ? formatPhone(tenant.phone) : null], [t.secondaryPhone, tenant.secondaryPhone ? formatPhone(tenant.secondaryPhone) : null], [t.nationality, tenant.nationality], [t.profession, tenant.profession], [t.previousAddress, tenant.previousAddress], [t.emergencyContact, tenant.emergencyContactName], [t.notes, tenant.notes]] as [label, v] (label)}
 						{#if v}
 							<div class="min-w-0">
-								<dt class="text-sm text-muted-foreground">{label}</dt>
+								<dt class="text-base text-muted-foreground">{label}</dt>
 								<dd class="text-base break-words">{v}</dd>
 							</div>
 						{/if}
@@ -280,18 +280,18 @@
 			{#if canIdentity}
 				<section class="space-y-3 rounded-2xl border bg-card p-4 md:p-6" data-testid="etat-civil">
 					<h2 class="text-lg font-semibold">{t.identity}</h2>
-					<p class="text-sm text-muted-foreground">{t.identityHint}</p>
+					<p class="text-base text-muted-foreground">{t.identityHint}</p>
 					<dl class="grid gap-3 sm:grid-cols-2">
 						<div>
-							<dt class="text-sm text-muted-foreground">{t.birthDate}</dt>
+							<dt class="text-base text-muted-foreground">{t.birthDate}</dt>
 							<dd class="text-base">{identity?.birthDate ? formatDate(identity.birthDate) : t.identityMissing}</dd>
 						</div>
 						<div>
-							<dt class="text-sm text-muted-foreground">{t.birthPlace}</dt>
+							<dt class="text-base text-muted-foreground">{t.birthPlace}</dt>
 							<dd class="text-base">{value(identity?.birthPlace)}</dd>
 						</div>
 						<div>
-							<dt class="text-sm text-muted-foreground">{t.idType}</dt>
+							<dt class="text-base text-muted-foreground">{t.idType}</dt>
 							<dd class="text-base">
 								{identity?.idType
 									? identity.idType === 'other'
@@ -301,7 +301,7 @@
 							</dd>
 						</div>
 						<div>
-							<dt class="text-sm text-muted-foreground">{t.idNumber}</dt>
+							<dt class="text-base text-muted-foreground">{t.idNumber}</dt>
 							<dd class="text-base" data-testid="numero-piece">{value(identity?.idNumber)}</dd>
 						</div>
 					</dl>

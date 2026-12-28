@@ -26,7 +26,7 @@
 
 <main class="mx-auto max-w-2xl space-y-4 px-4 py-6" data-testid="releve-partage">
 	{#if data.state === 'ok'}
-		{#if data.view.issuedOn}<p class="text-sm text-muted-foreground">{t.issuedOn(formatDate(data.view.issuedOn))}</p>{/if}
+		{#if data.view.issuedOn}<p class="text-base text-muted-foreground">{t.issuedOn(formatDate(data.view.issuedOn))}</p>{/if}
 		<StatementDocumentView document={data.view.document} />
 		{#if pdfMissing}<p class="text-base" role="status">{fr.statements.pdfPending}</p>{/if}
 		{#if data.view.pdfAvailable}

@@ -65,7 +65,7 @@
 {#if open}
 	<div
 		class={cn(
-			'fixed inset-0 z-50 flex bg-black/40',
+			'fixed inset-0 z-50 flex sheet-backdrop bg-black/40',
 			side === 'right'
 				? 'items-end md:items-center md:justify-center xl:items-stretch xl:justify-end'
 				: 'items-end md:items-center md:justify-center'
@@ -77,7 +77,7 @@
 			bind:this={panel}
 			tabindex="-1"
 			class={cn(
-				'relative max-h-[92dvh] w-full overflow-y-auto bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl outline-none',
+				'relative max-h-[92dvh] w-full sheet-panel overflow-y-auto overscroll-contain bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl outline-none [&_h2:first-of-type]:pr-12',
 				'rounded-t-2xl md:max-w-lg md:rounded-2xl md:p-6',
 				side === 'right' && 'xl:h-dvh xl:max-h-none xl:max-w-md xl:rounded-none xl:border-l',
 				className
@@ -90,7 +90,7 @@
 			<button
 				type="button"
 				data-close
-				class="absolute top-3 right-3 hidden size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent md:flex"
+				class="absolute top-2 right-2 z-10 flex size-11 items-center justify-center rounded-full bg-muted text-foreground hover:bg-accent md:top-3 md:right-3"
 				onclick={() => (open = false)}
 				aria-label={closeLabel}
 			>

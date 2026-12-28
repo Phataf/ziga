@@ -8,7 +8,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Plus } from '@lucide/svelte';
+	import { Plus, UserSearch } from '@lucide/svelte';
 	import { toIsoDate } from '@ziga/shared/dates';
 	import { can } from '@ziga/shared/permissions';
 	import { formatPhone } from '@ziga/shared/phone';
@@ -20,6 +20,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import StatusBadge from '#lib/components/properties/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -188,9 +189,9 @@
 			</div>
 
 			{#if !searches.length}
-				<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="aucune-recherche">{t.empty}</p>
+				<EmptyState icon={UserSearch} data-testid="aucune-recherche">{t.empty}</EmptyState>
 			{:else if !shown.length}
-				<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noResult}</p>
+				<EmptyState icon={UserSearch}>{t.noResult}</EmptyState>
 			{:else if device.isDesktop}
 				<div class="relative overflow-x-auto rounded-xl border bg-card">
 					<table class="w-full text-left text-base">
@@ -209,7 +210,7 @@
 										<a class="font-medium underline-offset-2 hover:underline" href={resolve('/app/recherches-clients/[id]', { id: s.id })}
 											>{s.name}</a
 										>
-										{#if s.phone}<span class="block text-sm text-muted-foreground tabular-nums">{formatPhone(s.phone)}</span>{/if}
+										{#if s.phone}<span class="block text-base text-muted-foreground tabular-nums">{formatPhone(s.phone)}</span>{/if}
 									</td>
 									<td class="px-4 py-3">{summaryOf(s)}</td>
 									<td class="px-4 py-3" data-testid="nombre-logements">{t.matches(countOf(s))}</td>
@@ -232,7 +233,7 @@
 									<StatusBadge label={t.statuses[s.status]} tone={statusTone(s.status)} />
 								</span>
 								<span class="block text-base break-words">{summaryOf(s)}</span>
-								<span class="block text-sm text-muted-foreground" data-testid="nombre-logements">{t.matches(countOf(s))}</span>
+								<span class="block text-base text-muted-foreground" data-testid="nombre-logements">{t.matches(countOf(s))}</span>
 							</a>
 						</li>
 					{/each}

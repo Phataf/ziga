@@ -412,7 +412,7 @@
 						<div class={field}>
 							<label for="nom" class={labelClass}>{t.name}</label>
 							<Input id="nom" bind:value={name} autocomplete="off" aria-invalid={errors.name ? 'true' : undefined} />
-							<p class="text-sm text-muted-foreground">{t.nameHint}</p>
+							<p class="text-base text-muted-foreground">{t.nameHint}</p>
 							{#if errors.name}<p class="text-base text-destructive">{errors.name}</p>{/if}
 						</div>
 						{#if !landlord}
@@ -422,7 +422,7 @@
 									<option value="">{t.ownerChoose}</option>
 									{#each owners as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
 								</select>
-								{#if !owners.length}<p class="text-sm text-muted-foreground">{t.ownerMissing}</p>{/if}
+								{#if !owners.length}<p class="text-base text-muted-foreground">{t.ownerMissing}</p>{/if}
 								{#if errors.ownerId}<p class="text-base text-destructive">{errors.ownerId}</p>{/if}
 							</div>
 							{#if !propertyId && ownerId}
@@ -460,7 +460,7 @@
 						</div>
 						<fieldset class="space-y-2 rounded-xl border p-4">
 							<legend class="px-1 font-semibold">{t.gps}</legend>
-							<p class="text-sm text-muted-foreground">{t.gpsHint}</p>
+							<p class="text-base text-muted-foreground">{t.gpsHint}</p>
 							<p class="text-base" data-testid="point-gps">
 								{#if gps}{gps.lat.toFixed(5)}, {gps.lng.toFixed(5)}{gps.accuracyM !== null
 										? ` · ${t.gpsAccuracy(gps.accuracyM)}`

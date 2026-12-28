@@ -48,5 +48,5 @@
 		{#each RENT_BILLING_MODES as m (m)}<option value={m}>{fr.leases.billingModes[m]}</option>{/each}
 	</select>
 	{#if !sync.online}<FormAlert message={t.billingModeOnline} tone="info" />{/if}
-	<FormAlert message={info} tone="info" />
+	<FormAlert message={info} tone="success" />
 </section>

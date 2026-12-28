@@ -199,7 +199,7 @@
 					{:else}
 						<span class="font-medium">{t.amendmentTitle(a.number)} · {t.amendmentTypes[a.type]}</span>
 					{/if}
-					{#if a.type === 'rent_change' && a.newRent !== null}<span class="block text-sm text-muted-foreground tabular-nums"
+					{#if a.type === 'rent_change' && a.newRent !== null}<span class="block text-base text-muted-foreground tabular-nums"
 							>{formatFcfa(a.newRent)}</span
 						>{/if}
 				</li>
@@ -225,14 +225,14 @@
 			</div>
 			{#if panel === 'generate'}
 				<form class="space-y-3 rounded-xl border p-4" onsubmit={generate} novalidate data-testid="formulaire-generation">
-					<p class="text-sm text-muted-foreground">{t.generateHint}</p>
+					<p class="text-base text-muted-foreground">{t.generateHint}</p>
 					{#if inUse.lease.legalReviewPending}<FormAlert message={t.defaultBanner} tone="info" />{/if}
 					{@render signingFields()}
 					<Button type="submit" disabled={busy}>{t.generateSubmit}</Button>
 				</form>
 			{:else if panel === 'amend'}
 				<form class="space-y-3 rounded-xl border p-4" onsubmit={amend} novalidate data-testid="formulaire-avenant">
-					<p class="text-sm text-muted-foreground">{t.amendmentHint}</p>
+					<p class="text-base text-muted-foreground">{t.amendmentHint}</p>
 					{#if inUse.amendment.legalReviewPending}<FormAlert message={t.defaultBanner} tone="info" />{/if}
 					<div class="grid gap-3 sm:grid-cols-2">
 						<div class="space-y-1">

@@ -140,7 +140,7 @@
 						{:else}
 							<input id="date-bascule" type="date" max={today} class={field} bind:value={switchOn} data-testid="date-bascule" />
 						{/if}
-						<p class="text-sm text-muted-foreground" data-testid="aide-bascule">
+						<p class="text-base text-muted-foreground" data-testid="aide-bascule">
 							{choices ? t.send.switchFullFirst : t.send.switchHelp}
 						</p>
 					</div>
@@ -176,7 +176,7 @@
 								>
 									<span class="min-w-0 space-y-0.5">
 										<span class="block font-medium break-all">{job.fileName}</span>
-										<span class="block text-sm text-muted-foreground"
+										<span class="block text-base text-muted-foreground"
 											>{t.createdOn(formatDate(job.createdAt))} · {t.switchOnLabel(formatDate(job.switchOn))}</span
 										>
 									</span>

@@ -7,7 +7,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Plus } from '@lucide/svelte';
+	import { MessageSquareText, Plus } from '@lucide/svelte';
 	import { newId } from '@ziga/shared/ids';
 	import { LEAD_STATUSES, manualLeadSchema, type LeadStatus } from '@ziga/shared/listings';
 	import { can } from '@ziga/shared/permissions';
@@ -19,6 +19,7 @@
 	import StatusBadge from '#lib/components/properties/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import EmptyState from '#lib/components/ui/empty/EmptyState.svelte';
 	import { messageOf, phoneOf } from '#lib/auth/forms.ts';
 	import { device } from '#lib/device.svelte.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -186,9 +187,9 @@
 			</div>
 
 			{#if !items.length}
-				<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground" data-testid="aucun-prospect">{t.empty}</p>
+				<EmptyState icon={MessageSquareText} data-testid="aucun-prospect">{t.empty}</EmptyState>
 			{:else if !shown.length}
-				<p class="rounded-xl border bg-card p-4 text-base text-muted-foreground">{t.noResult}</p>
+				<EmptyState icon={MessageSquareText}>{t.noResult}</EmptyState>
 			{:else if device.isDesktop}
 				<div class="relative overflow-x-auto rounded-xl border bg-card">
 					<table class="w-full text-left text-base">
@@ -207,7 +208,7 @@
 										<a class="font-medium underline-offset-2 hover:underline" href={resolve('/app/prospects/[id]', { id: l.id })}
 											>{l.name}</a
 										>
-										<span class="block text-sm text-muted-foreground tabular-nums">{formatPhone(l.phone)} · {received(l)}</span>
+										<span class="block text-base text-muted-foreground tabular-nums">{formatPhone(l.phone)} · {received(l)}</span>
 									</td>
 									<td class="px-4 py-3">{l.listingTitle ?? t.noListing}</td>
 									<td class="px-4 py-3">{t.sources[l.source]}</td>
@@ -230,7 +231,7 @@
 									<StatusBadge label={t.statuses[l.status]} tone={leadTone(l.status)} />
 								</span>
 								<span class="block text-base break-words">{l.listingTitle ?? t.noListing}</span>
-								<span class="block text-sm text-muted-foreground tabular-nums"
+								<span class="block text-base text-muted-foreground tabular-nums"
 									>{formatPhone(l.phone)} · {t.sources[l.source]} · {received(l)}</span
 								>
 							</a>

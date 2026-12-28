@@ -63,5 +63,5 @@
 			</li>
 		{/each}
 	</ul>
-	<FormAlert message={info} tone="info" />
+	<FormAlert message={info} tone="success" />
 </section>

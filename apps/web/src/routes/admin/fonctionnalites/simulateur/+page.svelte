@@ -81,7 +81,7 @@
 			<ul class="space-y-2" data-testid="resultat-simulateur">
 				{#each Object.entries(result) as [key, r] (key)}
 					<li class="space-y-1 rounded-xl border bg-card p-3" data-cle={key}>
-						<code class="text-sm break-all">{key}</code>
+						<code class="text-base break-all">{key}</code>
 						<p class="text-base">{r.reason}{r.stepNumber ? ` · ${t.step} ${r.stepNumber}` : ''}</p>
 					</li>
 				{/each}
@@ -101,11 +101,11 @@
 							<tr data-cle={key}>
 								<td class="px-4 py-2"
 									><span class="block font-medium">{FEATURES_BY_KEY[key as keyof typeof FEATURES_BY_KEY]?.label ?? key}</span><code
-										class="text-sm text-muted-foreground">{key}</code
+										class="text-base text-muted-foreground">{key}</code
 									></td
 								>
 								<td class="px-4 py-2"
-									><span class="rounded-full px-2.5 py-0.5 text-sm {r.enabled ? 'bg-success-soft' : 'border'}">{r.reason}</span></td
+									><span class="rounded-full px-2.5 py-0.5 text-base {r.enabled ? 'bg-success-soft' : 'border'}">{r.reason}</span></td
 								>
 								<td class="px-4 py-2 tabular-nums">{r.stepNumber ?? '—'}</td>
 							</tr>

@@ -492,7 +492,7 @@
 									<option value="">{w.chooseUnitPlaceholder}</option>
 									{#each availableUnits as u (u.id)}<option value={u.id}>{u.label}</option>{/each}
 								</select>
-								{#if !availableUnits.length}<p class="text-sm text-muted-foreground">{w.noUnit}</p>{/if}
+								{#if !availableUnits.length}<p class="text-base text-muted-foreground">{w.noUnit}</p>{/if}
 								{#if errors.unit}<p class="text-base text-destructive">{errors.unit}</p>{/if}
 							</div>
 						{/if}
@@ -605,7 +605,7 @@
 							<div class={field}>
 								<label for="duree" class={labelClass}>{t.duration}</label>
 								<Input id="duree" type="number" inputmode="numeric" min="1" bind:value={c.durationMonths} />
-								<p class="text-sm text-muted-foreground">{t.durationHint}</p>
+								<p class="text-base text-muted-foreground">{t.durationHint}</p>
 								{#if errors.endsOn}<p class="text-base text-destructive">{errors.endsOn}</p>{/if}
 							</div>
 							<div class={field}>
@@ -628,7 +628,7 @@
 								<div class={field}>
 									<label for="jour" class={labelClass}>{t.dueDay}</label>
 									<Input id="jour" type="number" inputmode="numeric" min="1" max="28" bind:value={c.dueDay} />
-									<p class="text-sm text-muted-foreground">{t.dueDayHint}</p>
+									<p class="text-base text-muted-foreground">{t.dueDayHint}</p>
 									{#if errors.dueDay}<p class="text-base text-destructive">{errors.dueDay}</p>{/if}
 								</div>
 							{/if}
@@ -641,13 +641,13 @@
 						</div>
 						<details class="rounded-xl border p-3">
 							<summary class="min-h-11 cursor-pointer content-center font-medium">{t.duesStart}</summary>
-							<p class="mt-2 text-sm text-muted-foreground">{t.duesStartHint}</p>
+							<p class="mt-2 text-base text-muted-foreground">{t.duesStartHint}</p>
 							<Input id="premiere-facturation" type="date" bind:value={c.duesStartOn} aria-label={t.duesStart} />
 							{#if errors.duesStartOn}<p class="text-base text-destructive">{errors.duesStartOn}</p>{/if}
 						</details>
 						<details class="rounded-xl border p-3">
 							<summary class="min-h-11 cursor-pointer content-center font-medium">{t.parameters}</summary>
-							<p class="mt-2 text-sm text-muted-foreground">{t.parametersHint}</p>
+							<p class="mt-2 text-base text-muted-foreground">{t.parametersHint}</p>
 							<div class="mt-3 grid gap-4 sm:grid-cols-2">
 								{#each [['noticeTenantFixedTermMonths', t.noticeTenantFixed], ['noticeTenantOpenEndedMonths', t.noticeTenantOpen], ['noticeLessorFixedTermMonths', t.noticeLessorFixed], ['noticeLessorOpenEndedMonths', t.noticeLessorOpen], ['depositRefundDays', t.refundDays]] as [k, label] (k)}
 									<div class={field}>
@@ -725,7 +725,7 @@
 								<select id="detenteur" bind:value={holder} onchange={() => (holderChosen = true)} class={select}>
 									{#each holders as h (h)}<option value={h}>{t.holders[h]}</option>{/each}
 								</select>
-								<p class="text-sm text-muted-foreground">{t.holderProposed}</p>
+								<p class="text-base text-muted-foreground">{t.holderProposed}</p>
 							</div>
 							<div class={field}>
 								<label for="garantie" class={labelClass}>{t.depositTypes.utilities_guarantee}</label>
@@ -744,7 +744,7 @@
 						<div class={field}>
 							<label for="avance" class={labelClass}>{t.advance}</label>
 							<Input id="avance" type="number" inputmode="numeric" min="0" max="24" bind:value={advance} />
-							<p class="text-sm text-muted-foreground">{t.advanceHint}</p>
+							<p class="text-base text-muted-foreground">{t.advanceHint}</p>
 							{#if errors.advanceMonths}<p class="text-base text-destructive">{errors.advanceMonths}</p>{/if}
 						</div>
 						<FormAlert message={t.preview} tone="info" />
@@ -772,7 +772,7 @@
 						{:else}
 							<FormAlert message={t.documentsOnline} tone="info" />
 						{/if}
-						<p class="text-sm text-muted-foreground">{t.validateHint}</p>
+						<p class="text-base text-muted-foreground">{t.validateHint}</p>
 						<div class="flex flex-wrap gap-2">
 							<Button variant="outline" onclick={() => go(4)}><ArrowLeft aria-hidden="true" />{w.previous}</Button>
 							<Button variant="outline" disabled={busy} onclick={() => finish(false)}>{w.finishDraft}</Button>

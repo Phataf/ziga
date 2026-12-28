@@ -81,14 +81,14 @@
 	<h2 id="titre-signalements" class="flex items-center gap-2 text-lg font-semibold">
 		<Wrench class="size-5" aria-hidden="true" />{t.title}
 	</h2>
-	{#if saved}<p role="status" class="text-base font-medium">{saved}</p>{/if}
+	<FormAlert message={saved} tone="success" />
 	{#each requests as r (r.id)}
 		<article class="space-y-2 rounded-lg border p-3" data-testid="signalement" data-statut={r.status}>
 			<p class="flex flex-wrap items-center gap-2">
 				<span class="font-semibold break-words">{r.title}</span><Badge variant={tone(r.status)}>{t.statuses[r.status]}</Badge>
 			</p>
 			<p class="text-base break-words">{r.description}</p>
-			<p class="text-sm text-muted-foreground">
+			<p class="text-base text-muted-foreground">
 				{t.reportedOn(formatDate(r.createdAt.slice(0, 10)))}{#if r.plannedOn}&nbsp;· {t.plannedOn(formatDate(r.plannedOn))}{/if}
 			</p>
 			{#if r.statusNote}<p class="text-base break-words text-muted-foreground">{r.statusNote}</p>{/if}

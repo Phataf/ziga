@@ -132,7 +132,7 @@
 						<li class="space-y-2 p-4" data-testid="acces">
 							<div class="flex flex-wrap items-baseline justify-between gap-2">
 								<p class="font-semibold">{a.organizationName}</p>
-								<p class="text-sm {a.active ? 'font-medium text-primary' : 'text-muted-foreground'}">
+								<p class="text-base {a.active ? 'font-medium text-primary' : 'text-muted-foreground'}">
 									{a.active ? t.active(dateTime(a.endsAt)) : t.ended}
 								</p>
 							</div>

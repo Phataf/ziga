@@ -163,13 +163,13 @@
 <main class="page space-y-4 pt-3 pb-10" data-testid="admin-organisations">
 	<form class="flex flex-wrap items-end gap-3" onsubmit={(e) => (e.preventDefault(), load())} role="search">
 		<label class="space-y-1"
-			><span class="block text-sm font-medium">{t.type}</span>
+			><span class="block text-base font-medium">{t.type}</span>
 			<select class={select} bind:value={type} onchange={load}>
 				<option value="">{a.all}</option><option value="agency">{t.agency}</option><option value="landlord">{t.landlord}</option>
 			</select>
 		</label>
 		<label class="space-y-1"
-			><span class="block text-sm font-medium">{t.status}</span>
+			><span class="block text-base font-medium">{t.status}</span>
 			<select class={select} bind:value={status} onchange={load}>
 				<option value="">{a.all}</option>
 				{#each ['pending', 'verified', 'suspended'] as s (s)}<option value={s}>{a.verification[s]}</option>{/each}
@@ -177,14 +177,14 @@
 			</select>
 		</label>
 		<label class="space-y-1"
-			><span class="block text-sm font-medium">{t.plan}</span>
+			><span class="block text-base font-medium">{t.plan}</span>
 			<select class={select} bind:value={plan} onchange={load}>
 				<option value="">{a.all}</option>
 				{#each PLAN_IDS as p (p)}<option value={p}>{fr.plans[p]}</option>{/each}
 			</select>
 		</label>
 		<label class="min-w-48 flex-1 space-y-1"
-			><span class="block text-sm font-medium">{a.search}</span>
+			><span class="block text-base font-medium">{a.search}</span>
 			<Input bind:value={q} placeholder={t.searchPlaceholder} />
 		</label>
 		<Button type="submit" variant="outline">{a.search}</Button>
@@ -211,7 +211,7 @@
 							{o.type === 'agency' ? t.agency : t.landlord} · {fr.plans[o.planId]} · {o.members}
 							{t.members.toLowerCase()}
 						</p>
-						<span class="inline-block rounded-full px-3 py-0.5 text-sm {stageTone(o.subscription.stage)}"
+						<span class="inline-block rounded-full px-3 py-0.5 text-base {stageTone(o.subscription.stage)}"
 							>{fr.stages[o.subscription.stage]}</span
 						>
 					</button>
@@ -244,7 +244,7 @@
 											aria-label={a.verification.verified}
 										/>{/if}</span
 								>
-								<span class="text-sm text-muted-foreground">{t.since(formatDate(o.createdAt))}</span>
+								<span class="text-base text-muted-foreground">{t.since(formatDate(o.createdAt))}</span>
 							</td>
 							<td class="px-4 py-3"
 								><span class="flex items-center gap-2"
@@ -258,7 +258,7 @@
 							<td class="px-4 py-3">{fr.plans[o.planId]}</td>
 							<td class="px-4 py-3 text-right tabular-nums">{o.members}</td>
 							<td class="px-4 py-3"
-								><span class="rounded-full px-3 py-0.5 text-sm {stageTone(o.subscription.stage)}">{fr.stages[o.subscription.stage]}</span
+								><span class="rounded-full px-3 py-0.5 text-base {stageTone(o.subscription.stage)}">{fr.stages[o.subscription.stage]}</span
 								></td
 							>
 							<td class="px-4 py-2 text-right"><Button variant="outline" onclick={() => show(o.id)}>{a.open}</Button></td>
@@ -336,7 +336,8 @@
 				</div>
 			{:else if tab === 'subscription'}
 				<p class="text-base">
-					<span class="rounded-full px-3 py-0.5 text-sm {stageTone(detail.subscription.stage)}">{fr.stages[detail.subscription.stage]}</span
+					<span class="rounded-full px-3 py-0.5 text-base {stageTone(detail.subscription.stage)}"
+						>{fr.stages[detail.subscription.stage]}</span
 					>
 					{#if detail.subscription.paidUntil}
 						· {fr.orgSettings.paidUntil(formatDate(detail.subscription.paidUntil))}{/if}
@@ -362,8 +363,8 @@
 				<ul class="divide-y rounded-lg border" data-testid="etat-fonctionnalites">
 					{#each Object.entries(detail.features) as [key, f] (key)}
 						<li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-							<code class="text-sm break-all">{key}</code>
-							<span class="rounded-full px-2.5 py-0.5 text-sm {f.enabled ? 'bg-success-soft' : 'border'}">{f.reason}</span>
+							<code class="text-base break-all">{key}</code>
+							<span class="rounded-full px-2.5 py-0.5 text-base {f.enabled ? 'bg-success-soft' : 'border'}">{f.reason}</span>
 						</li>
 					{/each}
 				</ul>
@@ -406,7 +407,7 @@
 		<label class="block space-y-1">
 			<span class="font-medium">{a.reason}</span>
 			<Input bind:value={reason} data-testid="motif" />
-			<span class="block text-sm text-muted-foreground">{a.reasonHint}</span>
+			<span class="block text-base text-muted-foreground">{a.reasonHint}</span>
 		</label>
 		<div class="grid grid-cols-2 gap-2">
 			<Button variant="outline" onclick={() => (confirmOpen = false)}>{a.cancel}</Button>

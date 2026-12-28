@@ -292,7 +292,7 @@
 
 <main class="page space-y-6 pt-3 pb-10" data-testid="fiche-bien">
 	<FormAlert {message} />
-	{#if page.state.saved}<FormAlert message={t.saved} tone="info" />{/if}
+	{#if page.state.saved}<FormAlert message={t.saved} tone="success" />{/if}
 	{#if loaded && !property}
 		<FormAlert message={t.notFound} />
 	{:else if property}
@@ -306,7 +306,7 @@
 			</p>
 			{#if owner && !landlord}<p class="text-base"><span class="text-muted-foreground">{t.owner} :</span> {owner.name}</p>{/if}
 			{#if property.gps}
-				<p class="text-sm text-muted-foreground">
+				<p class="text-base text-muted-foreground">
 					{t.gps} : {property.gps.lat.toFixed(5)}, {property.gps.lng.toFixed(5)}{property.gps.accuracyM !== null
 						? ` · ${t.gpsAccuracy(property.gps.accuracyM)}`
 						: ''}
@@ -343,7 +343,7 @@
 									>
 								{/if}
 								{#if u.technicalReason}
-									<p class="text-sm text-muted-foreground">
+									<p class="text-base text-muted-foreground">
 										{u.technicalReason}{u.technicalExpectedOn ? ` · ${formatDate(u.technicalExpectedOn)}` : ''}
 									</p>
 								{/if}
@@ -405,7 +405,7 @@
 									<option value="">{t.assignNone}</option>
 									{#each agents as a (a.userId)}<option value={a.userId}>{a.name}</option>{/each}
 								</select>
-								<p class="text-sm text-muted-foreground">{t.assignHint}</p>
+								<p class="text-base text-muted-foreground">{t.assignHint}</p>
 							</div>
 						{/if}
 						<PhotoGallery
@@ -477,7 +477,7 @@
 			<div class="space-y-1">
 				<label for="motif" class="block font-medium">{t.technicalReason}</label>
 				<Input id="motif" bind:value={reason} aria-invalid={technicalErrors.reason ? 'true' : undefined} />
-				<p class="text-sm text-muted-foreground">{t.technicalReasonHint}</p>
+				<p class="text-base text-muted-foreground">{t.technicalReasonHint}</p>
 				{#if technicalErrors.reason}<p class="text-base text-destructive">{technicalErrors.reason}</p>{/if}
 			</div>
 			<div class="space-y-1">

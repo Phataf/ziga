@@ -50,6 +50,6 @@
 					.auth.showPassword}{/if}
 		</button>
 	</div>
-	{#if hint}<p id="{id}-aide" class="text-sm text-muted-foreground">{hint}</p>{/if}
+	{#if hint}<p id="{id}-aide" class="text-base text-muted-foreground">{hint}</p>{/if}
 	{#if error}<p id="{id}-erreur" class="text-base text-destructive">{error}</p>{/if}
 </div>
