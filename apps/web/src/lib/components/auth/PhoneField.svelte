@@ -55,6 +55,6 @@
 			)}
 		/>
 	</div>
-	<p id="{id}-aide" class="text-sm text-muted-foreground">{country === '226' ? (hint ?? t.phoneHint) : t.otherCountryHint}</p>
+	<p id="{id}-aide" class="text-base text-muted-foreground">{country === '226' ? (hint ?? t.phoneHint) : t.otherCountryHint}</p>
 	{#if error}<p id="{id}-erreur" class="text-base text-destructive">{error}</p>{/if}
 </div>

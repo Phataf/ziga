@@ -12,6 +12,8 @@ declare global {
 		/** État de navigation : « enregistré », pour le message de la page d'arrivée (lot 06). */
 		interface PageState {
 			saved?: boolean;
+			/** Encaissement qui vient d'être enregistré : confirmation en tête de son reçu. */
+			recorded?: boolean;
 			/** Lot 12 : issue de « Publier une annonce », pour le message de la fiche de l'annonce. */
 			listing?: 'saved' | 'publishing' | 'blocked';
 		}

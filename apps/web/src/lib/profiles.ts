@@ -290,11 +290,20 @@ export function moreOf(profile: Profile): NavItem[] {
 	return profile.nav.filter((i) => !i.tab && !i.phoneOnly);
 }
 
+function bySection(items: NavItem[]): [string, NavItem[]][] {
+	const map = new Map<string, NavItem[]>();
+	for (const item of items) map.set(item.section ?? '', [...(map.get(item.section ?? '') ?? []), item]);
+	return [...map.entries()];
+}
+
 /** Entrées du menu latéral regroupées par section, dans l'ordre de déclaration. */
 export function sectionsOf(profile: Profile): [string, NavItem[]][] {
-	const map = new Map<string, NavItem[]>();
-	for (const item of menuOf(profile)) map.set(item.section ?? '', [...(map.get(item.section ?? '') ?? []), item]);
-	return [...map.entries()];
+	return bySection(menuOf(profile));
+}
+
+/** Entrées de l'écran « Plus » regroupées par section, dans l'ordre de déclaration. */
+export function moreSectionsOf(profile: Profile): [string, NavItem[]][] {
+	return bySection(moreOf(profile));
 }
 
 /** Entrée active : celle dont le chemin est le plus long préfixe du chemin courant. */

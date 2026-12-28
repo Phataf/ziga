@@ -12,11 +12,12 @@
 </script>
 
 <header class="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/95 px-8 backdrop-blur" data-testid="barre-haut">
-	<p class="font-medium">
-		{#if auth.user}<span data-testid="nom-barre-haut">{auth.user.name}</span><span>
-				·
-			</span>{/if}{profile.label}{#if profile.space === 'agency' && organizations.active}
-			<span data-testid="organisation-active"> · {organizations.active.name}</span>{/if}
+	<p class="flex flex-wrap gap-x-2 font-medium">
+		{#if auth.user}<span data-testid="nom-barre-haut">{auth.user.name}</span><span aria-hidden="true">·</span>{/if}<span
+			>{profile.label}</span
+		>{#if profile.space === 'agency' && organizations.active}<span aria-hidden="true">·</span><span data-testid="organisation-active"
+				>{organizations.active.name}</span
+			>{/if}
 	</p>
 	{#if profile.space === 'agency'}
 		<SyncIndicator />

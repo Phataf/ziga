@@ -21,6 +21,18 @@ export const fr = {
 		loading: 'Chargement…',
 		phoneOnlyAdmin: 'Le back-office est conçu pour l’ordinateur.'
 	},
+	/** Composants communs (docs/UX.md §6). */
+	ui: {
+		listen: 'Écouter',
+		stopListening: 'Arrêter',
+		filters: 'Filtres',
+		filtersActive: (n: number) => (n > 1 ? `Filtres (${n} actifs)` : 'Filtres (1 actif)'),
+		call: 'Appeler',
+		whatsapp: 'WhatsApp',
+		install: 'Installer l’application',
+		installHint: 'Ziga s’ouvre alors comme une application, avec son icône sur votre téléphone.',
+		otherActions: 'Mon compte et mes espaces'
+	},
 	spaces: {
 		agency: 'Espace agence',
 		landlord: 'Espace bailleur',
@@ -1371,6 +1383,7 @@ export const fr = {
 		afterSignature: 'Bail validé. Encaissez la caution et l’avance maintenant, ou plus tard depuis la fiche du bail.',
 		later: 'Plus tard',
 		depositAndAdvanceHint: 'Une seule saisie à la signature : deux encaissements, deux reçus.',
+		amountRead: (amount: string) => `Vous encaissez ${amount}`,
 		depositAmount: 'Caution versée (FCFA)',
 		advanceAmount: 'Loyer et avance (FCFA)',
 		depositRemaining: (amount: string) => `Reste à verser sur la caution : ${amount}`,
@@ -1850,11 +1863,11 @@ export const fr = {
 	} as Record<string, string>,
 	spaceChoice: {
 		title: 'Choisir un espace',
-		subtitle: 'Chaque espace ne montre que ses propres données. Une seule organisation est ouverte à la fois.',
+		subtitle: 'Où voulez-vous aller ?',
 		owner: 'Mon patrimoine',
-		ownerHint: 'Propriétaire : tous vos biens, quelle que soit l’organisation qui les gère',
+		ownerHint: 'Je suis propriétaire : mes biens et mes revenus',
 		tenant: 'Mon logement',
-		tenantHint: 'Locataire : votre logement et tout votre historique',
+		tenantHint: 'Je suis locataire : mon loyer et mes reçus',
 		landlord: 'Mes logements',
 		landlordHint: 'Bailleur particulier : les logements que vous gérez vous-même',
 		agency: 'Mon agence',
@@ -1869,7 +1882,11 @@ export const fr = {
 	// Lot 12 : vitrine publique (pages rendues côté serveur, sans JavaScript).
 	showcase: {
 		homeTitle: 'Louer ou acheter à Ouagadougou et Saaba',
-		homeLead: 'Des annonces gérées sous mandat, dont la disponibilité suit le registre de l’agence : un logement loué disparaît aussitôt.',
+		homeLead: 'Des annonces toujours à jour. Dès qu’un logement est loué, son annonce disparaît.',
+		rentHint: 'Chambre, maison, bureau…',
+		buyHint: 'Terrain, villa, immeuble…',
+		mySpace: 'Mon espace',
+		mySpaceHint: 'Déjà locataire, propriétaire ou agence sur Ziga ?',
 		rentTitle: 'Logements à louer',
 		saleTitle: 'Biens à vendre',
 		latestRent: 'Nouveautés à louer',
@@ -2001,6 +2018,9 @@ export const fr = {
 		oldest: 'Plus anciens retards',
 		seeArrears: 'Voir les impayés',
 		seeStatements: 'Voir les relevés',
+		rateOfMonth: (rate: number) => `${rate} % des loyers du mois sont payés`,
+		expectedAmount: (amount: string) => `Attendus ce mois : ${amount}`,
+		noArrears: 'Personne n’est en retard.',
 		collect: 'Encaisser',
 		roundEmpty: 'Rien à faire aujourd’hui sur vos unités.',
 		roundHint: 'Retards et échéances du jour sur vos unités affectées.',
@@ -2542,6 +2562,10 @@ export const fr = {
 		managedByAgency: (name: string) => `Géré par ${name}`,
 		managedBySelf: (name: string) => `Géré par vous-même (${name})`,
 		contact: 'Contacter le gestionnaire',
+		whatsappMessage: (name: string) => `Bonjour ${name}, je suis propriétaire d’un bien que vous gérez.`,
+		figures: { properties: 'Biens', units: 'Unités', rented: 'Louées' },
+		speech: (properties: number, units: number, rented: number) =>
+			`Vous avez ${properties} ${properties > 1 ? 'biens' : 'bien'} et ${units} ${units > 1 ? 'logements ou locaux' : 'logement ou local'}. ${rented === 0 ? 'Aucun n’est loué' : rented === 1 ? '1 est loué' : `${rented} sont loués`}.`,
 		noAsset:
 			'Aucun bien n’est encore lié à votre compte. Demandez à votre agence de vous inviter, ou liez votre fiche depuis le menu du compte.',
 		noUnit: 'Aucune unité.',
@@ -2605,7 +2629,7 @@ export const fr = {
 	/** Lot 10 ter, étape 3c : espace du locataire (lecture seule, toutes organisations confondues ; demandes à traiter). */
 	tenantSpace: {
 		homeTitle: 'Mon logement',
-		homeSubtitle: 'Votre logement actuel, votre solde et votre prochaine échéance.',
+		homeSubtitle: 'Ce que vous devez payer, et quand.',
 		noHome:
 			'Aucun bail en cours n’est lié à votre compte. Demandez à votre agence de vous inviter, ou liez votre fiche depuis le menu du compte.',
 		managedBy: (name: string) => `Géré par ${name}`,
@@ -2615,10 +2639,23 @@ export const fr = {
 		balance: 'Reste à payer',
 		upToDate: 'À jour',
 		nextDue: 'Prochaine échéance',
+		lateDue: 'Plus ancien loyer non payé',
 		nextDueOn: (date: string, amount: string) => `${amount} au ${date}`,
 		noNextDue: 'Aucune échéance en attente.',
 		contact: 'Contacter l’organisation',
+		whatsappMessage: (place: string) => (place ? `Bonjour, je suis locataire : ${place}.` : 'Bonjour, je suis votre locataire.'),
+		speech: (balance: string | null, due: { amount: string; date: string; late: boolean } | null) =>
+			`${balance ? `Vous devez payer ${balance}.` : 'Vous êtes à jour. Vous ne devez rien aujourd’hui.'}${due ? (due.late ? ` Le plus ancien loyer non payé date du ${due.date}.` : ` Prochain loyer : ${due.amount}, le ${due.date}.`) : ''}`,
 		payMobileMoney: 'Payer par Mobile Money',
+		tiles: 'Que voulez-vous faire ?',
+		tile: {
+			receipts: 'Mes reçus',
+			requests: 'Signaler un problème',
+			deposit: 'Ma caution',
+			contracts: 'Mes contrats',
+			history: 'Mon historique',
+			notice: 'Quitter mon logement'
+		},
 		contractsTitle: 'Contrats et documents',
 		contractsSubtitle: 'Vos contrats, en vigueur, à signer et terminés, avec leurs documents.',
 		noContract: 'Aucun contrat.',
@@ -2708,8 +2745,26 @@ export const fr = {
 		noRequest: 'Aucun signalement.',
 		noLeaseForRequest: 'Un signalement vise un bail en cours.',
 		housing: 'Logement',
+		requestCategory: 'Quel est le problème ?',
+		requestCategories: {
+			water: { label: 'Eau', title: 'Problème d’eau', description: 'Problème d’eau dans le logement (fuite, robinet ou coupure).' },
+			power: {
+				label: 'Électricité',
+				title: 'Problème d’électricité',
+				description: 'Problème d’électricité dans le logement (panne, prise ou lampe).'
+			},
+			toilet: { label: 'Toilettes', title: 'Problème de toilettes', description: 'Problème de toilettes ou de douche dans le logement.' },
+			door: { label: 'Porte', title: 'Problème de porte', description: 'Problème de porte, de fenêtre ou de serrure dans le logement.' },
+			roof: {
+				label: 'Toit, mur',
+				title: 'Problème de toit ou de mur',
+				description: 'Problème de toit ou de mur dans le logement (pluie, fissure).'
+			},
+			gate: { label: 'Cour', title: 'Problème dans la cour', description: 'Problème dans la cour ou les parties communes.' }
+		},
 		title: 'Objet',
 		description: 'Description',
+		descriptionHint: 'Facultatif si vous avez touché une image. Vous pouvez aussi dicter avec le micro du clavier.',
 		submit: 'Envoyer le signalement',
 		requestSent: 'Signalement envoyé à votre organisation.',
 		reportedOn: (date: string) => `Signalé le ${date}`,
@@ -2722,6 +2777,13 @@ export const fr = {
 		noLeaseForNotice: 'Aucun bail en vigueur : une demande de préavis vise un bail en vigueur.',
 		plannedExitOn: 'Date de sortie souhaitée',
 		reason: 'Motif',
+		reasonChoices: 'Touchez une réponse, ou écrivez la vôtre.',
+		reasons: [
+			'Je change de travail ou de ville.',
+			'Je déménage dans un autre logement.',
+			'Le loyer est trop élevé pour moi.',
+			'Raison familiale.'
+		],
 		sendNotice: 'Envoyer la demande',
 		noticeSent: 'Demande de préavis envoyée à votre organisation.'
 	},
@@ -3290,6 +3352,7 @@ export const fr = {
 		ctaHint: 'Laissez votre recherche : nous vous prévenons par SMS dès qu’une annonce correspond.',
 		titleRent: 'Je cherche un logement à louer',
 		titleSale: 'Je cherche un bien à acheter',
+		chooseNeighborhoods: (name: string) => `Choisir des quartiers de ${name}`,
 		switchToSale: 'Vous voulez acheter ? Laissez plutôt une recherche d’achat.',
 		switchToRent: 'Vous voulez louer ? Laissez plutôt une recherche de location.',
 		places: 'Où ?',

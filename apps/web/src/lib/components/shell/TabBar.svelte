@@ -24,13 +24,14 @@
 	<ul class="mx-auto flex max-w-lg">
 		{#each tabs as tab (tab.href)}
 			{@const active = current?.href === tab.href}
-			<li class="min-w-0 flex-1">
+			<!-- Largeur selon le mot : « Encaissements » tient en entier, même à 320 px. -->
+			<li class="min-w-0 flex-auto">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolvePath() appelle resolve() de $app/paths (src/lib/nav.ts) -->
 				<a
 					href={resolvePath(tab.path)}
 					aria-current={active ? 'page' : undefined}
 					class={cn(
-						'flex min-h-16 flex-col items-center justify-center gap-0.5 text-base leading-tight',
+						'flex min-h-16 press flex-col items-center justify-center gap-0.5 text-base leading-tight',
 						active ? 'font-semibold text-primary' : 'text-muted-foreground'
 					)}
 				>
